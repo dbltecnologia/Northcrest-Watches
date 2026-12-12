@@ -5,7 +5,8 @@ export type OrderStatus =
   | "PAID"
   | "UNDER_REVIEW"
   | "SHIPPED"
-  | "REFUNDED";
+  | "REFUNDED"
+  | "EXPIRED";
 
 export type PaymentMethod = "CARD_PREVIEW" | "BANK_WIRE";
 
@@ -37,9 +38,18 @@ export interface Watch {
   updatedAt: string;
 }
 
+export interface OrderStatusEvent {
+  status: OrderStatus;
+  at: string;
+  note?: string;
+}
+
 export interface Order {
   id: string;
-  invoiceNumber: string;
+  /** Assigned at checkout (ORD-YYYY-NNNN). */
+  orderNumber: string;
+  /** Assigned only when the order becomes PAID (INV-YYYY-NNNN), so the sequence has no gaps. */
+  invoiceNumber?: string;
   watchId: string;
   watchTitle: string;
   watchReference: string;
@@ -59,6 +69,9 @@ export interface Order {
   totalUsd: number;
   amountCollectedUsd: number;
   status: OrderStatus;
+  /** ISO date after which an unpaid reservation is released automatically. */
+  reservedUntil?: string;
+  statusHistory?: OrderStatusEvent[];
   trackingNumber?: string;
   notes?: string;
   isDemoCheckout: boolean;
@@ -98,5 +111,6 @@ export interface StoreData {
   orders: Order[];
   inquiries: Inquiry[];
   settings: StoreSettings;
+  lastOrderSeq: number;
   lastInvoiceSeq: number;
 }

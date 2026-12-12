@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { getWatches, upsertWatch } from "@/lib/store";
+import { getWatchById, getWatches, hasOpenOrderForWatch, upsertWatch } from "@/lib/store";
 import { slugify } from "@/lib/format";
 import type { WatchImage, WatchStatus } from "@/lib/types";
 
@@ -34,6 +34,20 @@ export async function POST(req: NextRequest) {
       ? String(body.status)
       : "AVAILABLE") as WatchStatus;
 
+    const editingId = typeof body.id === "string" && body.id.trim() ? body.id.trim() : undefined;
+    if (editingId && status === "AVAILABLE") {
+      const existing = await getWatchById(editingId);
+      if (existing && existing.status !== "AVAILABLE" && (await hasOpenOrderForWatch(editingId))) {
+        return NextResponse.json(
+          {
+            error:
+              "This watch has an open order (Awaiting Payment, Under Review or Paid). Update or expire the order before making the watch Available.",
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const rawImages = Array.isArray(body.images) ? body.images : [];
     const images: WatchImage[] = rawImages
       .filter((item): item is { url: string; caption?: string } => !!item && typeof item.url === "string" && item.url.trim().length > 0)
@@ -48,7 +62,7 @@ export async function POST(req: NextRequest) {
         : slugify(`${brand}-${model}-${nickname}-${reference}`);
 
     const watch = await upsertWatch({
-      id: typeof body.id === "string" && body.id.trim() ? body.id.trim() : undefined,
+      id: editingId,
       slug: slugSource,
       brand,
       model,

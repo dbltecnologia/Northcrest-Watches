@@ -16,7 +16,15 @@ export async function PATCH(req: NextRequest) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = (await req.json()) as Record<string, unknown>;
+  let body: Record<string, unknown>;
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
   if (typeof body.markInquiryReadId === "string") {
     await markInquiryRead(body.markInquiryReadId, Boolean(body.read ?? true));
     return NextResponse.json({ ok: true });
@@ -43,6 +51,10 @@ export async function PATCH(req: NextRequest) {
     wireInstructionsNote:
       typeof body.wireInstructionsNote === "string"
         ? body.wireInstructionsNote.trim()
+        : undefined,
+    checkoutMode:
+      body.checkoutMode === "PREVIEW_AND_WIRE" || body.checkoutMode === "WIRE_ONLY"
+        ? body.checkoutMode
         : undefined,
   });
 

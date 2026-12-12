@@ -1,24 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  createSessionToken,
-  getAdminCredentials,
-  SESSION_COOKIE,
-} from "@/lib/auth";
+import { createSessionToken, SESSION_COOKIE, verifyAdminCredentials } from "@/lib/auth";
+import { getClientIp, isRateLimited, recordAttempt, resetRateLimit } from "@/lib/rate-limit";
+
+const MAX_FAILED_ATTEMPTS = 5;
+const FAILED_WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(req: NextRequest) {
+  const limitKey = `login:${getClientIp(req)}`;
+  if (isRateLimited(limitKey, MAX_FAILED_ATTEMPTS, FAILED_WINDOW_MS)) {
+    return NextResponse.json(
+      { error: "Too many login attempts. Try again in 15 minutes." },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await req.json()) as { email?: string; password?: string };
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const creds = getAdminCredentials();
 
-    if (email !== creds.email || password !== creds.password) {
+    if (!verifyAdminCredentials(email, password)) {
+      recordAttempt(limitKey, FAILED_WINDOW_MS);
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 }
       );
     }
 
+    resetRateLimit(limitKey);
     const token = createSessionToken(email);
     const res = NextResponse.json({ ok: true, email });
     res.cookies.set(SESSION_COOKIE, token, {
@@ -29,7 +38,11 @@ export async function POST(req: NextRequest) {
       maxAge: 60 * 60 * 12,
     });
     return res;
-  } catch {
+  } catch (err) {
+    if (!(err instanceof SyntaxError)) {
+      console.error("[login] unexpected error:", err);
+      return NextResponse.json({ error: "Login is temporarily unavailable." }, { status: 500 });
+    }
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 }

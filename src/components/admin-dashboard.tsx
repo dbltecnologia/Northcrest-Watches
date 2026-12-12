@@ -190,7 +190,8 @@ export function AdminDashboard({
       body: JSON.stringify({ status }),
     });
     if (!res.ok) {
-      setError("Unable to update watch status.");
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setError(data.error || "Unable to update watch status.");
       return;
     }
     const data = (await res.json()) as { watch: Watch };
@@ -239,7 +240,7 @@ export function AdminDashboard({
       const wData = (await wRes.json()) as { watches: Watch[] };
       setWatches(wData.watches);
     }
-    flash(`Order ${order.invoiceNumber} updated.`);
+    flash(`Order ${order.orderNumber} updated.`);
   }
 
   async function handleMarkRead(id: string) {
@@ -767,8 +768,9 @@ export function AdminDashboard({
           <section className="mt-6">
             <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Orders &amp; Invoices</h1>
             <p className="mt-1 text-sm text-ivory-soft">
-              Marking an order as Paid or Shipped marks the watch as Sold; marking as Refunded
-              releases it back to Available.
+              Marking an order as Paid marks the watch as Sold and issues the invoice number;
+              Shipped requires Paid first. Refunded or Expired releases the watch back to
+              Available. Unpaid reservations expire automatically (48 h wire, 24 h card preview).
             </p>
 
             {orders.length === 0 ? (
@@ -786,7 +788,9 @@ export function AdminDashboard({
                     <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
-                          {order.invoiceNumber} · {order.createdAt.slice(0, 10)}
+                          {order.orderNumber}
+                          {order.invoiceNumber ? ` · ${order.invoiceNumber}` : ""} ·{" "}
+                          {order.createdAt.slice(0, 10)}
                         </p>
                         <h3 className="mt-1 break-words font-serif text-xl text-ivory sm:text-2xl">
                           {order.watchTitle}{" "}
@@ -811,12 +815,19 @@ export function AdminDashboard({
                         <p className="text-xs text-ivory-soft">
                           Collected: {formatUsd(order.amountCollectedUsd, true)}
                         </p>
+                        {order.reservedUntil &&
+                          (order.status === "AWAITING_PAYMENT" ||
+                            order.status === "UNDER_REVIEW") && (
+                            <p className="text-xs text-ivory-soft">
+                              Reserved until {order.reservedUntil.slice(0, 16).replace("T", " ")} UTC
+                            </p>
+                          )}
                         <a
                           href={`/api/orders/${order.id}/invoice`}
                           className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 border border-gold/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          Download Invoice PDF
+                          {order.invoiceNumber ? "Download Invoice PDF" : "Download Pro Forma PDF"}
                         </a>
                       </div>
                     </div>
@@ -838,6 +849,7 @@ export function AdminDashboard({
                           <option value="PAID">Paid</option>
                           <option value="SHIPPED">Shipped</option>
                           <option value="REFUNDED">Refunded</option>
+                          <option value="EXPIRED">Expired</option>
                         </select>
                       </div>
 
@@ -1089,6 +1101,28 @@ export function AdminDashboard({
                       onChange={(e) => setSettings({ ...settings, salesTaxNote: e.target.value })}
                       className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
                     />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="settings-checkout-mode"
+                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                    >
+                      Checkout Mode
+                    </label>
+                    <select
+                      id="settings-checkout-mode"
+                      value={settings.checkoutMode}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          checkoutMode: e.target.value as StoreSettings["checkoutMode"],
+                        })
+                      }
+                      className="min-h-[40px] w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    >
+                      <option value="PREVIEW_AND_WIRE">Card Preview + Bank Wire (demo)</option>
+                      <option value="WIRE_ONLY">Bank Wire only (public launch)</option>
+                    </select>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs uppercase text-ivory-soft">

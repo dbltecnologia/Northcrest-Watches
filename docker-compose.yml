@@ -4,9 +4,21 @@ services:
     container_name: northcrest-watches
     restart: unless-stopped
     ports:
-      - "3010:3010"
+      # Only reachable from the VPS itself; the reverse proxy (Caddy) serves HTTPS publicly.
+      - "127.0.0.1:3010:3010"
     env_file:
       - .env
     volumes:
+      # store.json + uploads/ (must be writable by uid 1000, the "node" user in the image)
       - ./data:/app/data
-      - ./public/uploads:/app/public/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3010/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

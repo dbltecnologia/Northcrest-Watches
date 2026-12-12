@@ -22,19 +22,30 @@ npm run dev
 
 Open `http://localhost:3010` (storefront) and `http://localhost:3010/admin` (admin portal).
 
-Default dev credentials (override in `.env.local` or `.env` in production):
-- **Email:** `admin@northcrestwatches.com`
-- **Password:** `northcrest2026`
+Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` in `.env.local` (development) or `.env` (production). In production the server **refuses to start** if the password or the session secret is missing or still a placeholder from `.env.example`.
+
+Optionally store the password as a scrypt hash instead of plain text (`ADMIN_PASSWORD_HASH`, takes precedence over `ADMIN_PASSWORD`):
+
+```bash
+node -e 'const c=require("crypto");const s=c.randomBytes(16).toString("hex");console.log("scrypt:"+s+":"+c.scryptSync(process.argv[1],s,64).toString("hex"))' 'your-password'
+```
+
+Login is limited to 5 failed attempts per IP every 15 minutes.
 
 ## Deploying on VPS (Docker)
 
 ```bash
 cp .env.example .env
-# Edit .env with strong ADMIN_PASSWORD and ADMIN_SESSION_SECRET
+# Edit .env: ADMIN_EMAIL, ADMIN_PASSWORD (or ADMIN_PASSWORD_HASH), ADMIN_SESSION_SECRET,
+# NEXT_PUBLIC_SITE_URL, and optionally RESEND_API_KEY / EMAIL_FROM / TURNSTILE_* keys
+mkdir -p data && sudo chown -R 1000:1000 data   # the container runs as the non-root "node" user
 docker compose up -d --build
 ```
 
-Data persists in `./data/store.json` and uploaded watch photos in `./public/uploads/`.
+- The app listens only on `127.0.0.1:3010`; put a reverse proxy with HTTPS (e.g. Caddy) in front of it.
+- Data persists in `./data/store.json`; uploaded watch photos in `./data/uploads/` (served at `/api/uploads/<file>`).
+- Health check: `GET /api/health`.
+- Buyers download their pro forma / invoice through a signed link valid for 7 days; the admin downloads it with the session.
 
 ## Documentation
 - [docs/BRIEFING.md](docs/BRIEFING.md) — Full client scope, Phase 1 vs Phase 2 roadmap, and open items.

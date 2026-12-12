@@ -37,7 +37,11 @@ export default async function CheckoutPage({
         </Link>
 
         <div className="mt-6">
-          <CheckoutClient watch={watch} settings={settings} />
+          <CheckoutClient
+            watch={watch}
+            settings={settings}
+            turnstileSiteKey={process.env.TURNSTILE_SITE_KEY}
+          />
         </div>
       </main>
 

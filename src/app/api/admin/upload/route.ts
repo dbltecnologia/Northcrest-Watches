@@ -37,15 +37,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    // Stored on the persistent data volume; served by /api/uploads/[filename]
+    // (files added to public/ at runtime are not served by the standalone server).
+    const uploadDir = path.join(process.cwd(), "data", "uploads");
     await fs.mkdir(uploadDir, { recursive: true });
 
     const filename = `watch-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
     const bytes = Buffer.from(await file.arrayBuffer());
     await fs.writeFile(path.join(uploadDir, filename), bytes);
 
-    return NextResponse.json({ ok: true, url: `/uploads/${filename}` }, { status: 201 });
-  } catch {
+    return NextResponse.json({ ok: true, url: `/api/uploads/${filename}` }, { status: 201 });
+  } catch (err) {
+    console.error("[upload] failed to save image:", err);
     return NextResponse.json({ error: "Failed to upload image." }, { status: 500 });
   }
 }

@@ -5,14 +5,18 @@ import Link from "next/link";
 import { CheckCircle2, Download, ShieldCheck, Lock } from "lucide-react";
 import type { Order, PaymentMethod, StoreSettings, Watch } from "@/lib/types";
 import { formatUsd, watchDisplayName } from "@/lib/format";
+import { HoneypotField, resetTurnstile, TurnstileWidget } from "./form-guards";
 
 export function CheckoutClient({
   watch,
   settings,
+  turnstileSiteKey,
 }: {
   watch: Watch;
   settings: StoreSettings;
+  turnstileSiteKey?: string;
 }) {
+  const wireOnly = settings.checkoutMode === "WIRE_ONLY";
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
@@ -21,12 +25,15 @@ export function CheckoutClient({
   const [shippingState, setShippingState] = useState("");
   const [shippingZip, setShippingZip] = useState("");
   const [shippingCountry, setShippingCountry] = useState("United States");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CARD_PREVIEW");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    wireOnly ? "BANK_WIRE" : "CARD_PREVIEW"
+  );
   const [notes, setNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+  const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
 
   const subtotal = watch.priceUsd;
   const shipping = settings.insuredShippingUsd || 0;
@@ -38,6 +45,7 @@ export function CheckoutClient({
     if (submitting) return;
     setError(null);
     setSubmitting(true);
+    const formData = new FormData(e.currentTarget);
 
     try {
       const res = await fetch("/api/orders", {
@@ -55,18 +63,27 @@ export function CheckoutClient({
           shippingCountry,
           paymentMethod,
           notes,
+          website: formData.get("website") || "",
+          turnstileToken: formData.get("cf-turnstile-response") || "",
         }),
       });
 
-      const data = (await res.json()) as { order?: Order; error?: string };
+      const data = (await res.json()) as {
+        order?: Order;
+        invoiceDownloadUrl?: string;
+        error?: string;
+      };
       if (!res.ok || !data.order) {
         setError(data.error || "Unable to reserve this watch. Please try again.");
+        resetTurnstile();
         return;
       }
 
       setCreatedOrder(data.order);
+      setInvoiceUrl(data.invoiceDownloadUrl ?? null);
     } catch {
       setError("Network error while creating your reservation. Please try again.");
+      resetTurnstile();
     } finally {
       setSubmitting(false);
     }
@@ -86,7 +103,7 @@ export function CheckoutClient({
               Piece Reserved · Invoice Ready
             </p>
             <h2 className="mt-2 font-serif text-3xl text-ivory">
-              Order {createdOrder.invoiceNumber}
+              Order {createdOrder.orderNumber}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
               Thank you, <strong className="text-ivory">{createdOrder.buyerName}</strong>.
@@ -107,6 +124,17 @@ export function CheckoutClient({
                 : "Awaiting Wire Transfer"}
             </dd>
           </div>
+          {createdOrder.reservedUntil && (
+            <div className="flex justify-between gap-4 py-2.5">
+              <dt className="text-ivory-soft">Reserved Until</dt>
+              <dd className="text-right text-ivory">
+                {new Date(createdOrder.reservedUntil).toLocaleString("en-US", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </dd>
+            </div>
+          )}
           <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-ivory-soft">Payment Method</dt>
             <dd className="text-right text-ivory">
@@ -134,13 +162,17 @@ export function CheckoutClient({
         )}
 
         <div className="mt-7 flex flex-wrap gap-3">
-          <a
-            href={`/api/orders/${createdOrder.id}/invoice`}
-            className="inline-flex items-center gap-2 bg-gold px-6 py-3.5 text-sm font-bold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-gold-bright"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Download Invoice (PDF)
-          </a>
+          {invoiceUrl && (
+            <a
+              href={invoiceUrl}
+              className="inline-flex items-center gap-2 bg-gold px-6 py-3.5 text-sm font-bold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-gold-bright"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {createdOrder.status === "PAID" || createdOrder.status === "SHIPPED"
+                ? "Download Invoice (PDF)"
+                : "Download Pro Forma (PDF)"}
+            </a>
+          )}
 
           <Link
             href="/"
@@ -378,24 +410,26 @@ export function CheckoutClient({
             Payment Method
           </legend>
           <div className="clear-both space-y-3">
-            <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="CARD_PREVIEW"
-                checked={paymentMethod === "CARD_PREVIEW"}
-                onChange={() => setPaymentMethod("CARD_PREVIEW")}
-                className="mt-1 accent-[#dfba83]"
-              />
-              <div>
-                <span className="block text-sm font-semibold text-ivory">
-                  Credit Card (Preview / High-Value Review)
-                </span>
-                <span className="block text-xs text-ivory-soft">
-                  Simulates checkout, reserves the watch, and generates an instant PDF invoice ($0.00 charged now).
-                </span>
-              </div>
-            </label>
+            {!wireOnly && (
+              <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="CARD_PREVIEW"
+                  checked={paymentMethod === "CARD_PREVIEW"}
+                  onChange={() => setPaymentMethod("CARD_PREVIEW")}
+                  className="mt-1 accent-[#dfba83]"
+                />
+                <div>
+                  <span className="block text-sm font-semibold text-ivory">
+                    Credit Card (Preview / High-Value Review)
+                  </span>
+                  <span className="block text-xs text-ivory-soft">
+                    Simulates checkout, reserves the watch, and generates an instant PDF invoice ($0.00 charged now).
+                  </span>
+                </div>
+              </label>
+            )}
 
             <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
               <input
@@ -432,6 +466,9 @@ export function CheckoutClient({
             placeholder="Preferred delivery window or concierge instructions..."
           />
         </div>
+
+        <HoneypotField />
+        <TurnstileWidget siteKey={turnstileSiteKey} />
 
         <button
           type="submit"

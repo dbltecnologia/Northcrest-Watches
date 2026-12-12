@@ -5,6 +5,7 @@ out/
 .env.local
 .env.*.local
 data/store.json
+data/uploads/
 public/uploads/*
 !public/uploads/.gitkeep
 *.log

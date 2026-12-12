@@ -22,6 +22,8 @@ function statusLabel(status: Order["status"]): string {
       return "Shipped";
     case "REFUNDED":
       return "Refunded";
+    case "EXPIRED":
+      return "Reservation Expired";
   }
 }
 
@@ -43,7 +45,14 @@ export function invoiceFileName(order: Order): string {
   const kind = getInvoiceKind(order);
   const prefix =
     kind === "PRO_FORMA" ? "ProForma" : kind === "REFUNDED" ? "Refunded" : "Invoice";
-  return `Northcrest-${prefix}-${order.invoiceNumber}.pdf`;
+  return `Northcrest-${prefix}-${documentNumber(order)}.pdf`;
+}
+
+/** Pro forma uses the order number; the invoice number only exists once the order is paid. */
+function documentNumber(order: Order): string {
+  return getInvoiceKind(order) === "PRO_FORMA"
+    ? order.orderNumber
+    : order.invoiceNumber || order.orderNumber;
 }
 
 const INVOICE_HEADINGS: Record<
@@ -53,7 +62,7 @@ const INVOICE_HEADINGS: Record<
   PRO_FORMA: {
     title: "PRO FORMA INVOICE",
     subtitle: "Order Confirmation — No Payment Collected Yet",
-    numberLabel: "Pro Forma #",
+    numberLabel: "Order #",
   },
   SALES: {
     title: "SALES INVOICE",
@@ -149,7 +158,7 @@ export async function generateInvoicePdf(
       color: kind === "SALES" ? rgb(0.55, 0.85, 0.65) : rgb(0.85, 0.82, 0.72),
     },
     {
-      text: `${heading.numberLabel}: ${order.invoiceNumber}`,
+      text: `${heading.numberLabel}: ${documentNumber(order)}`,
       y: height - 78,
       size: 9.5,
       font: fontSansBold,

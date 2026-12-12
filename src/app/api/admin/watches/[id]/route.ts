@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { deleteWatch, getWatchById, upsertWatch } from "@/lib/store";
+import { deleteWatch, getWatchById, hasOpenOrderForWatch, upsertWatch } from "@/lib/store";
 import type { WatchStatus } from "@/lib/types";
 
 export async function PATCH(
@@ -15,6 +15,19 @@ export async function PATCH(
   if (!existing) return NextResponse.json({ error: "Watch not found." }, { status: 404 });
 
   const body = (await req.json()) as { status?: WatchStatus; featured?: boolean; priceUsd?: number };
+  if (
+    body.status === "AVAILABLE" &&
+    existing.status !== "AVAILABLE" &&
+    (await hasOpenOrderForWatch(id))
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "This watch has an open order (Awaiting Payment, Under Review or Paid). Update or expire the order before making the watch Available.",
+      },
+      { status: 409 }
+    );
+  }
   const updated = await upsertWatch({
     ...existing,
     status: body.status && ["AVAILABLE", "RESERVED", "SOLD"].includes(body.status) ? body.status : existing.status,

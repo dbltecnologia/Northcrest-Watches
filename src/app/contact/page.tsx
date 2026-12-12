@@ -122,6 +122,7 @@ export default async function ContactPage({
             <ContactForm
               defaultWatchTitle={watch ? watchDisplayName(watch) : undefined}
               defaultWatchReference={watch?.reference}
+              turnstileSiteKey={process.env.TURNSTILE_SITE_KEY}
             />
           </div>
         </div>

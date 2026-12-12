@@ -15,11 +15,14 @@ ENV NODE_ENV=production
 ENV PORT=3010
 ENV HOSTNAME=0.0.0.0
 
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
-RUN mkdir -p /app/data /app/public/uploads
+# store.json and uploaded photos live in /app/data (mounted volume), writable by the non-root user.
+RUN mkdir -p /app/data/uploads && chown -R node:node /app/data
+
+USER node
 
 EXPOSE 3010
 CMD ["node", "server.js"]

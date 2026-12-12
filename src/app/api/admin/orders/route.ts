@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readStore, updateOrder } from "@/lib/store";
+import { readStore, StoreError, updateOrder } from "@/lib/store";
 import type { OrderStatus } from "@/lib/types";
 
 export async function GET() {
@@ -33,9 +33,12 @@ export async function PATCH(req: NextRequest) {
     });
     return NextResponse.json({ ok: true, order });
   } catch (err) {
+    if (!(err instanceof StoreError) && !(err instanceof SyntaxError)) {
+      console.error("[admin/orders] failed to update order:", err);
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to update order." },
-      { status: 400 }
+      { status: err instanceof StoreError ? err.status : 400 }
     );
   }
 }

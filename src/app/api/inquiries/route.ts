@@ -1,9 +1,34 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createInquiry } from "@/lib/store";
+import { after, NextRequest, NextResponse } from "next/server";
+import { createInquiry, getSettings } from "@/lib/store";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { sendNewInquiryEmail } from "@/lib/email";
+
+const MAX_INQUIRIES_PER_HOUR = 10;
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  if (!consumeRateLimit(`inquiries:${ip}`, MAX_INQUIRIES_PER_HOUR, 60 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Too many messages sent. Please try again later." },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await req.json()) as Record<string, unknown>;
+
+    // Honeypot: real visitors never see or fill this field.
+    if (typeof body.website === "string" && body.website.trim()) {
+      return NextResponse.json({ error: "Unable to send inquiry." }, { status: 400 });
+    }
+    if (!(await verifyTurnstile(body.turnstileToken, ip))) {
+      return NextResponse.json(
+        { error: "Security check failed. Please refresh the page and try again." },
+        { status: 400 }
+      );
+    }
+
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim();
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
@@ -28,8 +53,17 @@ export async function POST(req: NextRequest) {
       message,
     });
 
+    after(async () => {
+      try {
+        await sendNewInquiryEmail(inquiry, await getSettings());
+      } catch (err) {
+        console.error("[inquiries] failed to send inquiry email:", err);
+      }
+    });
+
     return NextResponse.json({ ok: true, inquiry }, { status: 201 });
-  } catch {
+  } catch (err) {
+    console.error("[inquiries] failed to save inquiry:", err);
     return NextResponse.json({ error: "Unable to send inquiry." }, { status: 500 });
   }
 }

@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.git/
+.env
+.env.*
+!.env.example
+data/
+_tarefas/
+_saida/
+docs/
+*.log
+.DS_Store
+tsconfig.tsbuildinfo

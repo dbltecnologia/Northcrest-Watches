@@ -14,9 +14,26 @@ import type {
 const DATA_DIR = path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
 
+const RESERVATION_HOURS: Record<PaymentMethod, number> = {
+  BANK_WIRE: 48,
+  CARD_PREVIEW: 24,
+};
+
+const OPEN_ORDER_STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "UNDER_REVIEW", "PAID"];
+const UNPAID_STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "UNDER_REVIEW"];
+
+/** Business-rule error with the HTTP status the API should return. */
+export class StoreError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "StoreError";
+  }
+}
+
 function createSeedData(): StoreData {
   const now = new Date().toISOString();
   return {
+    lastOrderSeq: 0,
     lastInvoiceSeq: 0,
     settings: {
       storeName: "Northcrest Watches",
@@ -93,15 +110,43 @@ function withStoreLock<T>(fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
+/**
+ * Upgrades data written by older versions in memory (persisted on the next write).
+ * Before Etapa B the reservation number was stored as `invoiceNumber`.
+ */
+function normalizeStore(data: StoreData): StoreData {
+  if (typeof data.lastOrderSeq !== "number") {
+    data.lastOrderSeq = data.lastInvoiceSeq || 0;
+    data.lastInvoiceSeq = 0; // new INV- sequence; legacy NC- numbers stay on their orders
+  }
+  data.orders = data.orders.map((order) => {
+    if (order.orderNumber) return order;
+    const legacy = order.invoiceNumber || order.id;
+    const wasPaid = order.status === "PAID" || order.status === "SHIPPED" || order.status === "REFUNDED";
+    return { ...order, orderNumber: legacy, invoiceNumber: wasPaid ? legacy : undefined };
+  });
+  return data;
+}
+
 async function ensureStoreFile(): Promise<StoreData> {
   await fs.mkdir(DATA_DIR, { recursive: true });
+  let raw: string;
   try {
-    const raw = await fs.readFile(STORE_PATH, "utf-8");
-    return JSON.parse(raw) as StoreData;
-  } catch {
-    const seed = createSeedData();
-    await atomicWrite(seed);
-    return seed;
+    raw = await fs.readFile(STORE_PATH, "utf-8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      const seed = createSeedData();
+      await atomicWrite(seed);
+      return seed;
+    }
+    console.error(`[store] CRITICAL: cannot read ${STORE_PATH}; refusing to reseed.`, err);
+    throw err;
+  }
+  try {
+    return normalizeStore(JSON.parse(raw) as StoreData);
+  } catch (err) {
+    console.error(`[store] CRITICAL: ${STORE_PATH} is not valid JSON; refusing to overwrite it.`, err);
+    throw new Error("Store data file is corrupted. Restore it from backup before continuing.");
   }
 }
 
@@ -112,8 +157,52 @@ async function atomicWrite(data: StoreData): Promise<void> {
   await fs.rename(tmpPath, STORE_PATH);
 }
 
+function nextNumber(prefix: string, seq: number): string {
+  return `${prefix}-${new Date().getFullYear()}-${String(seq).padStart(4, "0")}`;
+}
+
+function pushStatus(order: Order, status: OrderStatus, at: string, note?: string): void {
+  order.statusHistory = [...(order.statusHistory ?? []), { status, at, ...(note ? { note } : {}) }];
+}
+
+/** Expires unpaid reservations past `reservedUntil` and frees their watches. Returns true if anything changed. */
+function expireReservations(store: StoreData): boolean {
+  const nowMs = Date.now();
+  const now = new Date(nowMs).toISOString();
+  let changed = false;
+  for (const order of store.orders) {
+    if (!UNPAID_STATUSES.includes(order.status) || !order.reservedUntil) continue;
+    if (new Date(order.reservedUntil).getTime() >= nowMs) continue;
+
+    order.status = "EXPIRED";
+    order.updatedAt = now;
+    pushStatus(order, "EXPIRED", now, "Reservation expired without payment.");
+    const watch = store.watches.find((w) => w.id === order.watchId);
+    if (watch && watch.status === "RESERVED") {
+      watch.status = "AVAILABLE";
+      watch.updatedAt = now;
+    }
+    changed = true;
+  }
+  return changed;
+}
+
+/** Releases expired reservations (also run automatically by every read and by checkout). */
+export async function releaseExpiredReservations(): Promise<void> {
+  await readStore();
+}
+
 export async function readStore(): Promise<StoreData> {
-  return ensureStoreFile();
+  return withStoreLock(async () => {
+    const store = await ensureStoreFile();
+    if (expireReservations(store)) await atomicWrite(store);
+    return store;
+  });
+}
+
+export async function hasOpenOrderForWatch(watchId: string): Promise<boolean> {
+  const store = await readStore();
+  return store.orders.some((o) => o.watchId === watchId && OPEN_ORDER_STATUSES.includes(o.status));
 }
 
 export async function getWatches(): Promise<Watch[]> {
@@ -212,22 +301,27 @@ export interface CreateOrderInput {
 export async function createOrderAndReserveWatch(input: CreateOrderInput): Promise<Order> {
   return withStoreLock(async () => {
     const store = await ensureStoreFile();
+    expireReservations(store);
     const watch = store.watches.find((w) => w.id === input.watchId);
     if (!watch) {
-      throw new Error("Selected watch was not found.");
+      throw new StoreError("Selected watch was not found.", 400);
     }
     if (watch.status !== "AVAILABLE") {
-      throw new Error(
+      throw new StoreError(
         watch.status === "RESERVED"
           ? "This timepiece is currently reserved for another client."
-          : "This timepiece has already been sold."
+          : "This timepiece has already been sold.",
+        409
       );
     }
 
-    const now = new Date().toISOString();
-    const year = new Date().getFullYear();
-    store.lastInvoiceSeq += 1;
-    const invoiceNumber = `NC-${year}-${String(store.lastInvoiceSeq).padStart(4, "0")}`;
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    store.lastOrderSeq += 1;
+    const orderNumber = nextNumber("ORD", store.lastOrderSeq);
+    const reservedUntil = new Date(
+      nowMs + RESERVATION_HOURS[input.paymentMethod] * 60 * 60 * 1000
+    ).toISOString();
 
     const subtotalUsd = watch.priceUsd;
     const shippingUsd = store.settings.insuredShippingUsd || 0;
@@ -244,7 +338,7 @@ export async function createOrderAndReserveWatch(input: CreateOrderInput): Promi
 
     const order: Order = {
       id: `ord-${crypto.randomBytes(6).toString("hex")}`,
-      invoiceNumber,
+      orderNumber,
       watchId: watch.id,
       watchTitle,
       watchReference: watch.reference,
@@ -264,6 +358,8 @@ export async function createOrderAndReserveWatch(input: CreateOrderInput): Promi
       totalUsd,
       amountCollectedUsd: 0,
       status: initialStatus,
+      reservedUntil,
+      statusHistory: [{ status: initialStatus, at: now, note: "Order placed at checkout." }],
       notes: input.notes?.trim() || undefined,
       isDemoCheckout,
       createdAt: now,
@@ -296,12 +392,42 @@ export async function updateOrder(
 ): Promise<Order> {
   return withStoreLock(async () => {
     const store = await ensureStoreFile();
+    expireReservations(store);
     const idx = store.orders.findIndex((o) => o.id === id);
-    if (idx === -1) throw new Error("Order not found.");
+    if (idx === -1) throw new StoreError("Order not found.", 404);
 
     const now = new Date().toISOString();
     const order = store.orders[idx];
     const nextStatus = patch.status ?? order.status;
+    const statusChanged = nextStatus !== order.status;
+
+    if (statusChanged) {
+      if (order.status === "REFUNDED" || order.status === "EXPIRED") {
+        throw new StoreError(
+          `This order is ${order.status === "REFUNDED" ? "refunded" : "expired"} and cannot be reopened. Create a new order instead.`,
+          400
+        );
+      }
+      if (nextStatus === "SHIPPED" && order.status !== "PAID") {
+        throw new StoreError("Order must be marked as Paid before Shipped.", 400);
+      }
+      if (nextStatus === "EXPIRED" && !UNPAID_STATUSES.includes(order.status)) {
+        throw new StoreError("Only unpaid reservations can be marked as Expired.", 400);
+      }
+    }
+
+    // Moving a paid order back to unpaid (admin correction) starts a fresh reservation window,
+    // otherwise an old deadline would expire it on the next read.
+    const reservedUntil =
+      statusChanged && UNPAID_STATUSES.includes(nextStatus) && !UNPAID_STATUSES.includes(order.status)
+        ? new Date(Date.now() + RESERVATION_HOURS[order.paymentMethod] * 60 * 60 * 1000).toISOString()
+        : order.reservedUntil;
+
+    let invoiceNumber = order.invoiceNumber;
+    if (nextStatus === "PAID" && !invoiceNumber) {
+      store.lastInvoiceSeq += 1;
+      invoiceNumber = nextNumber("INV", store.lastInvoiceSeq);
+    }
 
     const amountCollectedUsd =
       nextStatus === "PAID" || nextStatus === "SHIPPED"
@@ -312,6 +438,8 @@ export async function updateOrder(
 
     const updated: Order = {
       ...order,
+      invoiceNumber,
+      reservedUntil,
       status: nextStatus,
       trackingNumber:
         patch.trackingNumber !== undefined ? patch.trackingNumber.trim() : order.trackingNumber,
@@ -319,15 +447,20 @@ export async function updateOrder(
       amountCollectedUsd,
       updatedAt: now,
     };
+    if (statusChanged) pushStatus(updated, nextStatus, now);
     store.orders[idx] = updated;
 
-    // Sync watch availability with order lifecycle.
+    // Sync watch availability with order lifecycle (only on a real status change, so saving
+    // tracking/notes on an old refunded/expired order never frees a watch reserved by someone else).
     const watch = store.watches.find((w) => w.id === order.watchId);
-    if (watch) {
+    if (watch && statusChanged) {
       if (nextStatus === "PAID" || nextStatus === "SHIPPED") {
         watch.status = "SOLD";
         watch.updatedAt = now;
       } else if (nextStatus === "REFUNDED" && patch.releaseWatchIfRefunded !== false) {
+        watch.status = "AVAILABLE";
+        watch.updatedAt = now;
+      } else if (nextStatus === "EXPIRED" && watch.status === "RESERVED") {
         watch.status = "AVAILABLE";
         watch.updatedAt = now;
       } else if (nextStatus === "AWAITING_PAYMENT" || nextStatus === "UNDER_REVIEW") {

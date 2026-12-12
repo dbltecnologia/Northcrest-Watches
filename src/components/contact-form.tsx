@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { HoneypotField, resetTurnstile, TurnstileWidget } from "./form-guards";
 
 export function ContactForm({
   defaultWatchTitle,
   defaultWatchReference,
+  turnstileSiteKey,
 }: {
   defaultWatchTitle?: string;
   defaultWatchReference?: string;
+  turnstileSiteKey?: string;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -29,6 +32,7 @@ export function ContactForm({
     if (submitting) return;
     setError(null);
     setSubmitting(true);
+    const formData = new FormData(e.currentTarget);
 
     try {
       const res = await fetch("/api/inquiries", {
@@ -41,16 +45,20 @@ export function ContactForm({
           watchTitle: defaultWatchTitle,
           watchReference: defaultWatchReference,
           message,
+          website: formData.get("website") || "",
+          turnstileToken: formData.get("cf-turnstile-response") || "",
         }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
         setError(data.error || "Unable to send your message. Please try again.");
+        resetTurnstile();
         return;
       }
       setSent(true);
     } catch {
       setError("Connection error. Please try again in a moment.");
+      resetTurnstile();
     } finally {
       setSubmitting(false);
     }
@@ -184,6 +192,9 @@ export function ContactForm({
           placeholder="Tell us which timepiece you are interested in..."
         />
       </div>
+
+      <HoneypotField />
+      <TurnstileWidget siteKey={turnstileSiteKey} />
 
       <button
         type="submit"
