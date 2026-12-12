@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -7,6 +8,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { CheckoutClient } from "@/components/checkout-client";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Secure Checkout | Northcrest Watches",
+  robots: { index: false, follow: false },
+};
 
 export default async function CheckoutPage({
   params,

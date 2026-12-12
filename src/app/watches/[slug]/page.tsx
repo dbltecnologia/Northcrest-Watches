@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle, Mail } from "lucide-react";
@@ -8,6 +9,45 @@ import { SiteFooter } from "@/components/site-footer";
 import { WatchGallery } from "@/components/watch-gallery";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const watch = await getWatchBySlug(slug);
+  if (!watch) {
+    return { title: "Timepiece Not Found | Northcrest Watches" };
+  }
+
+  const name = [watch.brand, watch.model, watch.nickname].filter(Boolean).join(" ");
+  const title = `${name} (${watch.reference}) | Northcrest Watches`;
+  const availability =
+    watch.status === "AVAILABLE" ? "Available" : watch.status === "RESERVED" ? "Reserved" : "Sold";
+  const description = `${name}, Ref. ${watch.reference} — ${formatUsd(watch.priceUsd)} USD. ${availability}. ${watch.condition}. ${watch.accessories}. Insured U.S. delivery by Northcrest Trading LLC.`;
+  const image = watch.images[0];
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/watches/${watch.slug}` },
+    openGraph: {
+      type: "website",
+      siteName: "Northcrest Watches",
+      title,
+      description,
+      url: `/watches/${watch.slug}`,
+      images: image ? [{ url: image.url, alt: image.caption || name }] : undefined,
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: image ? [image.url] : undefined,
+    },
+  };
+}
 
 export default async function WatchDetailPage({
   params,
@@ -22,10 +62,10 @@ export default async function WatchDetailPage({
   const waUrl = buildWhatsappUrl(settings.whatsapp, watch);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col pb-24 lg:pb-0">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-14">
         <Link
           href="/#collection"
           className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-ivory-soft hover:text-gold"
@@ -59,7 +99,7 @@ export default async function WatchDetailPage({
               </span>
             </div>
 
-            <h1 className="mt-3 font-serif text-4xl leading-tight text-ivory sm:text-5xl">
+            <h1 className="mt-3 break-words font-serif text-3xl leading-tight text-ivory sm:text-5xl">
               {title}
             </h1>
 
@@ -168,6 +208,40 @@ export default async function WatchDetailPage({
           </div>
         </div>
       </main>
+
+      {/* Mobile sticky purchase bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-obsidian/95 backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] uppercase tracking-[0.14em] text-ivory-soft">
+              {watch.status === "AVAILABLE"
+                ? watch.reference
+                : watch.status === "RESERVED"
+                ? "Currently Reserved"
+                : "Sold"}
+            </p>
+            <p className="font-serif text-xl leading-tight text-ivory">
+              {formatUsd(watch.priceUsd)}{" "}
+              <span className="font-sans text-[11px] tracking-[0.14em] text-ivory-soft">USD</span>
+            </p>
+          </div>
+          {watch.status === "AVAILABLE" ? (
+            <Link
+              href={`/checkout/${watch.slug}`}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center bg-gold px-6 text-sm font-bold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-gold-bright"
+            >
+              Buy Now
+            </Link>
+          ) : (
+            <Link
+              href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center border border-gold/60 px-6 text-sm font-semibold uppercase tracking-[0.14em] text-gold transition-colors hover:bg-gold hover:text-obsidian"
+            >
+              Inquire
+            </Link>
+          )}
+        </div>
+      </div>
 
       <SiteFooter settings={settings} />
     </div>

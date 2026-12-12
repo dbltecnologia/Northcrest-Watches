@@ -25,6 +25,48 @@ function statusLabel(status: Order["status"]): string {
   }
 }
 
+export type InvoiceKind = "PRO_FORMA" | "SALES" | "REFUNDED";
+
+export function getInvoiceKind(order: Order): InvoiceKind {
+  if (order.status === "REFUNDED") return "REFUNDED";
+  if (
+    order.status === "AWAITING_PAYMENT" ||
+    order.status === "UNDER_REVIEW" ||
+    order.amountCollectedUsd <= 0
+  ) {
+    return "PRO_FORMA";
+  }
+  return "SALES";
+}
+
+export function invoiceFileName(order: Order): string {
+  const kind = getInvoiceKind(order);
+  const prefix =
+    kind === "PRO_FORMA" ? "ProForma" : kind === "REFUNDED" ? "Refunded" : "Invoice";
+  return `Northcrest-${prefix}-${order.invoiceNumber}.pdf`;
+}
+
+const INVOICE_HEADINGS: Record<
+  InvoiceKind,
+  { title: string; subtitle: string; numberLabel: string }
+> = {
+  PRO_FORMA: {
+    title: "PRO FORMA INVOICE",
+    subtitle: "Order Confirmation — No Payment Collected Yet",
+    numberLabel: "Pro Forma #",
+  },
+  SALES: {
+    title: "SALES INVOICE",
+    subtitle: "Paid in Full",
+    numberLabel: "Invoice #",
+  },
+  REFUNDED: {
+    title: "REFUNDED INVOICE",
+    subtitle: "Refunded",
+    numberLabel: "Invoice #",
+  },
+};
+
 function paymentMethodLabel(method: Order["paymentMethod"]): string {
   return method === "BANK_WIRE"
     ? "Bank Wire Transfer (ACH / Wire)"
@@ -93,39 +135,54 @@ export async function generateInvoicePdf(
     color: rgb(0.75, 0.78, 0.78),
   });
 
-  // Invoice badge on right
-  page.drawText("SALES INVOICE", {
-    x: width - 195,
-    y: height - 52,
-    size: 13,
-    font: fontSansBold,
-    color: gold,
-  });
-
-  page.drawText(`Invoice #: ${order.invoiceNumber}`, {
-    x: width - 195,
-    y: height - 72,
-    size: 9.5,
-    font: fontSansBold,
-    color: ivory,
-  });
-
+  // Document badge on right (Pro Forma / Sales / Refunded)
+  const kind = getInvoiceKind(order);
+  const heading = INVOICE_HEADINGS[kind];
   const issuedDate = order.createdAt.slice(0, 10);
-  page.drawText(`Date: ${issuedDate}`, {
-    x: width - 195,
-    y: height - 87,
-    size: 9,
-    font: fontSans,
-    color: rgb(0.75, 0.78, 0.78),
-  });
-
-  page.drawText(`Status: ${statusLabel(order.status)}`, {
-    x: width - 195,
-    y: height - 102,
-    size: 9,
-    font: fontSans,
-    color: gold,
-  });
+  const badgeLines = [
+    { text: heading.title, y: height - 48, size: 13, font: fontSansBold, color: gold },
+    {
+      text: heading.subtitle,
+      y: height - 61,
+      size: 7.5,
+      font: fontSans,
+      color: kind === "SALES" ? rgb(0.55, 0.85, 0.65) : rgb(0.85, 0.82, 0.72),
+    },
+    {
+      text: `${heading.numberLabel}: ${order.invoiceNumber}`,
+      y: height - 78,
+      size: 9.5,
+      font: fontSansBold,
+      color: ivory,
+    },
+    {
+      text: `Date: ${issuedDate}`,
+      y: height - 92,
+      size: 9,
+      font: fontSans,
+      color: rgb(0.75, 0.78, 0.78),
+    },
+    {
+      text: `Status: ${statusLabel(order.status)}`,
+      y: height - 106,
+      size: 9,
+      font: fontSans,
+      color: gold,
+    },
+  ];
+  const badgeWidth = Math.max(
+    ...badgeLines.map((l) => l.font.widthOfTextAtSize(l.text, l.size))
+  );
+  const badgeX = Math.min(width - 195, width - 48 - badgeWidth);
+  for (const line of badgeLines) {
+    page.drawText(line.text, {
+      x: badgeX,
+      y: line.y,
+      size: line.size,
+      font: line.font,
+      color: line.color,
+    });
+  }
 
   // Buyer & Shipping info
   let y = height - 160;
@@ -295,9 +352,14 @@ export async function generateInvoicePdf(
     color: obsidian,
   });
 
-  const noticeLine1 = order.isDemoCheckout
-    ? "Preview / Reservation Invoice: No live card payment was collected yet. Order is held for high-value verification."
-    : "High-value orders undergo verification prior to insured dispatch. Wire instructions are issued directly by Northcrest Trading LLC.";
+  const noticeLine1 =
+    kind === "SALES"
+      ? "Payment received in full. Thank you for your purchase from Northcrest Trading LLC."
+      : kind === "REFUNDED"
+      ? "This order has been refunded. This document is retained for record purposes only."
+      : order.isDemoCheckout
+      ? "Pro Forma / Order Confirmation: No live card payment was collected yet. This is not a tax invoice. Order is held for high-value verification."
+      : "Pro Forma / Order Confirmation: This is not a tax invoice. High-value orders undergo verification prior to insured dispatch. Wire instructions are issued directly by Northcrest Trading LLC.";
 
   page.drawText(noticeLine1, {
     x: 60,

@@ -284,25 +284,25 @@ export function AdminDashboard({
     <div className="min-h-screen bg-obsidian text-ivory">
       {/* Top Bar */}
       <header className="border-b border-white/15 bg-[#081014]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <div>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-8 sm:py-4">
+          <div className="min-w-0">
             <Link href="/" className="font-serif text-base tracking-[0.18em] text-ivory">
               NORTHCREST <span className="text-gold">ADMIN</span>
             </Link>
-            <p className="text-xs text-ivory-soft">{adminEmail}</p>
+            <p className="truncate text-xs text-ivory-soft">{adminEmail}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory-soft hover:border-gold hover:text-gold"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory-soft hover:border-gold hover:text-gold"
             >
               View Store <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory-soft hover:border-red-400 hover:text-red-300"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory-soft hover:border-red-400 hover:text-red-300"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               Sign Out
@@ -311,13 +311,15 @@ export function AdminDashboard({
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
         {/* Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-white/15 pb-4">
+        <div
+          className="-mx-4 flex gap-2 overflow-x-auto whitespace-nowrap border-b border-white/15 px-4 pb-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        >
           <button
             type="button"
             onClick={() => setTab("watches")}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
               tab === "watches"
                 ? "bg-gold text-obsidian"
                 : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
@@ -329,7 +331,7 @@ export function AdminDashboard({
           <button
             type="button"
             onClick={() => setTab("orders")}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
               tab === "orders"
                 ? "bg-gold text-obsidian"
                 : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
@@ -341,7 +343,7 @@ export function AdminDashboard({
           <button
             type="button"
             onClick={() => setTab("inquiries")}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
               tab === "inquiries"
                 ? "bg-gold text-obsidian"
                 : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
@@ -354,7 +356,7 @@ export function AdminDashboard({
           <button
             type="button"
             onClick={() => setTab("settings")}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
               tab === "settings"
                 ? "bg-gold text-obsidian"
                 : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
@@ -388,7 +390,7 @@ export function AdminDashboard({
         {tab === "watches" && (
           <section className="mt-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <h1 className="font-serif text-3xl text-ivory">Inventory Management</h1>
+              <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Inventory Management</h1>
               <button
                 type="button"
                 onClick={startNewWatch}
@@ -402,10 +404,10 @@ export function AdminDashboard({
             {editingWatch && (
               <form
                 onSubmit={handleSaveWatch}
-                className="mt-6 space-y-5 border border-gold/40 bg-obsidian-light p-6"
+                className="mt-6 space-y-5 border border-gold/40 bg-obsidian-light p-4 sm:p-6"
               >
-                <div className="flex items-center justify-between">
-                  <h2 className="font-serif text-2xl text-ivory">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-serif text-xl text-ivory sm:text-2xl">
                     {editingWatch.id ? "Edit Timepiece" : "Add New Timepiece"}
                   </h2>
                   <button
@@ -617,9 +619,9 @@ export function AdminDashboard({
                       value={newPhotoCaption}
                       onChange={(e) => setNewPhotoCaption(e.target.value)}
                       placeholder="Optional photo caption..."
-                      className="border border-white/20 bg-obsidian px-3 py-2 text-xs text-ivory"
+                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-xs text-ivory sm:w-64"
                     />
-                    <label className="inline-flex cursor-pointer items-center gap-2 border border-gold/50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian">
+                    <label className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 border border-gold/50 px-4 py-2 text-xs sm:w-auto font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian">
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                       {uploadingPhoto ? "Uploading..." : "Upload Photo"}
                       <input
@@ -633,7 +635,7 @@ export function AdminDashboard({
                   </div>
 
                   {editingWatch.images.length > 0 && (
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+                    <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
                       {editingWatch.images.map((img, idx) => (
                         <div
                           key={`${img.url}-${idx}`}
@@ -671,18 +673,18 @@ export function AdminDashboard({
                   )}
                 </div>
 
-                <div className="flex gap-3 pt-2">
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="bg-gold px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-obsidian hover:bg-gold-bright disabled:opacity-60"
+                    className="min-h-[44px] bg-gold px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-obsidian hover:bg-gold-bright disabled:opacity-60"
                   >
                     {saving ? "Saving..." : "Save Timepiece"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingWatch(null)}
-                    className="border border-white/20 px-5 py-2.5 text-xs uppercase tracking-wider text-ivory-soft hover:text-ivory"
+                    className="min-h-[44px] border border-white/20 px-5 py-2.5 text-xs uppercase tracking-wider text-ivory-soft hover:text-ivory"
                   >
                     Cancel
                   </button>
@@ -694,17 +696,26 @@ export function AdminDashboard({
               {watches.map((w) => (
                 <div
                   key={w.id}
-                  className="flex flex-wrap items-center justify-between gap-4 border border-white/15 bg-obsidian-light p-4"
+                  className="flex flex-col gap-4 border border-white/15 bg-obsidian-light p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
                 >
-                  <div className="flex items-center gap-4">
-                    <img
-                      src={w.images[0]?.url || "/images/watches/batgirl/batgirl-1.webp"}
-                      alt={watchDisplayName(w)}
-                      className="h-16 w-16 border border-white/15 object-cover"
-                    />
-                    <div>
+                  <div className="flex min-w-0 items-center gap-4">
+                    {w.images[0] ? (
+                      <img
+                        src={w.images[0].url}
+                        alt={watchDisplayName(w)}
+                        className="h-16 w-16 shrink-0 border border-white/15 object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex h-16 w-16 shrink-0 items-center justify-center border border-white/15 bg-[#111c22] text-center text-[9px] uppercase tracking-wider text-ivory-soft"
+                      >
+                        No photo
+                      </div>
+                    )}
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-serif text-xl text-ivory">{watchDisplayName(w)}</h3>
+                        <h3 className="break-words font-serif text-lg text-ivory sm:text-xl">{watchDisplayName(w)}</h3>
                         {w.featured && (
                           <span className="border border-gold/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-gold">
                             Featured
@@ -717,12 +728,12 @@ export function AdminDashboard({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2">
                     <select
                       aria-label={`Availability for ${watchDisplayName(w)}`}
                       value={w.status}
                       onChange={(e) => handleQuickStatus(w.id, e.target.value as WatchStatus)}
-                      className="border border-white/20 bg-obsidian px-3 py-1.5 text-xs uppercase tracking-wider text-ivory"
+                      className="min-h-[40px] min-w-0 flex-1 border border-white/20 bg-obsidian px-3 py-1.5 text-xs uppercase tracking-wider text-ivory sm:flex-none"
                     >
                       <option value="AVAILABLE">Available</option>
                       <option value="RESERVED">Reserved</option>
@@ -731,7 +742,7 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={() => startEditWatch(w)}
-                      className="inline-flex items-center gap-1 border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory hover:border-gold hover:text-gold"
+                      className="inline-flex min-h-[40px] items-center gap-1 border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory hover:border-gold hover:text-gold"
                     >
                       <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                       Edit
@@ -739,7 +750,8 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={() => handleDeleteWatch(w.id)}
-                      className="inline-flex items-center gap-1 border border-white/15 px-3 py-1.5 text-xs uppercase tracking-wider text-red-300 hover:border-red-400"
+                      aria-label={`Remove ${watchDisplayName(w)}`}
+                      className="inline-flex min-h-[40px] items-center gap-1 border border-white/15 px-3 py-1.5 text-xs uppercase tracking-wider text-red-300 hover:border-red-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -753,7 +765,7 @@ export function AdminDashboard({
         {/* ORDERS TAB */}
         {tab === "orders" && (
           <section className="mt-6">
-            <h1 className="font-serif text-3xl text-ivory">Orders &amp; Invoices</h1>
+            <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Orders &amp; Invoices</h1>
             <p className="mt-1 text-sm text-ivory-soft">
               Marking an order as Paid or Shipped marks the watch as Sold; marking as Refunded
               releases it back to Available.
@@ -769,31 +781,31 @@ export function AdminDashboard({
                 {orders.map((order) => (
                   <div
                     key={order.id}
-                    className="border border-white/15 bg-obsidian-light p-5"
+                    className="border border-white/15 bg-obsidian-light p-4 sm:p-5"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div>
+                    <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                      <div className="min-w-0">
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
                           {order.invoiceNumber} · {order.createdAt.slice(0, 10)}
                         </p>
-                        <h3 className="mt-1 font-serif text-2xl text-ivory">
+                        <h3 className="mt-1 break-words font-serif text-xl text-ivory sm:text-2xl">
                           {order.watchTitle}{" "}
                           <span className="font-sans text-sm text-ivory-soft">
                             (Ref. {order.watchReference})
                           </span>
                         </h3>
-                        <p className="mt-1 text-sm text-ivory-soft">
+                        <p className="mt-1 break-words text-sm text-ivory-soft">
                           Buyer: <strong className="text-ivory">{order.buyerName}</strong> ·{" "}
                           {order.buyerEmail} · {order.buyerPhone}
                         </p>
-                        <p className="text-xs text-ivory-soft/80">
+                        <p className="break-words text-xs text-ivory-soft/80">
                           Ship to: {order.shippingAddress}, {order.shippingCity},{" "}
                           {order.shippingState} {order.shippingZip}, {order.shippingCountry}
                         </p>
                       </div>
 
-                      <div className="text-right">
-                        <p className="font-serif text-2xl text-ivory">
+                      <div className="sm:text-right">
+                        <p className="font-serif text-xl text-ivory sm:text-2xl">
                           {formatUsd(order.totalUsd, true)} USD
                         </p>
                         <p className="text-xs text-ivory-soft">
@@ -801,7 +813,7 @@ export function AdminDashboard({
                         </p>
                         <a
                           href={`/api/orders/${order.id}/invoice`}
-                          className="mt-2 inline-flex items-center gap-1.5 border border-gold/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
+                          className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 border border-gold/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden="true" />
                           Download Invoice PDF
@@ -809,7 +821,7 @@ export function AdminDashboard({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-white/10 pt-4">
+                    <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:flex-wrap sm:items-end">
                       <div>
                         <label className="mb-1 block text-[11px] uppercase tracking-wider text-ivory-soft">
                           Order Status
@@ -819,7 +831,7 @@ export function AdminDashboard({
                           onChange={(e) =>
                             handleOrderUpdate(order, e.target.value as OrderStatus)
                           }
-                          className="border border-white/20 bg-obsidian px-3 py-2 text-xs uppercase tracking-wider text-ivory"
+                          className="min-h-[40px] w-full border border-white/20 bg-obsidian px-3 py-2 text-xs uppercase tracking-wider text-ivory sm:w-auto"
                         >
                           <option value="AWAITING_PAYMENT">Awaiting Payment</option>
                           <option value="UNDER_REVIEW">Under Review</option>
@@ -829,7 +841,7 @@ export function AdminDashboard({
                         </select>
                       </div>
 
-                      <div className="flex-1 min-w-[200px]">
+                      <div className="min-w-0 sm:min-w-[200px] sm:flex-1">
                         <label className="mb-1 block text-[11px] uppercase tracking-wider text-ivory-soft">
                           Tracking Number
                         </label>
@@ -843,7 +855,7 @@ export function AdminDashboard({
                             })
                           }
                           placeholder="e.g. FedEx 7946 1234 5678"
-                          className="w-full border border-white/20 bg-obsidian px-3 py-2 text-xs text-ivory"
+                          className="min-h-[40px] w-full border border-white/20 bg-obsidian px-3 py-2 text-xs text-ivory"
                         />
                       </div>
 
@@ -856,7 +868,7 @@ export function AdminDashboard({
                             trackingDrafts[order.id] ?? order.trackingNumber ?? ""
                           )
                         }
-                        className="bg-gold px-4 py-2 text-xs font-bold uppercase tracking-wider text-obsidian hover:bg-gold-bright"
+                        className="min-h-[40px] bg-gold px-4 py-2 text-xs font-bold uppercase tracking-wider text-obsidian hover:bg-gold-bright"
                       >
                         Save Tracking
                       </button>
@@ -871,7 +883,7 @@ export function AdminDashboard({
         {/* INQUIRIES TAB */}
         {tab === "inquiries" && (
           <section className="mt-6">
-            <h1 className="font-serif text-3xl text-ivory">Client Inquiries</h1>
+            <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Client Inquiries</h1>
             {inquiries.length === 0 ? (
               <div className="mt-6 border border-white/15 bg-obsidian-light p-8 text-center text-sm text-ivory-soft">
                 No inquiries received yet.
@@ -881,15 +893,15 @@ export function AdminDashboard({
                 {inquiries.map((inq) => (
                   <div
                     key={inq.id}
-                    className={`border p-5 ${
+                    className={`border p-4 sm:p-5 ${
                       inq.read
                         ? "border-white/10 bg-obsidian-light/70"
                         : "border-gold/50 bg-obsidian-light"
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-ivory">
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-semibold text-ivory">
                           {inq.name}{" "}
                           <span className="font-normal text-ivory-soft">
                             · {inq.email}
@@ -919,7 +931,7 @@ export function AdminDashboard({
                         )}
                       </div>
                     </div>
-                    <p className="mt-3 whitespace-pre-wrap text-sm text-ivory-soft">
+                    <p className="mt-3 whitespace-pre-wrap break-words text-sm text-ivory-soft">
                       {inq.message}
                     </p>
                   </div>
@@ -932,7 +944,7 @@ export function AdminDashboard({
         {/* SETTINGS TAB */}
         {tab === "settings" && (
           <section className="mt-6 max-w-3xl">
-            <h1 className="font-serif text-3xl text-ivory">Store &amp; Legal Settings</h1>
+            <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Store &amp; Legal Settings</h1>
             <p className="mt-1 text-sm text-ivory-soft">
               Update official contact channels, Northcrest Trading LLC details, insured shipping,
               and Florida sales tax once validated with your CPA.
@@ -940,7 +952,7 @@ export function AdminDashboard({
 
             <form
               onSubmit={handleSaveSettings}
-              className="mt-6 space-y-5 border border-white/15 bg-obsidian-light p-6"
+              className="mt-6 space-y-5 border border-white/15 bg-obsidian-light p-4 sm:p-6"
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -1097,7 +1109,7 @@ export function AdminDashboard({
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-obsidian hover:bg-gold-bright disabled:opacity-60"
+                className="min-h-[44px] w-full bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-obsidian hover:bg-gold-bright disabled:opacity-60 sm:w-auto"
               >
                 {saving ? "Saving..." : "Save Settings"}
               </button>

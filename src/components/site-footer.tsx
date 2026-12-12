@@ -113,11 +113,13 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
             <Link href="/contact" className="hover:text-gold">
               Contact Us
             </Link>
-            <Link href="/admin" className="hover:text-gold">
-              Admin Portal
-            </Link>
           </div>
         </div>
+
+        <p className="mt-4 text-[11px] leading-relaxed text-ivory-soft/55">
+          Northcrest Trading LLC is an independent dealer and is not affiliated with Rolex SA or
+          any watch manufacturer.
+        </p>
       </div>
     </footer>
   );

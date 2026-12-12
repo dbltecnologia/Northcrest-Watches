@@ -3,26 +3,29 @@ import Link from "next/link";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/15 bg-obsidian/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-8 sm:py-3 lg:px-12">
         <Link
           href="/"
-          className="font-serif text-base tracking-[0.18em] text-ivory transition-opacity hover:opacity-90 sm:text-lg"
+          className="flex min-h-[40px] shrink-0 items-center whitespace-nowrap font-serif text-[12px] tracking-[0.1em] text-ivory transition-opacity hover:opacity-90 min-[400px]:text-sm sm:text-lg sm:tracking-[0.18em]"
         >
-          NORTHCREST <span className="text-gold">WATCHES</span>
+          NORTHCREST&nbsp;<span className="text-gold">WATCHES</span>
         </Link>
 
-        <nav aria-label="Main navigation" className="flex items-center gap-6 text-sm text-ivory-soft">
-          <Link href="/#collection" className="transition-colors hover:text-gold">
-            The Collection
-          </Link>
-          <Link href="/contact" className="transition-colors hover:text-gold">
-            Contact Us
+        <nav
+          aria-label="Main navigation"
+          className="flex shrink-0 items-center gap-1 text-[13px] text-ivory-soft sm:gap-4 sm:text-sm"
+        >
+          <Link
+            href="/#collection"
+            className="inline-flex min-h-[40px] items-center whitespace-nowrap px-1.5 transition-colors hover:text-gold sm:px-2"
+          >
+            Collection
           </Link>
           <Link
-            href="/admin"
-            className="rounded border border-white/15 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-gold hover:text-gold"
+            href="/contact"
+            className="inline-flex min-h-[40px] items-center whitespace-nowrap px-1.5 transition-colors hover:text-gold sm:px-2"
           >
-            Admin
+            Contact
           </Link>
         </nav>
       </div>

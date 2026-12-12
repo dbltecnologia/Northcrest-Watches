@@ -10,3 +10,5 @@ public/uploads/*
 *.log
 .DS_Store
 tsconfig.tsbuildinfo
+_tarefas/
+_saida/

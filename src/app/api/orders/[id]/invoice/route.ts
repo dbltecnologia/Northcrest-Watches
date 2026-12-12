@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOrderById, getSettings } from "@/lib/store";
-import { generateInvoicePdf } from "@/lib/invoice-pdf";
+import { generateInvoicePdf, invoiceFileName } from "@/lib/invoice-pdf";
 
 export async function GET(
   _req: NextRequest,
@@ -18,7 +18,7 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="Northcrest-Invoice-${order.invoiceNumber}.pdf"`,
+      "Content-Disposition": `attachment; filename="${invoiceFileName(order)}"`,
       "Cache-Control": "no-store",
     },
   });

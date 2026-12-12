@@ -99,31 +99,31 @@ export function CheckoutClient({
         </div>
 
         <dl className="mt-6 divide-y divide-white/10 border-y border-white/15 text-sm">
-          <div className="flex justify-between py-2.5">
+          <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-ivory-soft">Status</dt>
-            <dd className="font-semibold text-gold">
+            <dd className="text-right font-semibold text-gold">
               {createdOrder.status === "UNDER_REVIEW"
                 ? "Under High-Value Review (Preview)"
                 : "Awaiting Wire Transfer"}
             </dd>
           </div>
-          <div className="flex justify-between py-2.5">
+          <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-ivory-soft">Payment Method</dt>
-            <dd className="text-ivory">
+            <dd className="text-right text-ivory">
               {createdOrder.paymentMethod === "BANK_WIRE"
                 ? "Bank Wire Transfer (ACH / Wire)"
                 : "Credit Card (Preview — $0.00 collected)"}
             </dd>
           </div>
-          <div className="flex justify-between py-2.5">
+          <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-ivory-soft">Total USD</dt>
             <dd className="font-serif text-lg text-ivory">
               {formatUsd(createdOrder.totalUsd, true)} USD
             </dd>
           </div>
-          <div className="flex justify-between py-2.5">
+          <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-ivory-soft">Issued By</dt>
-            <dd className="text-ivory">{settings.legalEntity}</dd>
+            <dd className="text-right text-ivory">{settings.legalEntity}</dd>
           </div>
         </dl>
 
@@ -188,14 +188,14 @@ export function CheckoutClient({
     <div className="grid items-start gap-8 lg:grid-cols-12">
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 border border-white/15 bg-obsidian-light p-6 sm:p-8 lg:col-span-7"
+        className="space-y-7 border border-white/15 bg-obsidian-light p-5 sm:p-8 lg:col-span-7"
         aria-labelledby="checkout-form-title"
       >
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
             High-Value Reservation &amp; Checkout
           </p>
-          <h2 id="checkout-form-title" className="mt-1 font-serif text-3xl text-ivory">
+          <h2 id="checkout-form-title" className="mt-1 font-serif text-2xl text-ivory sm:text-3xl">
             Buyer &amp; Shipping Details
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-ivory-soft">
@@ -215,7 +215,12 @@ export function CheckoutClient({
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset>
+          <legend className="float-left mb-4 flex w-full items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <span className="inline-flex h-6 w-6 items-center justify-center border border-gold/60 font-serif text-sm">1</span>
+            Contact
+          </legend>
+        <div className="clear-both grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor="buyer-name" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
               Full Legal Name <span aria-hidden="true" className="text-gold">*</span>
@@ -270,6 +275,15 @@ export function CheckoutClient({
             />
           </div>
 
+        </div>
+        </fieldset>
+
+        <fieldset className="border-t border-white/10 pt-6">
+          <legend className="float-left mb-4 flex w-full items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <span className="inline-flex h-6 w-6 items-center justify-center border border-gold/60 font-serif text-sm">2</span>
+            Shipping Address
+          </legend>
+        <div className="clear-both grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor="ship-address" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
               Street Address <span aria-hidden="true" className="text-gold">*</span>
@@ -356,12 +370,14 @@ export function CheckoutClient({
             />
           </div>
         </div>
+        </fieldset>
 
-        <fieldset className="border border-white/15 bg-obsidian p-4">
-          <legend className="px-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+        <fieldset className="border-t border-white/10 pt-6">
+          <legend className="float-left mb-4 flex w-full items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <span className="inline-flex h-6 w-6 items-center justify-center border border-gold/60 font-serif text-sm">3</span>
             Payment Method
           </legend>
-          <div className="mt-2 space-y-3">
+          <div className="clear-both space-y-3">
             <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
               <input
                 type="radio"
@@ -432,19 +448,31 @@ export function CheckoutClient({
       </form>
 
       {/* Order Summary */}
-      <aside className="border border-white/15 bg-obsidian-light p-6 lg:col-span-5">
+      <aside
+        aria-label="Order summary"
+        className="order-first border border-white/15 bg-obsidian-light p-5 sm:p-6 lg:sticky lg:top-24 lg:order-last lg:col-span-5"
+      >
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
           Order Summary
         </p>
         <div className="mt-4 flex gap-4">
-          <img
-            src={watch.images[0]?.url || "/images/watches/batgirl/batgirl-1.webp"}
-            alt={watchDisplayName(watch)}
-            className="h-24 w-24 shrink-0 border border-white/15 object-cover"
-          />
-          <div>
+          {watch.images[0] ? (
+            <img
+              src={watch.images[0].url}
+              alt={watchDisplayName(watch)}
+              className="h-20 w-20 shrink-0 border border-white/15 object-cover sm:h-24 sm:w-24"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-20 w-20 shrink-0 items-center justify-center border border-white/15 bg-[#111c22] text-center text-[10px] uppercase tracking-[0.12em] text-ivory-soft sm:h-24 sm:w-24"
+            >
+              Photo soon
+            </div>
+          )}
+          <div className="min-w-0">
             <p className="text-xs uppercase tracking-wider text-gold">{watch.brand}</p>
-            <h3 className="font-serif text-xl text-ivory">{watchDisplayName(watch)}</h3>
+            <h3 className="break-words font-serif text-lg text-ivory sm:text-xl">{watchDisplayName(watch)}</h3>
             <p className="mt-1 text-xs text-ivory-soft">Ref. {watch.reference}</p>
             <p className="mt-1 text-xs text-ivory-soft">{watch.accessories}</p>
           </div>
@@ -473,7 +501,7 @@ export function CheckoutClient({
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ivory-soft">
             Total USD
           </span>
-          <span className="font-serif text-3xl text-ivory">
+          <span className="font-serif text-2xl text-ivory sm:text-3xl">
             {formatUsd(total, true)} <span className="font-sans text-xs text-ivory-soft">USD</span>
           </span>
         </div>
