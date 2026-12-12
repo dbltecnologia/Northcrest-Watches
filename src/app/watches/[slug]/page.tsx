@@ -1,0 +1,175 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, MessageCircle, Mail } from "lucide-react";
+import { getSettings, getWatchBySlug } from "@/lib/store";
+import { buildWhatsappUrl, formatUsd, watchDisplayName } from "@/lib/format";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { WatchGallery } from "@/components/watch-gallery";
+
+export const dynamic = "force-dynamic";
+
+export default async function WatchDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const [watch, settings] = await Promise.all([getWatchBySlug(slug), getSettings()]);
+  if (!watch) notFound();
+
+  const title = watchDisplayName(watch);
+  const waUrl = buildWhatsappUrl(settings.whatsapp, watch);
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
+        <Link
+          href="/#collection"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-ivory-soft hover:text-gold"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to Collection
+        </Link>
+
+        <div className="mt-8 grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+          <WatchGallery images={watch.images} title={title} />
+
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+                {watch.brand}
+              </span>
+              <span
+                className={`border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                  watch.status === "AVAILABLE"
+                    ? "border-emerald-400/35 bg-emerald-950/50 text-emerald-300"
+                    : watch.status === "RESERVED"
+                    ? "border-amber-400/40 bg-amber-950/50 text-amber-200"
+                    : "border-white/20 bg-white/5 text-ivory-soft"
+                }`}
+              >
+                {watch.status === "AVAILABLE"
+                  ? "Available"
+                  : watch.status === "RESERVED"
+                  ? "Reserved"
+                  : "Sold"}
+              </span>
+            </div>
+
+            <h1 className="mt-3 font-serif text-4xl leading-tight text-ivory sm:text-5xl">
+              {title}
+            </h1>
+
+            <div className="mt-5 flex items-baseline gap-2">
+              <span className="font-serif text-3xl text-ivory sm:text-4xl">
+                {formatUsd(watch.priceUsd)}
+              </span>
+              <span className="text-xs uppercase tracking-[0.18em] text-ivory-soft">
+                USD
+              </span>
+            </div>
+
+            <p className="mt-5 text-sm leading-relaxed text-ivory-soft sm:text-base">
+              {watch.description}
+            </p>
+
+            {/* Primary Actions */}
+            <div className="mt-7 flex flex-wrap gap-3">
+              {watch.status === "AVAILABLE" ? (
+                <Link
+                  href={`/checkout/${watch.slug}`}
+                  className="inline-flex flex-1 items-center justify-center bg-gold px-6 py-3.5 text-sm font-bold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-gold-bright sm:flex-none"
+                >
+                  Buy Now
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex flex-1 cursor-not-allowed items-center justify-center border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-ivory-soft sm:flex-none"
+                >
+                  {watch.status === "RESERVED" ? "Currently Reserved" : "Sold"}
+                </button>
+              )}
+
+              <Link
+                href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
+                className="inline-flex flex-1 items-center justify-center gap-2 border border-white/25 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-ivory transition-colors hover:border-gold hover:text-gold sm:flex-none"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                Contact Us
+              </Link>
+            </div>
+
+            {waUrl && (
+              <div className="mt-3">
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 border border-emerald-400/30 bg-emerald-950/30 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-200 transition-colors hover:border-emerald-300 sm:w-auto"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp Concierge About This Watch
+                </a>
+              </div>
+            )}
+
+            {/* Specifications Table */}
+            <div className="mt-10">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+                Timepiece Specifications
+              </h2>
+              <dl className="mt-4 divide-y divide-white/15 border-y border-white/15 text-sm">
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Brand</dt>
+                  <dd className="text-right text-ivory">{watch.brand}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Model</dt>
+                  <dd className="text-right text-ivory">
+                    {watch.model}
+                    {watch.nickname ? ` (“${watch.nickname}”)` : ""}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Reference</dt>
+                  <dd className="text-right font-medium text-ivory">{watch.reference}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Condition</dt>
+                  <dd className="text-right text-ivory">{watch.condition}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Case</dt>
+                  <dd className="text-right text-ivory">{watch.caseMaterial}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Bezel</dt>
+                  <dd className="text-right text-ivory">{watch.bezel}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Bracelet</dt>
+                  <dd className="text-right text-ivory">{watch.bracelet}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Date on Card</dt>
+                  <dd className="text-right text-ivory">{watch.cardDate}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ivory-soft">Box &amp; Documents</dt>
+                  <dd className="text-right text-ivory">{watch.accessories}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <SiteFooter settings={settings} />
+    </div>
+  );
+}

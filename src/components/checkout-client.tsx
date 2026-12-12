@@ -1,0 +1,491 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { CheckCircle2, Download, ShieldCheck, Lock } from "lucide-react";
+import type { Order, PaymentMethod, StoreSettings, Watch } from "@/lib/types";
+import { formatUsd, watchDisplayName } from "@/lib/format";
+
+export function CheckoutClient({
+  watch,
+  settings,
+}: {
+  watch: Watch;
+  settings: StoreSettings;
+}) {
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [buyerPhone, setBuyerPhone] = useState("");
+  const [shippingAddress, setShippingAddress] = useState("");
+  const [shippingCity, setShippingCity] = useState("");
+  const [shippingState, setShippingState] = useState("");
+  const [shippingZip, setShippingZip] = useState("");
+  const [shippingCountry, setShippingCountry] = useState("United States");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CARD_PREVIEW");
+  const [notes, setNotes] = useState("");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+
+  const subtotal = watch.priceUsd;
+  const shipping = settings.insuredShippingUsd || 0;
+  const tax = Math.round(subtotal * ((settings.salesTaxRatePercent || 0) / 100) * 100) / 100;
+  const total = Math.round((subtotal + shipping + tax) * 100) / 100;
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          watchId: watch.id,
+          buyerName,
+          buyerEmail,
+          buyerPhone,
+          shippingAddress,
+          shippingCity,
+          shippingState,
+          shippingZip,
+          shippingCountry,
+          paymentMethod,
+          notes,
+        }),
+      });
+
+      const data = (await res.json()) as { order?: Order; error?: string };
+      if (!res.ok || !data.order) {
+        setError(data.error || "Unable to reserve this watch. Please try again.");
+        return;
+      }
+
+      setCreatedOrder(data.order);
+    } catch {
+      setError("Network error while creating your reservation. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (createdOrder) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="mx-auto max-w-2xl border border-gold/40 bg-obsidian-light p-6 sm:p-10"
+      >
+        <div className="flex items-start gap-4">
+          <CheckCircle2 className="mt-1 h-7 w-7 shrink-0 text-gold" aria-hidden="true" />
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+              Piece Reserved · Invoice Ready
+            </p>
+            <h2 className="mt-2 font-serif text-3xl text-ivory">
+              Order {createdOrder.invoiceNumber}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
+              Thank you, <strong className="text-ivory">{createdOrder.buyerName}</strong>.
+              The <strong className="text-ivory">{createdOrder.watchTitle}</strong> (Ref.{" "}
+              {createdOrder.watchReference}) has been{" "}
+              <strong className="text-gold">reserved in our inventory</strong> so it cannot be
+              sold twice while your high-value order is reviewed.
+            </p>
+          </div>
+        </div>
+
+        <dl className="mt-6 divide-y divide-white/10 border-y border-white/15 text-sm">
+          <div className="flex justify-between py-2.5">
+            <dt className="text-ivory-soft">Status</dt>
+            <dd className="font-semibold text-gold">
+              {createdOrder.status === "UNDER_REVIEW"
+                ? "Under High-Value Review (Preview)"
+                : "Awaiting Wire Transfer"}
+            </dd>
+          </div>
+          <div className="flex justify-between py-2.5">
+            <dt className="text-ivory-soft">Payment Method</dt>
+            <dd className="text-ivory">
+              {createdOrder.paymentMethod === "BANK_WIRE"
+                ? "Bank Wire Transfer (ACH / Wire)"
+                : "Credit Card (Preview — $0.00 collected)"}
+            </dd>
+          </div>
+          <div className="flex justify-between py-2.5">
+            <dt className="text-ivory-soft">Total USD</dt>
+            <dd className="font-serif text-lg text-ivory">
+              {formatUsd(createdOrder.totalUsd, true)} USD
+            </dd>
+          </div>
+          <div className="flex justify-between py-2.5">
+            <dt className="text-ivory-soft">Issued By</dt>
+            <dd className="text-ivory">{settings.legalEntity}</dd>
+          </div>
+        </dl>
+
+        {createdOrder.paymentMethod === "BANK_WIRE" && (
+          <p className="mt-4 border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ivory-soft">
+            {settings.wireInstructionsNote}
+          </p>
+        )}
+
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a
+            href={`/api/orders/${createdOrder.id}/invoice`}
+            className="inline-flex items-center gap-2 bg-gold px-6 py-3.5 text-sm font-bold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-gold-bright"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Download Invoice (PDF)
+          </a>
+
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center border border-white/25 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-ivory hover:border-gold hover:text-gold"
+          >
+            Return to Boutique
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (watch.status !== "AVAILABLE") {
+    return (
+      <div className="mx-auto max-w-xl border border-amber-400/35 bg-obsidian-light p-8 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+          Unavailable for Checkout
+        </p>
+        <h2 className="mt-2 font-serif text-3xl text-ivory">
+          {watchDisplayName(watch)} is {watch.status === "RESERVED" ? "Reserved" : "Sold"}
+        </h2>
+        <p className="mt-3 text-sm text-ivory-soft">
+          This piece is no longer open for online checkout. Contact our concierge to be notified
+          if it becomes available or to source a similar reference.
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link
+            href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
+            className="bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright"
+          >
+            Contact Concierge
+          </Link>
+          <Link
+            href="/"
+            className="border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold"
+          >
+            Back to Collection
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-12">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6 border border-white/15 bg-obsidian-light p-6 sm:p-8 lg:col-span-7"
+        aria-labelledby="checkout-form-title"
+      >
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+            High-Value Reservation &amp; Checkout
+          </p>
+          <h2 id="checkout-form-title" className="mt-1 font-serif text-3xl text-ivory">
+            Buyer &amp; Shipping Details
+          </h2>
+          <p className="mt-2 text-xs leading-relaxed text-ivory-soft">
+            Phase 1 Preview &amp; Wire Reservation: submitting reserves this watch immediately and
+            generates an official PDF invoice from {settings.legalEntity}. Live card capture will
+            be enabled once U.S. payment gateway onboarding and Florida CPA tax review are complete.
+          </p>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="border border-red-400/50 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label htmlFor="buyer-name" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+              Full Legal Name <span aria-hidden="true" className="text-gold">*</span>
+            </label>
+            <input
+              id="buyer-name"
+              name="buyerName"
+              type="text"
+              required
+              autoComplete="name"
+              value={buyerName}
+              onChange={(e) => setBuyerName(e.target.value)}
+              className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+              placeholder="Michael Carter"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="buyer-email" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+              Email <span aria-hidden="true" className="text-gold">*</span>
+            </label>
+            <input
+              id="buyer-email"
+              name="buyerEmail"
+              type="email"
+              required
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={buyerEmail}
+              onChange={(e) => setBuyerEmail(e.target.value)}
+              className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+              placeholder="michael@example.com"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="buyer-phone" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+              Phone (U.S. / WhatsApp) <span aria-hidden="true" className="text-gold">*</span>
+            </label>
+            <input
+              id="buyer-phone"
+              name="buyerPhone"
+              type="tel"
+              required
+              autoComplete="tel"
+              value={buyerPhone}
+              onChange={(e) => setBuyerPhone(e.target.value)}
+              className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+              placeholder="+1 (305) 555-0148"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="ship-address" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+              Street Address <span aria-hidden="true" className="text-gold">*</span>
+            </label>
+            <input
+              id="ship-address"
+              name="shippingAddress"
+              type="text"
+              required
+              autoComplete="street-address"
+              value={shippingAddress}
+              onChange={(e) => setShippingAddress(e.target.value)}
+              className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+              placeholder="1200 Brickell Ave, Suite 400"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="ship-city" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+              City <span aria-hidden="true" className="text-gold">*</span>
+            </label>
+            <input
+              id="ship-city"
+              name="shippingCity"
+              type="text"
+              required
+              autoComplete="address-level2"
+              value={shippingCity}
+              onChange={(e) => setShippingCity(e.target.value)}
+              className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+              placeholder="Miami"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="ship-state" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+                State <span aria-hidden="true" className="text-gold">*</span>
+              </label>
+              <input
+                id="ship-state"
+                name="shippingState"
+                type="text"
+                required
+                autoComplete="address-level1"
+                value={shippingState}
+                onChange={(e) => setShippingState(e.target.value)}
+                className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+                placeholder="FL"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="ship-zip" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+                ZIP Code <span aria-hidden="true" className="text-gold">*</span>
+              </label>
+              <input
+                id="ship-zip"
+                name="shippingZip"
+                type="text"
+                required
+                inputMode="numeric"
+                autoComplete="postal-code"
+                value={shippingZip}
+                onChange={(e) => setShippingZip(e.target.value)}
+                className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+                placeholder="33131"
+              />
+            </div>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="ship-country" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+              Country
+            </label>
+            <input
+              id="ship-country"
+              name="shippingCountry"
+              type="text"
+              autoComplete="country-name"
+              value={shippingCountry}
+              onChange={(e) => setShippingCountry(e.target.value)}
+              className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <fieldset className="border border-white/15 bg-obsidian p-4">
+          <legend className="px-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            Payment Method
+          </legend>
+          <div className="mt-2 space-y-3">
+            <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="CARD_PREVIEW"
+                checked={paymentMethod === "CARD_PREVIEW"}
+                onChange={() => setPaymentMethod("CARD_PREVIEW")}
+                className="mt-1 accent-[#dfba83]"
+              />
+              <div>
+                <span className="block text-sm font-semibold text-ivory">
+                  Credit Card (Preview / High-Value Review)
+                </span>
+                <span className="block text-xs text-ivory-soft">
+                  Simulates checkout, reserves the watch, and generates an instant PDF invoice ($0.00 charged now).
+                </span>
+              </div>
+            </label>
+
+            <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="BANK_WIRE"
+                checked={paymentMethod === "BANK_WIRE"}
+                onChange={() => setPaymentMethod("BANK_WIRE")}
+                className="mt-1 accent-[#dfba83]"
+              />
+              <div>
+                <span className="block text-sm font-semibold text-ivory">
+                  Bank Wire Transfer (ACH / Wire)
+                </span>
+                <span className="block text-xs text-ivory-soft">
+                  Reserves the piece for Northcrest Trading LLC wire verification and issues your PDF invoice immediately.
+                </span>
+              </div>
+            </label>
+          </div>
+        </fieldset>
+
+        <div>
+          <label htmlFor="order-notes" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+            Order Notes (Optional)
+          </label>
+          <textarea
+            id="order-notes"
+            name="notes"
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+            placeholder="Preferred delivery window or concierge instructions..."
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="inline-flex w-full items-center justify-center gap-2 bg-gold px-6 py-4 text-sm font-bold uppercase tracking-[0.16em] text-obsidian transition-colors hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Lock className="h-4 w-4" aria-hidden="true" />
+          {submitting
+            ? "Reserving Timepiece..."
+            : paymentMethod === "BANK_WIRE"
+            ? "Reserve Watch & Generate Invoice"
+            : "Complete Preview Checkout & Generate Invoice"}
+        </button>
+      </form>
+
+      {/* Order Summary */}
+      <aside className="border border-white/15 bg-obsidian-light p-6 lg:col-span-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+          Order Summary
+        </p>
+        <div className="mt-4 flex gap-4">
+          <img
+            src={watch.images[0]?.url || "/images/watches/batgirl/batgirl-1.webp"}
+            alt={watchDisplayName(watch)}
+            className="h-24 w-24 shrink-0 border border-white/15 object-cover"
+          />
+          <div>
+            <p className="text-xs uppercase tracking-wider text-gold">{watch.brand}</p>
+            <h3 className="font-serif text-xl text-ivory">{watchDisplayName(watch)}</h3>
+            <p className="mt-1 text-xs text-ivory-soft">Ref. {watch.reference}</p>
+            <p className="mt-1 text-xs text-ivory-soft">{watch.accessories}</p>
+          </div>
+        </div>
+
+        <dl className="mt-6 space-y-2.5 border-y border-white/15 py-4 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-ivory-soft">Timepiece Subtotal</dt>
+            <dd className="text-ivory">{formatUsd(subtotal, true)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-ivory-soft">Insured Shipping</dt>
+            <dd className="text-ivory">
+              {shipping === 0 ? "Complimentary" : formatUsd(shipping, true)}
+            </dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-ivory-soft">
+              Sales Tax ({settings.salesTaxRatePercent}%)
+            </dt>
+            <dd className="text-ivory">{formatUsd(tax, true)}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-4 flex items-baseline justify-between">
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ivory-soft">
+            Total USD
+          </span>
+          <span className="font-serif text-3xl text-ivory">
+            {formatUsd(total, true)} <span className="font-sans text-xs text-ivory-soft">USD</span>
+          </span>
+        </div>
+
+        <div className="mt-6 flex items-start gap-2.5 border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ivory-soft">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+          <span>
+            {settings.salesTaxNote} Inventory is automatically locked upon submission so this
+            piece cannot be double-sold.
+          </span>
+        </div>
+      </aside>
+    </div>
+  );
+}

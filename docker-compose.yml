@@ -1,0 +1,12 @@
+services:
+  northcrest-watches:
+    build: .
+    container_name: northcrest-watches
+    restart: unless-stopped
+    ports:
+      - "3010:3010"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./public/uploads:/app/public/uploads
