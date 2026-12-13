@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { markInquiryRead, readStore, saveSettings } from "@/lib/store";
+import { normalizeStateCode } from "@/lib/tax";
+
+/** Keeps only valid "XX": 0–20 entries. */
+function cleanStateTaxRates(input: Record<string, unknown>): Record<string, number> {
+  const rates: Record<string, number> = {};
+  for (const [rawState, rawRate] of Object.entries(input)) {
+    const state = normalizeStateCode(rawState);
+    if (/^[A-Z]{2}$/.test(state) && typeof rawRate === "number" && Number.isFinite(rawRate)) {
+      rates[state] = Math.max(0, Math.min(20, rawRate));
+    }
+  }
+  return rates;
+}
 
 export async function GET() {
   const session = await getAdminSession();
@@ -51,6 +64,18 @@ export async function PATCH(req: NextRequest) {
     wireInstructionsNote:
       typeof body.wireInstructionsNote === "string"
         ? body.wireInstructionsNote.trim()
+        : undefined,
+    stateTaxRates:
+      body.stateTaxRates && typeof body.stateTaxRates === "object" && !Array.isArray(body.stateTaxRates)
+        ? cleanStateTaxRates(body.stateTaxRates as Record<string, unknown>)
+        : undefined,
+    taxAppliesToAllStates:
+      typeof body.taxAppliesToAllStates === "boolean" ? body.taxAppliesToAllStates : undefined,
+    allowResaleExemption:
+      typeof body.allowResaleExemption === "boolean" ? body.allowResaleExemption : undefined,
+    maxCardOrderUsd:
+      typeof body.maxCardOrderUsd === "number" && Number.isFinite(body.maxCardOrderUsd)
+        ? Math.max(0, body.maxCardOrderUsd)
         : undefined,
     checkoutMode:
       body.checkoutMode === "PREVIEW_AND_WIRE" || body.checkoutMode === "WIRE_ONLY"

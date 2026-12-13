@@ -1,7 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { calculateOrderTax } from "./tax";
 import type {
+  EmailLogEntry,
   Inquiry,
   Order,
   OrderStatus,
@@ -11,13 +13,21 @@ import type {
   Watch,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+// NORTHCREST_DATA_DIR lets the test suite use a throwaway folder instead of data/store.json.
+const DATA_DIR = process.env.NORTHCREST_DATA_DIR || path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
 
 const RESERVATION_HOURS: Record<PaymentMethod, number> = {
   BANK_WIRE: 48,
   CARD_PREVIEW: 24,
+  CARD_STRIPE: 24,
 };
+
+// A Stripe card authorization lasts ~7 days; keep the piece reserved a bit less than that
+// so the admin captures (or releases) it before the bank drops the hold.
+const CARD_AUTHORIZATION_HOLD_HOURS = 6 * 24;
+const DEFAULT_MAX_CARD_ORDER_USD = 25000;
+const MAX_PROCESSED_STRIPE_EVENTS = 1000;
 
 const OPEN_ORDER_STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "UNDER_REVIEW", "PAID"];
 const UNPAID_STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "UNDER_REVIEW"];
@@ -44,11 +54,15 @@ function createSeedData(): StoreData {
       whatsapp: "",
       instagramHandle: "",
       salesTaxRatePercent: 0,
+      stateTaxRates: {},
+      taxAppliesToAllStates: false,
+      allowResaleExemption: true,
       salesTaxNote: "Florida sales tax configuration pending CPA validation before live sales.",
       insuredShippingUsd: 0,
       checkoutMode: "PREVIEW_AND_WIRE",
       wireInstructionsNote:
         "Wire transfer details for Northcrest Trading LLC will be shared upon high-value order review.",
+      maxCardOrderUsd: DEFAULT_MAX_CARD_ORDER_USD,
     },
     watches: [
       {
@@ -125,6 +139,13 @@ function normalizeStore(data: StoreData): StoreData {
     const wasPaid = order.status === "PAID" || order.status === "SHIPPED" || order.status === "REFUNDED";
     return { ...order, orderNumber: legacy, invoiceNumber: wasPaid ? legacy : undefined };
   });
+  // Settings added in Etapa C.
+  if (!data.settings.stateTaxRates || typeof data.settings.stateTaxRates !== "object") {
+    data.settings.stateTaxRates = {};
+  }
+  if (typeof data.settings.maxCardOrderUsd !== "number") {
+    data.settings.maxCardOrderUsd = DEFAULT_MAX_CARD_ORDER_USD;
+  }
   return data;
 }
 
@@ -228,7 +249,11 @@ export async function getSettings(): Promise<StoreSettings> {
 export async function saveSettings(patch: Partial<StoreSettings>): Promise<StoreSettings> {
   return withStoreLock(async () => {
     const store = await ensureStoreFile();
-    store.settings = { ...store.settings, ...patch };
+    // Omitted/invalid fields arrive as undefined and must never erase the saved value.
+    const defined = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined)
+    ) as Partial<StoreSettings>;
+    store.settings = { ...store.settings, ...defined };
     await atomicWrite(store);
     return store.settings;
   });
@@ -295,6 +320,7 @@ export interface CreateOrderInput {
   shippingZip: string;
   shippingCountry: string;
   paymentMethod: PaymentMethod;
+  resaleCertificate?: string;
   notes?: string;
 }
 
@@ -315,6 +341,15 @@ export async function createOrderAndReserveWatch(input: CreateOrderInput): Promi
       );
     }
 
+    const isCard = input.paymentMethod !== "BANK_WIRE";
+    const maxCard = store.settings.maxCardOrderUsd ?? DEFAULT_MAX_CARD_ORDER_USD;
+    if (isCard && watch.priceUsd > maxCard) {
+      throw new StoreError(
+        "Card payments are not available for this price. Please choose Bank Wire Transfer.",
+        400
+      );
+    }
+
     const nowMs = Date.now();
     const now = new Date(nowMs).toISOString();
     store.lastOrderSeq += 1;
@@ -325,11 +360,19 @@ export async function createOrderAndReserveWatch(input: CreateOrderInput): Promi
 
     const subtotalUsd = watch.priceUsd;
     const shippingUsd = store.settings.insuredShippingUsd || 0;
-    const taxRatePercent = store.settings.salesTaxRatePercent || 0;
-    const taxUsd = Math.round(subtotalUsd * (taxRatePercent / 100) * 100) / 100;
+    const resaleCertificate = input.resaleCertificate?.trim() || undefined;
+    const tax = calculateOrderTax({
+      subtotalUsd,
+      shippingState: input.shippingState,
+      resaleCertificate,
+      settings: store.settings,
+    });
+    const taxRatePercent = tax.taxRatePercent;
+    const taxUsd = tax.taxUsd;
     const totalUsd = Math.round((subtotalUsd + shippingUsd + taxUsd) * 100) / 100;
 
     const isDemoCheckout = input.paymentMethod === "CARD_PREVIEW";
+    // Real card orders wait for the Stripe authorization webhook before going to review.
     const initialStatus: OrderStatus = isDemoCheckout ? "UNDER_REVIEW" : "AWAITING_PAYMENT";
 
     const watchTitle = watch.nickname
@@ -355,6 +398,8 @@ export async function createOrderAndReserveWatch(input: CreateOrderInput): Promi
       shippingUsd,
       taxRatePercent,
       taxUsd,
+      taxRule: tax.rule,
+      resaleCertificate,
       totalUsd,
       amountCollectedUsd: 0,
       status: initialStatus,
@@ -381,15 +426,31 @@ export async function getOrderById(id: string): Promise<Order | null> {
   return store.orders.find((o) => o.id === id) ?? null;
 }
 
-export async function updateOrder(
+export interface OrderPatch {
+  status?: OrderStatus;
+  trackingNumber?: string;
+  notes?: string;
+  releaseWatchIfRefunded?: boolean;
+  stripePaymentIntentId?: string;
+  stripeStatus?: string;
+  /** Card authorized by Stripe: keep the reservation for the authorization window. */
+  extendForCardAuthorization?: boolean;
+}
+
+export async function getOrderByPaymentIntentId(paymentIntentId: string): Promise<Order | null> {
+  const store = await readStore();
+  return store.orders.find((o) => o.stripePaymentIntentId === paymentIntentId) ?? null;
+}
+
+export async function updateOrder(id: string, patch: OrderPatch): Promise<Order> {
+  return (await updateOrderWithChange(id, patch)).order;
+}
+
+/** Same as updateOrder, but also returns the status before the update (to fire emails once). */
+export async function updateOrderWithChange(
   id: string,
-  patch: {
-    status?: OrderStatus;
-    trackingNumber?: string;
-    notes?: string;
-    releaseWatchIfRefunded?: boolean;
-  }
-): Promise<Order> {
+  patch: OrderPatch
+): Promise<{ order: Order; previousStatus: OrderStatus; previousTrackingNumber?: string }> {
   return withStoreLock(async () => {
     const store = await ensureStoreFile();
     expireReservations(store);
@@ -418,10 +479,15 @@ export async function updateOrder(
 
     // Moving a paid order back to unpaid (admin correction) starts a fresh reservation window,
     // otherwise an old deadline would expire it on the next read.
-    const reservedUntil =
+    let reservedUntil =
       statusChanged && UNPAID_STATUSES.includes(nextStatus) && !UNPAID_STATUSES.includes(order.status)
         ? new Date(Date.now() + RESERVATION_HOURS[order.paymentMethod] * 60 * 60 * 1000).toISOString()
         : order.reservedUntil;
+    if (patch.extendForCardAuthorization && UNPAID_STATUSES.includes(nextStatus)) {
+      reservedUntil = new Date(
+        Date.now() + CARD_AUTHORIZATION_HOLD_HOURS * 60 * 60 * 1000
+      ).toISOString();
+    }
 
     let invoiceNumber = order.invoiceNumber;
     if (nextStatus === "PAID" && !invoiceNumber) {
@@ -436,10 +502,24 @@ export async function updateOrder(
         ? 0
         : order.amountCollectedUsd;
 
+    let refundedUsd = order.refundedUsd;
+    let creditNoteNumber = order.creditNoteNumber;
+    if (statusChanged && nextStatus === "REFUNDED") {
+      refundedUsd = order.amountCollectedUsd;
+      if (invoiceNumber && !creditNoteNumber) {
+        store.lastCreditNoteSeq = (store.lastCreditNoteSeq ?? 0) + 1;
+        creditNoteNumber = nextNumber("CN", store.lastCreditNoteSeq);
+      }
+    }
+
     const updated: Order = {
       ...order,
       invoiceNumber,
       reservedUntil,
+      refundedUsd,
+      creditNoteNumber,
+      stripePaymentIntentId: patch.stripePaymentIntentId ?? order.stripePaymentIntentId,
+      stripeStatus: patch.stripeStatus ?? order.stripeStatus,
       status: nextStatus,
       trackingNumber:
         patch.trackingNumber !== undefined ? patch.trackingNumber.trim() : order.trackingNumber,
@@ -470,7 +550,46 @@ export async function updateOrder(
     }
 
     await atomicWrite(store);
-    return updated;
+    return {
+      order: updated,
+      previousStatus: order.status,
+      previousTrackingNumber: order.trackingNumber,
+    };
+  });
+}
+
+export async function appendEmailLog(orderId: string, entries: EmailLogEntry[]): Promise<void> {
+  if (entries.length === 0) return;
+  return withStoreLock(async () => {
+    const store = await ensureStoreFile();
+    const order = store.orders.find((o) => o.id === orderId);
+    if (!order) return;
+    order.emailLog = [...(order.emailLog ?? []), ...entries];
+    await atomicWrite(store);
+  });
+}
+
+/**
+ * Atomically marks a Stripe event as being processed. Returns false if it was already seen,
+ * so retries and duplicate deliveries are acknowledged without running twice.
+ */
+export async function claimStripeEvent(eventId: string): Promise<boolean> {
+  return withStoreLock(async () => {
+    const store = await ensureStoreFile();
+    const seen = store.processedStripeEvents ?? [];
+    if (seen.includes(eventId)) return false;
+    store.processedStripeEvents = [...seen, eventId].slice(-MAX_PROCESSED_STRIPE_EVENTS);
+    await atomicWrite(store);
+    return true;
+  });
+}
+
+/** Undoes claimStripeEvent when processing failed, so Stripe's retry is processed. */
+export async function releaseStripeEvent(eventId: string): Promise<void> {
+  return withStoreLock(async () => {
+    const store = await ensureStoreFile();
+    store.processedStripeEvents = (store.processedStripeEvents ?? []).filter((id) => id !== eventId);
+    await atomicWrite(store);
   });
 }
 

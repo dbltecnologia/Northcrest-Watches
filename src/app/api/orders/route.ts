@@ -1,9 +1,16 @@
 import { after, NextRequest, NextResponse } from "next/server";
-import { createOrderAndReserveWatch, getSettings, StoreError } from "@/lib/store";
+import {
+  appendEmailLog,
+  createOrderAndReserveWatch,
+  getSettings,
+  StoreError,
+  updateOrder,
+} from "@/lib/store";
 import { signedInvoicePath } from "@/lib/auth";
 import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { sendNewOrderEmails } from "@/lib/email";
+import { createManualCapturePaymentIntent, isStripeConfigured } from "@/lib/stripe";
 import type { PaymentMethod } from "@/lib/types";
 
 const MAX_ORDERS_PER_HOUR = 5;
@@ -45,7 +52,9 @@ export async function POST(req: NextRequest) {
     const shippingState = String(body.shippingState || "").trim();
     const shippingZip = String(body.shippingZip || "").trim();
     const shippingCountry = String(body.shippingCountry || "United States").trim();
-    const paymentMethod = String(body.paymentMethod || "CARD_PREVIEW") as PaymentMethod;
+    const paymentMethod = String(body.paymentMethod || "BANK_WIRE") as PaymentMethod;
+    const resaleCertificate =
+      typeof body.resaleCertificate === "string" ? body.resaleCertificate.trim().slice(0, 80) : "";
     const notes = typeof body.notes === "string" ? body.notes : undefined;
 
     if (
@@ -64,7 +73,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (paymentMethod !== "CARD_PREVIEW" && paymentMethod !== "BANK_WIRE") {
+    // With Stripe keys the card preview (no charge) is no longer accepted, and vice versa.
+    const stripeOn = isStripeConfigured();
+    const validMethods: PaymentMethod[] = ["BANK_WIRE", stripeOn ? "CARD_STRIPE" : "CARD_PREVIEW"];
+    if (!validMethods.includes(paymentMethod)) {
       return NextResponse.json({ error: "Invalid payment method." }, { status: 400 });
     }
 
@@ -76,7 +88,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const order = await createOrderAndReserveWatch({
+    let order = await createOrderAndReserveWatch({
       watchId,
       buyerName,
       buyerEmail,
@@ -87,18 +99,49 @@ export async function POST(req: NextRequest) {
       shippingZip,
       shippingCountry,
       paymentMethod,
+      resaleCertificate,
       notes,
     });
 
+    let stripeClientSecret: string | undefined;
+    if (paymentMethod === "CARD_STRIPE") {
+      try {
+        const intent = await createManualCapturePaymentIntent({
+          amountUsd: order.totalUsd,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          buyerEmail: order.buyerEmail,
+          watchTitle: order.watchTitle,
+        });
+        order = await updateOrder(order.id, {
+          stripePaymentIntentId: intent.id,
+          stripeStatus: intent.status,
+        });
+        stripeClientSecret = intent.client_secret;
+      } catch (err) {
+        console.error("[orders] failed to create Stripe PaymentIntent:", err);
+        // Free the piece right away instead of leaving it reserved with no way to pay.
+        await updateOrder(order.id, { status: "EXPIRED" });
+        return NextResponse.json(
+          { error: "Card payment is temporarily unavailable. Please choose Bank Wire Transfer." },
+          { status: 502 }
+        );
+      }
+    }
+
     const invoiceDownloadUrl = signedInvoicePath(order.id);
     const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, "");
+    const placedOrder = order;
     after(() =>
-      sendNewOrderEmails(order, settings, `${siteUrl}${invoiceDownloadUrl}`).catch((err) =>
-        console.error("[orders] failed to send order emails:", err)
-      )
+      sendNewOrderEmails(placedOrder, settings, `${siteUrl}${invoiceDownloadUrl}`)
+        .then((entries) => appendEmailLog(placedOrder.id, entries))
+        .catch((err) => console.error("[orders] failed to send order emails:", err))
     );
 
-    return NextResponse.json({ ok: true, order, invoiceDownloadUrl }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, order, invoiceDownloadUrl, stripeClientSecret },
+      { status: 201 }
+    );
   } catch (err) {
     if (err instanceof StoreError) {
       return NextResponse.json({ error: err.message }, { status: err.status });

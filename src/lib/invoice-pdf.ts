@@ -44,15 +44,19 @@ export function getInvoiceKind(order: Order): InvoiceKind {
 export function invoiceFileName(order: Order): string {
   const kind = getInvoiceKind(order);
   const prefix =
-    kind === "PRO_FORMA" ? "ProForma" : kind === "REFUNDED" ? "Refunded" : "Invoice";
+    kind === "PRO_FORMA" ? "ProForma" : kind === "REFUNDED" ? "CreditNote" : "Invoice";
   return `Northcrest-${prefix}-${documentNumber(order)}.pdf`;
 }
 
-/** Pro forma uses the order number; the invoice number only exists once the order is paid. */
+/**
+ * Pro forma uses the order number; the invoice number only exists once the order is paid;
+ * a credit note has its own number when the refunded order had been invoiced.
+ */
 function documentNumber(order: Order): string {
-  return getInvoiceKind(order) === "PRO_FORMA"
-    ? order.orderNumber
-    : order.invoiceNumber || order.orderNumber;
+  const kind = getInvoiceKind(order);
+  if (kind === "PRO_FORMA") return order.orderNumber;
+  if (kind === "REFUNDED") return order.creditNoteNumber || order.invoiceNumber || order.orderNumber;
+  return order.invoiceNumber || order.orderNumber;
 }
 
 const INVOICE_HEADINGS: Record<
@@ -70,16 +74,15 @@ const INVOICE_HEADINGS: Record<
     numberLabel: "Invoice #",
   },
   REFUNDED: {
-    title: "REFUNDED INVOICE",
-    subtitle: "Refunded",
-    numberLabel: "Invoice #",
+    title: "CREDIT NOTE",
+    subtitle: "Refund / Cancellation",
+    numberLabel: "Credit Note #",
   },
 };
 
 function paymentMethodLabel(method: Order["paymentMethod"]): string {
-  return method === "BANK_WIRE"
-    ? "Bank Wire Transfer (ACH / Wire)"
-    : "Credit Card (Preview / High-Value Review)";
+  if (method === "BANK_WIRE") return "Bank Wire Transfer (ACH / Wire)";
+  return method === "CARD_STRIPE" ? "Credit Card (Stripe)" : "Credit Card (Preview / High-Value Review)";
 }
 
 export async function generateInvoicePdf(
@@ -222,16 +225,22 @@ export async function generateInvoicePdf(
 
   y -= 15;
   page.drawText(order.buyerEmail, { x: 48, y, size: 9.5, font: fontSans, color: slate });
-  page.drawText(`Amount Collected: ${formatUsdExact(order.amountCollectedUsd)}`, {
-    x: 330,
-    y,
-    size: 9.5,
-    font: fontSans,
-    color: slate,
-  });
+  page.drawText(
+    kind === "REFUNDED"
+      ? `Amount Refunded: ${formatUsdExact(order.refundedUsd ?? 0)}`
+      : `Amount Collected: ${formatUsdExact(order.amountCollectedUsd)}`,
+    { x: 330, y, size: 9.5, font: fontSans, color: slate }
+  );
 
   y -= 14;
   page.drawText(order.buyerPhone, { x: 48, y, size: 9.5, font: fontSans, color: slate });
+  if (kind === "REFUNDED") {
+    const original = order.invoiceNumber
+      ? `Original Invoice #: ${order.invoiceNumber}`
+      : `Original Order #: ${order.orderNumber}`;
+    page.drawText(original, { x: 330, y, size: 9.5, font: fontSansBold, color: darkText });
+    y -= 14;
+  }
   if (order.trackingNumber) {
     page.drawText(`Tracking #: ${order.trackingNumber}`, {
       x: 330,
@@ -308,7 +317,7 @@ export async function generateInvoicePdf(
   );
 
   y -= 18;
-  page.drawText(`Sales Tax (${order.taxRatePercent}%):`, {
+  page.drawText(`Sales Tax ${order.shippingState} (${order.taxRatePercent}%):`, {
     x: labelX,
     y,
     size: 10,
@@ -322,6 +331,17 @@ export async function generateInvoicePdf(
     font: fontSans,
     color: darkText,
   });
+
+  if (order.taxRule || order.resaleCertificate) {
+    const taxDetail = [
+      order.taxRule ? `Tax rule: ${order.taxRule}` : "",
+      order.resaleCertificate ? `Resale Certificate #: ${order.resaleCertificate}` : "",
+    ]
+      .filter(Boolean)
+      .join("  ·  ");
+    y -= 13;
+    page.drawText(taxDetail, { x: 48, y, size: 8, font: fontSans, color: slate, maxWidth: width - 96 });
+  }
 
   y -= 14;
   page.drawLine({
@@ -365,7 +385,9 @@ export async function generateInvoicePdf(
     kind === "SALES"
       ? "Payment received in full. Thank you for your purchase from Northcrest Trading LLC."
       : kind === "REFUNDED"
-      ? "This order has been refunded. This document is retained for record purposes only."
+      ? order.invoiceNumber
+        ? `Credit Note: ${formatUsdExact(order.refundedUsd ?? 0)} refunded against invoice ${order.invoiceNumber} (order ${order.orderNumber}).`
+        : `Order ${order.orderNumber} was cancelled before payment. No amount was collected or refunded.`
       : order.isDemoCheckout
       ? "Pro Forma / Order Confirmation: No live card payment was collected yet. This is not a tax invoice. Order is held for high-value verification."
       : "Pro Forma / Order Confirmation: This is not a tax invoice. High-value orders undergo verification prior to insured dispatch. Wire instructions are issued directly by Northcrest Trading LLC.";

@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readStore, StoreError, updateOrder } from "@/lib/store";
+import { getSettings, readStore, StoreError, updateOrderWithChange } from "@/lib/store";
+import { notifyOrderChange } from "@/lib/email";
 import type { OrderStatus } from "@/lib/types";
 
 export async function GET() {
@@ -25,12 +26,17 @@ export async function PATCH(req: NextRequest) {
     if (!body.id) {
       return NextResponse.json({ error: "Order id is required." }, { status: 400 });
     }
-    const order = await updateOrder(body.id, {
+    const { order, previousStatus, previousTrackingNumber } = await updateOrderWithChange(body.id, {
       status: body.status,
       trackingNumber: body.trackingNumber,
       notes: body.notes,
       releaseWatchIfRefunded: body.releaseWatchIfRefunded,
     });
+
+    const settings = await getSettings();
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, "");
+    after(() => notifyOrderChange(order, previousStatus, previousTrackingNumber, settings, siteUrl));
+
     return NextResponse.json({ ok: true, order });
   } catch (err) {
     if (!(err instanceof StoreError) && !(err instanceof SyntaxError)) {

@@ -8,7 +8,8 @@ export type OrderStatus =
   | "REFUNDED"
   | "EXPIRED";
 
-export type PaymentMethod = "CARD_PREVIEW" | "BANK_WIRE";
+/** CARD_PREVIEW = demo without Stripe keys; CARD_STRIPE = real card with manual capture. */
+export type PaymentMethod = "CARD_PREVIEW" | "CARD_STRIPE" | "BANK_WIRE";
 
 export interface WatchImage {
   url: string;
@@ -44,6 +45,13 @@ export interface OrderStatusEvent {
   note?: string;
 }
 
+export interface EmailLogEntry {
+  type: string;
+  to: string;
+  at: string;
+  status: "sent" | "skipped" | "failed";
+}
+
 export interface Order {
   id: string;
   /** Assigned at checkout (ORD-YYYY-NNNN). */
@@ -66,8 +74,19 @@ export interface Order {
   shippingUsd: number;
   taxRatePercent: number;
   taxUsd: number;
+  /** Tax rule applied at checkout (e.g. "FL sales tax 6%" or the resale exemption). */
+  taxRule?: string;
+  /** Dealer resale certificate number (tax-exempt, pending verification). */
+  resaleCertificate?: string;
   totalUsd: number;
   amountCollectedUsd: number;
+  /** Amount returned to the buyer when the order was refunded. */
+  refundedUsd?: number;
+  /** Assigned when a paid order is refunded (CN-YYYY-NNNN). */
+  creditNoteNumber?: string;
+  stripePaymentIntentId?: string;
+  stripeStatus?: string;
+  emailLog?: EmailLogEntry[];
   status: OrderStatus;
   /** ISO date after which an unpaid reservation is released automatically. */
   reservedUntil?: string;
@@ -99,11 +118,18 @@ export interface StoreSettings {
   phone: string;
   whatsapp: string;
   instagramHandle: string;
+  /** Default rate, only used when `taxAppliesToAllStates` is true. */
   salesTaxRatePercent: number;
+  /** Per-state rates by USPS code, e.g. { FL: 6 }. Empty until the CPA confirms. */
+  stateTaxRates: Record<string, number>;
+  taxAppliesToAllStates?: boolean;
+  allowResaleExemption?: boolean;
   salesTaxNote: string;
   insuredShippingUsd: number;
   checkoutMode: "PREVIEW_AND_WIRE" | "WIRE_ONLY";
   wireInstructionsNote: string;
+  /** Card checkout is refused above this watch price (bank wire only). */
+  maxCardOrderUsd: number;
 }
 
 export interface StoreData {
@@ -113,4 +139,7 @@ export interface StoreData {
   settings: StoreSettings;
   lastOrderSeq: number;
   lastInvoiceSeq: number;
+  lastCreditNoteSeq?: number;
+  /** Stripe event ids already handled by the webhook (idempotency). */
+  processedStripeEvents?: string[];
 }

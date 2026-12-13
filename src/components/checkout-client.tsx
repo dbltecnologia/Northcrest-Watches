@@ -1,22 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Download, ShieldCheck, Lock } from "lucide-react";
 import type { Order, PaymentMethod, StoreSettings, Watch } from "@/lib/types";
 import { formatUsd, watchDisplayName } from "@/lib/format";
+import { calculateOrderTax } from "@/lib/tax";
 import { HoneypotField, resetTurnstile, TurnstileWidget } from "./form-guards";
+import { StripeCardStep } from "./stripe-card-step";
 
 export function CheckoutClient({
   watch,
   settings,
   turnstileSiteKey,
+  stripePublishableKey,
 }: {
   watch: Watch;
   settings: StoreSettings;
   turnstileSiteKey?: string;
+  /** Set only when Stripe is configured on the server: card checkout becomes a real authorization. */
+  stripePublishableKey?: string;
 }) {
   const wireOnly = settings.checkoutMode === "WIRE_ONLY";
+  const maxCardOrderUsd = settings.maxCardOrderUsd ?? 25000;
+  const overCardLimit = watch.priceUsd > maxCardOrderUsd;
+  const cardAllowed = !wireOnly && !overCardLimit;
+  const cardMethod: PaymentMethod = stripePublishableKey ? "CARD_STRIPE" : "CARD_PREVIEW";
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
@@ -26,9 +35,20 @@ export function CheckoutClient({
   const [shippingZip, setShippingZip] = useState("");
   const [shippingCountry, setShippingCountry] = useState("United States");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
-    wireOnly ? "BANK_WIRE" : "CARD_PREVIEW"
+    cardAllowed ? cardMethod : "BANK_WIRE"
   );
+  const [resaleCertificate, setResaleCertificate] = useState("");
   const [notes, setNotes] = useState("");
+  const [stripeClientSecret, setStripeClientSecret] = useState<string | null>(null);
+  const [cardAuthorized, setCardAuthorized] = useState(false);
+  const [returnedFromBank, setReturnedFromBank] = useState(false);
+
+  // 3D Secure can redirect to the bank and back here with ?redirect_status=...
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("redirect_status") === "succeeded") {
+      setReturnedFromBank(true);
+    }
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +57,13 @@ export function CheckoutClient({
 
   const subtotal = watch.priceUsd;
   const shipping = settings.insuredShippingUsd || 0;
-  const tax = Math.round(subtotal * ((settings.salesTaxRatePercent || 0) / 100) * 100) / 100;
+  const taxResult = calculateOrderTax({
+    subtotalUsd: subtotal,
+    shippingState,
+    resaleCertificate,
+    settings,
+  });
+  const tax = taxResult.taxUsd;
   const total = Math.round((subtotal + shipping + tax) * 100) / 100;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -62,6 +88,7 @@ export function CheckoutClient({
           shippingZip,
           shippingCountry,
           paymentMethod,
+          resaleCertificate,
           notes,
           website: formData.get("website") || "",
           turnstileToken: formData.get("cf-turnstile-response") || "",
@@ -71,6 +98,7 @@ export function CheckoutClient({
       const data = (await res.json()) as {
         order?: Order;
         invoiceDownloadUrl?: string;
+        stripeClientSecret?: string;
         error?: string;
       };
       if (!res.ok || !data.order) {
@@ -81,6 +109,7 @@ export function CheckoutClient({
 
       setCreatedOrder(data.order);
       setInvoiceUrl(data.invoiceDownloadUrl ?? null);
+      setStripeClientSecret(data.stripeClientSecret ?? null);
     } catch {
       setError("Network error while creating your reservation. Please try again.");
       resetTurnstile();
@@ -119,7 +148,11 @@ export function CheckoutClient({
           <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-ivory-soft">Status</dt>
             <dd className="text-right font-semibold text-gold">
-              {createdOrder.status === "UNDER_REVIEW"
+              {createdOrder.paymentMethod === "CARD_STRIPE"
+                ? cardAuthorized
+                  ? "Card Authorized · Under Review"
+                  : "Awaiting Card Authorization"
+                : createdOrder.status === "UNDER_REVIEW"
                 ? "Under High-Value Review (Preview)"
                 : "Awaiting Wire Transfer"}
             </dd>
@@ -140,6 +173,8 @@ export function CheckoutClient({
             <dd className="text-right text-ivory">
               {createdOrder.paymentMethod === "BANK_WIRE"
                 ? "Bank Wire Transfer (ACH / Wire)"
+                : createdOrder.paymentMethod === "CARD_STRIPE"
+                ? "Credit Card (authorized, not yet charged)"
                 : "Credit Card (Preview — $0.00 collected)"}
             </dd>
           </div>
@@ -158,6 +193,24 @@ export function CheckoutClient({
         {createdOrder.paymentMethod === "BANK_WIRE" && (
           <p className="mt-4 border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ivory-soft">
             {settings.wireInstructionsNote}
+          </p>
+        )}
+
+        {createdOrder.paymentMethod === "CARD_STRIPE" &&
+          stripePublishableKey &&
+          stripeClientSecret &&
+          !cardAuthorized && (
+            <StripeCardStep
+              publishableKey={stripePublishableKey}
+              clientSecret={stripeClientSecret}
+              onAuthorized={() => setCardAuthorized(true)}
+            />
+          )}
+
+        {cardAuthorized && (
+          <p className="mt-4 border border-gold/30 bg-obsidian p-4 text-xs leading-relaxed text-ivory-soft">
+            Your card has been authorized. The amount is on hold and will only be charged after
+            our high-value review; you will receive your official invoice by email.
           </p>
         )}
 
@@ -181,6 +234,25 @@ export function CheckoutClient({
             Return to Boutique
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (returnedFromBank) {
+    return (
+      <div role="status" className="mx-auto max-w-xl border border-gold/40 bg-obsidian-light p-8 text-center">
+        <CheckCircle2 className="mx-auto h-7 w-7 text-gold" aria-hidden="true" />
+        <h2 className="mt-3 font-serif text-3xl text-ivory">Card Authorized</h2>
+        <p className="mt-3 text-sm text-ivory-soft">
+          Thank you. Your bank confirmed the authorization. The amount is on hold and will only be
+          charged after our high-value review. Your order confirmation was sent by email.
+        </p>
+        <Link
+          href="/"
+          className="mt-6 inline-flex border border-white/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
+        >
+          Return to Boutique
+        </Link>
       </div>
     );
   }
@@ -231,9 +303,9 @@ export function CheckoutClient({
             Buyer &amp; Shipping Details
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-ivory-soft">
-            Phase 1 Preview &amp; Wire Reservation: submitting reserves this watch immediately and
-            generates an official PDF invoice from {settings.legalEntity}. Live card capture will
-            be enabled once U.S. payment gateway onboarding and Florida CPA tax review are complete.
+            {stripePublishableKey
+              ? `Submitting reserves this watch immediately and issues a Pro Forma from ${settings.legalEntity}. Card payments are authorized now and only charged after our high-value review.`
+              : `Phase 1 Preview & Wire Reservation: submitting reserves this watch immediately and generates an official PDF invoice from ${settings.legalEntity}. Live card capture will be enabled once U.S. payment gateway onboarding and Florida CPA tax review are complete.`}
           </p>
         </div>
 
@@ -401,6 +473,27 @@ export function CheckoutClient({
               className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
             />
           </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="resale-certificate" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+              Resale Certificate # (Dealers Only)
+            </label>
+            <input
+              id="resale-certificate"
+              name="resaleCertificate"
+              type="text"
+              maxLength={80}
+              autoComplete="off"
+              value={resaleCertificate}
+              onChange={(e) => setResaleCertificate(e.target.value)}
+              aria-describedby="resale-certificate-help"
+              className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+              placeholder="Optional"
+            />
+            <p id="resale-certificate-help" className="mt-1 text-[11px] text-ivory-soft/80">
+              Tax-exempt resale purchases are verified before shipping.
+            </p>
+          </div>
         </div>
         </fieldset>
 
@@ -410,24 +503,42 @@ export function CheckoutClient({
             Payment Method
           </legend>
           <div className="clear-both space-y-3">
-            {!wireOnly && (
+            {!wireOnly && overCardLimit && (
+              <p role="note" className="border border-amber-400/40 bg-amber-950/30 px-3 py-2.5 text-xs leading-relaxed text-amber-100">
+                For purchases above {formatUsd(maxCardOrderUsd)} we accept Bank Wire Transfer only,
+                for your security and ours.
+              </p>
+            )}
+            {cardAllowed && (
               <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
                 <input
                   type="radio"
                   name="paymentMethod"
-                  value="CARD_PREVIEW"
-                  checked={paymentMethod === "CARD_PREVIEW"}
-                  onChange={() => setPaymentMethod("CARD_PREVIEW")}
+                  value={cardMethod}
+                  checked={paymentMethod === cardMethod}
+                  onChange={() => setPaymentMethod(cardMethod)}
                   className="mt-1 accent-[#dfba83]"
                 />
-                <div>
-                  <span className="block text-sm font-semibold text-ivory">
-                    Credit Card (Preview / High-Value Review)
-                  </span>
-                  <span className="block text-xs text-ivory-soft">
-                    Simulates checkout, reserves the watch, and generates an instant PDF invoice ($0.00 charged now).
-                  </span>
-                </div>
+                {cardMethod === "CARD_STRIPE" ? (
+                  <div>
+                    <span className="block text-sm font-semibold text-ivory">
+                      Credit Card (Authorization &amp; High-Value Review)
+                    </span>
+                    <span className="block text-xs text-ivory-soft">
+                      Your card is authorized after you reserve, with 3D Secure. It is only charged
+                      once our team approves the order.
+                    </span>
+                  </div>
+                ) : (
+                  <div>
+                    <span className="block text-sm font-semibold text-ivory">
+                      Credit Card (Preview / High-Value Review)
+                    </span>
+                    <span className="block text-xs text-ivory-soft">
+                      Simulates checkout, reserves the watch, and generates an instant PDF invoice ($0.00 charged now).
+                    </span>
+                  </div>
+                )}
               </label>
             )}
 
@@ -480,6 +591,8 @@ export function CheckoutClient({
             ? "Reserving Timepiece..."
             : paymentMethod === "BANK_WIRE"
             ? "Reserve Watch & Generate Invoice"
+            : paymentMethod === "CARD_STRIPE"
+            ? "Reserve Watch & Continue to Card"
             : "Complete Preview Checkout & Generate Invoice"}
         </button>
       </form>
@@ -526,11 +639,14 @@ export function CheckoutClient({
               {shipping === 0 ? "Complimentary" : formatUsd(shipping, true)}
             </dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-ivory-soft">
-              Sales Tax ({settings.salesTaxRatePercent}%)
+          <div className="flex justify-between gap-4">
+            <dt className="min-w-0 text-ivory-soft">
+              Sales Tax ({taxResult.taxRatePercent}%)
+              <span className="block break-words text-[11px] text-ivory-soft/70">
+                {shippingState.trim() ? taxResult.rule : "Enter shipping state to calculate"}
+              </span>
             </dt>
-            <dd className="text-ivory">{formatUsd(tax, true)}</dd>
+            <dd className="shrink-0 text-ivory">{formatUsd(tax, true)}</dd>
           </div>
         </dl>
 

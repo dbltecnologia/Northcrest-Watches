@@ -16,6 +16,7 @@ import {
   ShoppingBag,
   MessageSquare,
   Settings,
+  Mail,
 } from "lucide-react";
 import type {
   Inquiry,
@@ -28,6 +29,7 @@ import type {
   WatchStatus,
 } from "@/lib/types";
 import { formatUsd, watchDisplayName } from "@/lib/format";
+import { formatStateTaxRates, parseStateTaxRates } from "@/lib/tax";
 
 type Tab = "watches" | "orders" | "inquiries" | "settings";
 
@@ -77,6 +79,18 @@ export function AdminDashboard({
 
   // Order edits map
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({});
+  const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
+
+  // Tax settings edited as text: Florida on its own, other states as "NY:4, CA:7.25".
+  const [floridaRate, setFloridaRate] = useState(
+    initialData.settings.stateTaxRates?.FL !== undefined
+      ? String(initialData.settings.stateTaxRates.FL)
+      : ""
+  );
+  const [otherStateRates, setOtherStateRates] = useState(() => {
+    const { FL: _fl, ...others } = initialData.settings.stateTaxRates ?? {};
+    return formatStateTaxRates(others);
+  });
 
   function flash(msg: string) {
     setError(null);
@@ -235,12 +249,79 @@ export function AdminDashboard({
     }
     setOrders((prev) => prev.map((o) => (o.id === order.id ? data.order! : o)));
     // Refresh watches because order status syncs watch availability
+    await refreshWatches();
+    flash(`Order ${order.orderNumber} updated.`);
+  }
+
+  async function refreshWatches() {
     const wRes = await fetch("/api/admin/watches");
     if (wRes.ok) {
       const wData = (await wRes.json()) as { watches: Watch[] };
       setWatches(wData.watches);
     }
-    flash(`Order ${order.orderNumber} updated.`);
+  }
+
+  async function handleStripeAction(order: Order, action: "capture" | "cancel") {
+    const question =
+      action === "capture"
+        ? `Capture ${formatUsd(order.totalUsd, true)} on the buyer's card for ${order.orderNumber}?`
+        : `Release the card hold for ${order.orderNumber}? The watch goes back to Available.`;
+    if (!window.confirm(question)) return;
+    setError(null);
+    setBusyOrderId(order.id);
+    try {
+      const res = await fetch("/api/admin/orders/stripe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order.id, action }),
+      });
+      const data = (await res.json()) as { order?: Order; error?: string };
+      if (!res.ok || !data.order) {
+        setError(data.error || "Stripe request failed.");
+        return;
+      }
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? data.order! : o)));
+      await refreshWatches();
+      flash(
+        action === "capture"
+          ? `Payment captured for ${order.orderNumber}.`
+          : `Card hold released for ${order.orderNumber}.`
+      );
+    } catch {
+      setError("Network error while contacting Stripe.");
+    } finally {
+      setBusyOrderId(null);
+    }
+  }
+
+  async function handleResendEmail(order: Order) {
+    setError(null);
+    setBusyOrderId(order.id);
+    try {
+      const res = await fetch("/api/admin/orders/resend-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order.id }),
+      });
+      const data = (await res.json()) as {
+        order?: Order;
+        entry?: { status: string; to: string };
+        error?: string;
+      };
+      if (!res.ok || !data.order) {
+        setError(data.error || "Failed to resend email.");
+        return;
+      }
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? data.order! : o)));
+      if (data.entry?.status === "sent") flash(`Email sent to ${data.entry.to}.`);
+      else if (data.entry?.status === "skipped")
+        setError("Email not sent: RESEND_API_KEY is not configured on the server.");
+      else setError("Email provider rejected the message. Check the server logs.");
+    } catch {
+      setError("Network error while resending email.");
+    } finally {
+      setBusyOrderId(null);
+    }
   }
 
   async function handleMarkRead(id: string) {
@@ -257,13 +338,23 @@ export function AdminDashboard({
   async function handleSaveSettings(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (saving) return;
+    const stateTaxRates = parseStateTaxRates(otherStateRates);
+    delete stateTaxRates.FL;
+    if (floridaRate.trim()) {
+      const fl = Number(floridaRate);
+      if (!Number.isFinite(fl) || fl < 0 || fl > 20) {
+        setError("Florida sales tax must be a number between 0 and 20.");
+        return;
+      }
+      stateTaxRates.FL = fl;
+    }
     setSaving(true);
     setError(null);
     try {
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, stateTaxRates }),
       });
       const data = (await res.json()) as { settings?: StoreSettings; error?: string };
       if (!res.ok || !data.settings) {
@@ -271,6 +362,8 @@ export function AdminDashboard({
         return;
       }
       setSettings(data.settings);
+      const { FL: _fl, ...others } = data.settings.stateTaxRates ?? {};
+      setOtherStateRates(formatStateTaxRates(others));
       flash("Store settings saved.");
     } catch {
       setError("Network error while saving settings.");
@@ -766,7 +859,16 @@ export function AdminDashboard({
         {/* ORDERS TAB */}
         {tab === "orders" && (
           <section className="mt-6">
-            <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Orders &amp; Invoices</h1>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Orders &amp; Invoices</h1>
+              <a
+                href="/api/admin/reports/sales-csv"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-gold/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Export Sales &amp; Tax CSV
+              </a>
+            </div>
             <p className="mt-1 text-sm text-ivory-soft">
               Marking an order as Paid marks the watch as Sold and issues the invoice number;
               Shipped requires Paid first. Refunded or Expired releases the watch back to
@@ -806,6 +908,23 @@ export function AdminDashboard({
                           Ship to: {order.shippingAddress}, {order.shippingCity},{" "}
                           {order.shippingState} {order.shippingZip}, {order.shippingCountry}
                         </p>
+                        <p className="break-words text-xs text-ivory-soft/80">
+                          Tax: {formatUsd(order.taxUsd, true)}
+                          {order.taxRule ? ` · ${order.taxRule}` : ` · ${order.taxRatePercent}%`}
+                          {order.resaleCertificate && (
+                            <>
+                              {" "}· Resale cert.{" "}
+                              <strong className="text-amber-200">{order.resaleCertificate}</strong>{" "}
+                              (verify before shipping)
+                            </>
+                          )}
+                        </p>
+                        {order.stripePaymentIntentId && (
+                          <p className="break-all text-xs text-ivory-soft/80">
+                            Stripe: {order.stripePaymentIntentId}
+                            {order.stripeStatus ? ` · ${order.stripeStatus}` : ""}
+                          </p>
+                        )}
                       </div>
 
                       <div className="sm:text-right">
@@ -827,10 +946,39 @@ export function AdminDashboard({
                           className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 border border-gold/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          {order.invoiceNumber ? "Download Invoice PDF" : "Download Pro Forma PDF"}
+                          {order.status === "REFUNDED"
+                            ? "Download Credit Note PDF"
+                            : order.invoiceNumber
+                            ? "Download Invoice PDF"
+                            : "Download Pro Forma PDF"}
                         </a>
                       </div>
                     </div>
+
+                    {order.stripePaymentIntentId && order.status === "UNDER_REVIEW" && (
+                      <div className="mt-4 flex flex-col gap-2 border border-gold/30 bg-obsidian p-3 sm:flex-row sm:items-center">
+                        <p className="text-xs text-ivory-soft sm:flex-1">
+                          Card authorized and on hold. Review the buyer, then capture or release
+                          before the authorization expires (~7 days).
+                        </p>
+                        <button
+                          type="button"
+                          disabled={busyOrderId === order.id}
+                          onClick={() => handleStripeAction(order, "capture")}
+                          className="min-h-[40px] bg-gold px-4 py-2 text-xs font-bold uppercase tracking-wider text-obsidian hover:bg-gold-bright disabled:opacity-60"
+                        >
+                          Capture Card Payment
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyOrderId === order.id}
+                          onClick={() => handleStripeAction(order, "cancel")}
+                          className="min-h-[40px] border border-red-400/60 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-red-200 hover:bg-red-950/50 disabled:opacity-60"
+                        >
+                          Release Hold / Cancel
+                        </button>
+                      </div>
+                    )}
 
                     <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:flex-wrap sm:items-end">
                       <div>
@@ -884,7 +1032,44 @@ export function AdminDashboard({
                       >
                         Save Tracking
                       </button>
+
+                      <button
+                        type="button"
+                        disabled={busyOrderId === order.id}
+                        onClick={() => handleResendEmail(order)}
+                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-white/25 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-ivory hover:border-gold hover:text-gold disabled:opacity-60"
+                      >
+                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                        Resend Invoice Email
+                      </button>
                     </div>
+
+                    {order.emailLog && order.emailLog.length > 0 && (
+                      <details className="mt-3 text-xs text-ivory-soft">
+                        <summary className="cursor-pointer select-none">
+                          Email log ({order.emailLog.length})
+                        </summary>
+                        <ul className="mt-2 space-y-1">
+                          {order.emailLog.map((entry, i) => (
+                            <li key={`${entry.at}-${i}`} className="break-words">
+                              {entry.at.slice(0, 16).replace("T", " ")} UTC · {entry.type} ·{" "}
+                              {entry.to} ·{" "}
+                              <span
+                                className={
+                                  entry.status === "sent"
+                                    ? "text-emerald-300"
+                                    : entry.status === "failed"
+                                    ? "text-red-300"
+                                    : "text-amber-200"
+                                }
+                              >
+                                {entry.status}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1056,10 +1241,73 @@ export function AdminDashboard({
                 </p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
-                      Sales Tax Rate (%)
+                    <label
+                      htmlFor="settings-fl-rate"
+                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                    >
+                      Florida Sales Tax — FL (%)
                     </label>
                     <input
+                      id="settings-fl-rate"
+                      type="number"
+                      min="0"
+                      max="20"
+                      step="0.01"
+                      value={floridaRate}
+                      onChange={(e) => setFloridaRate(e.target.value)}
+                      placeholder="Pending CPA (e.g. 6)"
+                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="settings-max-card"
+                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                    >
+                      Max Card Ticket (USD)
+                    </label>
+                    <input
+                      id="settings-max-card"
+                      type="number"
+                      min="0"
+                      step="100"
+                      value={settings.maxCardOrderUsd}
+                      onChange={(e) =>
+                        setSettings({ ...settings, maxCardOrderUsd: Number(e.target.value) || 0 })
+                      }
+                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    />
+                    <p className="mt-1 text-[11px] text-ivory-soft/80">
+                      Watches priced above this are bank wire only.
+                    </p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="settings-state-rates"
+                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                    >
+                      Other State Tax Rates (%)
+                    </label>
+                    <input
+                      id="settings-state-rates"
+                      value={otherStateRates}
+                      onChange={(e) => setOtherStateRates(e.target.value)}
+                      placeholder="NY:4, CA:7.25 (only states where the LLC has nexus)"
+                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    />
+                    <p className="mt-1 text-[11px] text-ivory-soft/80">
+                      States not listed are charged no sales tax unless the default below applies.
+                    </p>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="settings-default-rate"
+                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                    >
+                      Default Rate for Other States (%)
+                    </label>
+                    <input
+                      id="settings-default-rate"
                       type="number"
                       min="0"
                       max="20"
@@ -1074,6 +1322,17 @@ export function AdminDashboard({
                       className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
                     />
                   </div>
+                  <label className="flex min-h-[40px] items-center gap-2 self-end text-xs text-ivory-soft">
+                    <input
+                      type="checkbox"
+                      checked={settings.taxAppliesToAllStates === true}
+                      onChange={(e) =>
+                        setSettings({ ...settings, taxAppliesToAllStates: e.target.checked })
+                      }
+                      className="h-4 w-4 accent-[#dfba83]"
+                    />
+                    Apply default rate to all other states
+                  </label>
                   <div>
                     <label className="mb-1 block text-xs uppercase text-ivory-soft">
                       Insured Shipping (USD)
