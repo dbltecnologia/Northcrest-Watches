@@ -41,12 +41,15 @@ export function CheckoutClient({
   const [notes, setNotes] = useState("");
   const [stripeClientSecret, setStripeClientSecret] = useState<string | null>(null);
   const [cardAuthorized, setCardAuthorized] = useState(false);
-  const [returnedFromBank, setReturnedFromBank] = useState(false);
+  const [bankRedirectStatus, setBankRedirectStatus] = useState<
+    "succeeded" | "failed" | "processing" | null
+  >(null);
 
   // 3D Secure can redirect to the bank and back here with ?redirect_status=...
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("redirect_status") === "succeeded") {
-      setReturnedFromBank(true);
+    const status = new URLSearchParams(window.location.search).get("redirect_status");
+    if (status === "succeeded" || status === "failed" || status === "processing") {
+      setBankRedirectStatus(status);
     }
   }, []);
 
@@ -238,14 +241,17 @@ export function CheckoutClient({
     );
   }
 
-  if (returnedFromBank) {
+  if (bankRedirectStatus === "succeeded" || bankRedirectStatus === "processing") {
     return (
       <div role="status" className="mx-auto max-w-xl border border-gold/40 bg-obsidian-light p-8 text-center">
         <CheckCircle2 className="mx-auto h-7 w-7 text-gold" aria-hidden="true" />
-        <h2 className="mt-3 font-serif text-3xl text-ivory">Card Authorized</h2>
+        <h2 className="mt-3 font-serif text-3xl text-ivory">
+          {bankRedirectStatus === "processing" ? "Authorization Processing" : "Card Authorized"}
+        </h2>
         <p className="mt-3 text-sm text-ivory-soft">
-          Thank you. Your bank confirmed the authorization. The amount is on hold and will only be
-          charged after our high-value review. Your order confirmation was sent by email.
+          {bankRedirectStatus === "processing"
+            ? "Your bank is still confirming the 3D Secure authorization. We will email you as soon as verification completes and your order moves to high-value review."
+            : "Thank you. Your bank confirmed the authorization. The amount is on hold and will only be charged after our high-value review. Your order confirmation was sent by email."}
         </p>
         <Link
           href="/"
@@ -253,6 +259,36 @@ export function CheckoutClient({
         >
           Return to Boutique
         </Link>
+      </div>
+    );
+  }
+
+  if (bankRedirectStatus === "failed") {
+    return (
+      <div role="alert" className="mx-auto max-w-xl border border-red-400/40 bg-obsidian-light p-8 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-300">
+          3D Secure Verification Failed
+        </p>
+        <h2 className="mt-2 font-serif text-3xl text-ivory">Card Authorization Not Completed</h2>
+        <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
+          Your bank did not complete the card authorization and no payment was collected. Because
+          this reference was temporarily reserved during checkout, please contact our concierge to
+          retry or switch your order to Bank Wire Transfer.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link
+            href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
+            className="bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright"
+          >
+            Contact Concierge
+          </Link>
+          <Link
+            href="/"
+            className="border border-white/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
+          >
+            Return to Boutique
+          </Link>
+        </div>
       </div>
     );
   }
@@ -643,7 +679,9 @@ export function CheckoutClient({
             <dt className="min-w-0 text-ivory-soft">
               Sales Tax ({taxResult.taxRatePercent}%)
               <span className="block break-words text-[11px] text-ivory-soft/70">
-                {shippingState.trim() ? taxResult.rule : "Enter shipping state to calculate"}
+                {shippingState.trim() || resaleCertificate.trim()
+                  ? taxResult.rule
+                  : "Enter shipping state to calculate"}
               </span>
             </dt>
             <dd className="shrink-0 text-ivory">{formatUsd(tax, true)}</dd>

@@ -12,7 +12,11 @@ const storePath = path.join(dataDir, "store.json");
 
 const store = await import("../src/lib/store.ts");
 const { calculateOrderTax, normalizeStateCode } = await import("../src/lib/tax.ts");
-const { verifyStripeWebhookSignature } = await import("../src/lib/stripe.ts");
+const {
+  verifyStripeWebhookSignature,
+  resolveStripeWebhookPatch,
+  isStripeCheckoutEnabled,
+} = await import("../src/lib/stripe.ts");
 
 const WATCH_ID = "watch-rolex-batgirl-126710blnr";
 
@@ -170,4 +174,113 @@ test("Stripe webhook signature: valid passes, tampered or stale fails", () => {
   );
 
   assert.equal(verifyStripeWebhookSignature(payload, null, secret), false);
+});
+
+test("Stripe webhook patch: enforces monotonic state transitions and requires_capture guard", () => {
+  const holdEvent = {
+    id: "evt_hold",
+    type: "payment_intent.amount_capturable_updated",
+    data: {
+      object: {
+        id: "pi_123",
+        object: "payment_intent",
+        status: "requires_capture",
+        amount_capturable: 1900000,
+      },
+    },
+  };
+
+  // Valid hold moves AWAITING_PAYMENT -> UNDER_REVIEW and extends hold window.
+  const holdPatch = resolveStripeWebhookPatch(holdEvent, "AWAITING_PAYMENT");
+  assert.deepEqual(holdPatch, {
+    status: "UNDER_REVIEW",
+    stripePaymentIntentId: "pi_123",
+    stripeStatus: "requires_capture",
+    extendForCardAuthorization: true,
+  });
+
+  // Out-of-order hold webhook must NEVER regress PAID, SHIPPED, or REFUNDED.
+  assert.equal(resolveStripeWebhookPatch(holdEvent, "PAID"), null);
+  assert.equal(resolveStripeWebhookPatch(holdEvent, "SHIPPED"), null);
+  assert.equal(resolveStripeWebhookPatch(holdEvent, "REFUNDED"), null);
+
+  // Post-capture or zero-capturable amount_capturable_updated must be ignored.
+  assert.equal(
+    resolveStripeWebhookPatch(
+      {
+        ...holdEvent,
+        data: {
+          object: {
+            id: "pi_123",
+            object: "payment_intent",
+            status: "succeeded",
+            amount_capturable: 0,
+          },
+        },
+      },
+      "AWAITING_PAYMENT"
+    ),
+    null
+  );
+
+  // payment_intent.succeeded moves UNDER_REVIEW -> PAID, but never regresses PAID/SHIPPED.
+  const succeededEvent = {
+    id: "evt_paid",
+    type: "payment_intent.succeeded",
+    data: { object: { id: "pi_123", object: "payment_intent", status: "succeeded" } },
+  };
+  assert.equal(resolveStripeWebhookPatch(succeededEvent, "UNDER_REVIEW")?.status, "PAID");
+  assert.equal(resolveStripeWebhookPatch(succeededEvent, "PAID"), null);
+  assert.equal(resolveStripeWebhookPatch(succeededEvent, "SHIPPED"), null);
+
+  // payment_intent.canceled moves UNDER_REVIEW -> REFUNDED, never regresses PAID/SHIPPED.
+  const canceledEvent = {
+    id: "evt_cancel",
+    type: "payment_intent.canceled",
+    data: { object: { id: "pi_123", object: "payment_intent", status: "canceled" } },
+  };
+  assert.equal(resolveStripeWebhookPatch(canceledEvent, "UNDER_REVIEW")?.status, "REFUNDED");
+  assert.equal(resolveStripeWebhookPatch(canceledEvent, "PAID"), null);
+  assert.equal(resolveStripeWebhookPatch(canceledEvent, "SHIPPED"), null);
+
+  // charge.refunded applies only to full refunds and does not re-apply to REFUNDED.
+  const fullRefund = {
+    id: "evt_ref_full",
+    type: "charge.refunded",
+    data: { object: { id: "ch_123", object: "charge", refunded: true } },
+  };
+  const partialRefund = {
+    id: "evt_ref_part",
+    type: "charge.refunded",
+    data: { object: { id: "ch_123", object: "charge", refunded: false } },
+  };
+  assert.equal(resolveStripeWebhookPatch(fullRefund, "PAID")?.status, "REFUNDED");
+  assert.equal(resolveStripeWebhookPatch(fullRefund, "SHIPPED")?.status, "REFUNDED");
+  assert.equal(resolveStripeWebhookPatch(fullRefund, "REFUNDED"), null);
+  assert.equal(resolveStripeWebhookPatch(partialRefund, "PAID"), null);
+});
+
+test("isStripeCheckoutEnabled requires both secret and publishable keys", () => {
+  const prevSecret = process.env.STRIPE_SECRET_KEY;
+  const prevPub = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+  try {
+    delete process.env.STRIPE_SECRET_KEY;
+    delete process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+    assert.equal(isStripeCheckoutEnabled(), false);
+
+    process.env.STRIPE_SECRET_KEY = "sk_test_123";
+    assert.equal(isStripeCheckoutEnabled(), false);
+
+    delete process.env.STRIPE_SECRET_KEY;
+    process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = "pk_test_123";
+    assert.equal(isStripeCheckoutEnabled(), false);
+
+    process.env.STRIPE_SECRET_KEY = "sk_test_123";
+    assert.equal(isStripeCheckoutEnabled(), true);
+  } finally {
+    if (prevSecret === undefined) delete process.env.STRIPE_SECRET_KEY;
+    else process.env.STRIPE_SECRET_KEY = prevSecret;
+    if (prevPub === undefined) delete process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+    else process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = prevPub;
+  }
 });

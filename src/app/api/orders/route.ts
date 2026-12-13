@@ -10,7 +10,7 @@ import { signedInvoicePath } from "@/lib/auth";
 import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { sendNewOrderEmails } from "@/lib/email";
-import { createManualCapturePaymentIntent, isStripeConfigured } from "@/lib/stripe";
+import { createManualCapturePaymentIntent, isStripeCheckoutEnabled } from "@/lib/stripe";
 import type { PaymentMethod } from "@/lib/types";
 
 const MAX_ORDERS_PER_HOUR = 5;
@@ -73,8 +73,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // With Stripe keys the card preview (no charge) is no longer accepted, and vice versa.
-    const stripeOn = isStripeConfigured();
+    // With both Stripe keys configured, card preview is disabled and real card authorization applies.
+    const stripeOn = isStripeCheckoutEnabled();
     const validMethods: PaymentMethod[] = ["BANK_WIRE", stripeOn ? "CARD_STRIPE" : "CARD_PREVIEW"];
     if (!validMethods.includes(paymentMethod)) {
       return NextResponse.json({ error: "Invalid payment method." }, { status: 400 });

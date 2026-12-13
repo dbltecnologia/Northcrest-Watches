@@ -9,7 +9,12 @@ import {
   updateOrderWithChange,
   type OrderPatch,
 } from "@/lib/store";
-import { cancelPaymentIntent, verifyStripeWebhookSignature, type StripeEvent } from "@/lib/stripe";
+import {
+  cancelPaymentIntent,
+  resolveStripeWebhookPatch,
+  verifyStripeWebhookSignature,
+  type StripeEvent,
+} from "@/lib/stripe";
 import { notifyOrderChange } from "@/lib/email";
 import type { Order } from "@/lib/types";
 
@@ -23,30 +28,6 @@ async function findOrder(object: Record<string, unknown>): Promise<Order | null>
   const intentId =
     object.object === "payment_intent" ? String(object.id) : String(object.payment_intent ?? "");
   return intentId ? getOrderByPaymentIntentId(intentId) : null;
-}
-
-function patchForEvent(event: StripeEvent): OrderPatch | null {
-  const object = event.data.object;
-  const intentId = object.object === "payment_intent" ? String(object.id) : undefined;
-  const stripeStatus = typeof object.status === "string" ? object.status : undefined;
-  switch (event.type) {
-    case "payment_intent.amount_capturable_updated":
-      return {
-        status: "UNDER_REVIEW",
-        stripePaymentIntentId: intentId,
-        stripeStatus,
-        extendForCardAuthorization: true,
-      };
-    case "payment_intent.succeeded":
-      return { status: "PAID", stripePaymentIntentId: intentId, stripeStatus };
-    case "payment_intent.canceled":
-      return { status: "REFUNDED", stripePaymentIntentId: intentId, stripeStatus };
-    case "charge.refunded":
-      // Also fired for partial refunds; only a full refund closes the order.
-      return object.refunded === true ? { status: "REFUNDED", stripeStatus: "refunded" } : null;
-    default:
-      return null;
-  }
 }
 
 export async function POST(req: NextRequest) {
@@ -71,8 +52,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
   }
 
-  const patch = patchForEvent(event);
-  if (!patch) return NextResponse.json({ received: true, ignored: event.type });
+  if (!resolveStripeWebhookPatch(event)) {
+    return NextResponse.json({ received: true, ignored: event.type });
+  }
 
   if (!(await claimStripeEvent(event.id))) {
     return NextResponse.json({ received: true, duplicate: true });
@@ -83,6 +65,11 @@ export async function POST(req: NextRequest) {
     if (!existing) {
       console.warn(`[stripe/webhook] ${event.type} ${event.id}: no matching order.`);
       return NextResponse.json({ received: true, unmatched: true });
+    }
+
+    const patch: OrderPatch | null = resolveStripeWebhookPatch(event, existing.status);
+    if (!patch) {
+      return NextResponse.json({ received: true, ignored: "monotonic_guard" });
     }
 
     let result: Awaited<ReturnType<typeof updateOrderWithChange>>;

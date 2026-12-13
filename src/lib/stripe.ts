@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { OrderStatus } from "./types";
 
 // Minimal Stripe client over fetch (no SDK). Server-only.
 
@@ -22,8 +23,86 @@ export interface StripeEvent {
   data: { object: Record<string, unknown> };
 }
 
+export interface StripeWebhookPatch {
+  status: OrderStatus;
+  stripePaymentIntentId?: string;
+  stripeStatus?: string;
+  extendForCardAuthorization?: boolean;
+}
+
 export function isStripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY?.trim());
+}
+
+/** True only when both secret and publishable keys are set, keeping client and server in sync. */
+export function isStripeCheckoutEnabled(): boolean {
+  return Boolean(
+    process.env.STRIPE_SECRET_KEY?.trim() &&
+      process.env["NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"]?.trim()
+  );
+}
+
+/**
+ * Resolves the monotonic order state transition for a Stripe webhook event.
+ * Returns null if the event is irrelevant or would regress a PAID/SHIPPED/closed order
+ * (Stripe webhooks have no delivery ordering guarantee).
+ */
+export function resolveStripeWebhookPatch(
+  event: StripeEvent,
+  currentStatus?: OrderStatus
+): StripeWebhookPatch | null {
+  const object = event.data.object;
+  const intentId = object.object === "payment_intent" ? String(object.id) : undefined;
+  const stripeStatus = typeof object.status === "string" ? object.status : undefined;
+
+  switch (event.type) {
+    case "payment_intent.amount_capturable_updated": {
+      if (stripeStatus !== "requires_capture" || !(Number(object.amount_capturable) > 0)) {
+        return null;
+      }
+      if (
+        currentStatus === "PAID" ||
+        currentStatus === "SHIPPED" ||
+        currentStatus === "REFUNDED"
+      ) {
+        return null;
+      }
+      return {
+        status: "UNDER_REVIEW",
+        stripePaymentIntentId: intentId,
+        stripeStatus,
+        extendForCardAuthorization: true,
+      };
+    }
+    case "payment_intent.succeeded": {
+      if (
+        currentStatus === "PAID" ||
+        currentStatus === "SHIPPED" ||
+        currentStatus === "REFUNDED"
+      ) {
+        return null;
+      }
+      return { status: "PAID", stripePaymentIntentId: intentId, stripeStatus };
+    }
+    case "payment_intent.canceled": {
+      if (
+        currentStatus === "PAID" ||
+        currentStatus === "SHIPPED" ||
+        currentStatus === "REFUNDED" ||
+        currentStatus === "EXPIRED"
+      ) {
+        return null;
+      }
+      return { status: "REFUNDED", stripePaymentIntentId: intentId, stripeStatus };
+    }
+    case "charge.refunded": {
+      if (object.refunded !== true) return null;
+      if (currentStatus === "REFUNDED" || currentStatus === "EXPIRED") return null;
+      return { status: "REFUNDED", stripeStatus: "refunded" };
+    }
+    default:
+      return null;
+  }
 }
 
 async function stripeRequest<T>(

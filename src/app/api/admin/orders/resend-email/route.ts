@@ -22,7 +22,12 @@ export async function POST(req: NextRequest) {
 
   const settings = await getSettings();
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, "");
-  const entry = await resendOrderEmail(order, settings, siteUrl);
-  const updated = await getOrderById(orderId);
-  return NextResponse.json({ ok: entry.status !== "failed", entry, order: updated });
+  try {
+    const entry = await resendOrderEmail(order, settings, siteUrl);
+    const updated = await getOrderById(orderId);
+    return NextResponse.json({ ok: entry.status !== "failed", entry, order: updated });
+  } catch (err) {
+    console.error("[admin/orders/resend-email] unexpected error:", err);
+    return NextResponse.json({ error: "Unable to resend order email right now." }, { status: 500 });
+  }
 }

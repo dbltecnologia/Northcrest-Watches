@@ -6,7 +6,7 @@ import { getSettings, getWatchBySlug } from "@/lib/store";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CheckoutClient } from "@/components/checkout-client";
-import { isStripeConfigured } from "@/lib/stripe";
+import { isStripeCheckoutEnabled } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,9 @@ export default async function CheckoutPage({
   const [watch, settings] = await Promise.all([getWatchBySlug(slug), getSettings()]);
   if (!watch) notFound();
   // Bracket access keeps Next from inlining the value at build time (read at runtime instead).
-  const publishableKey = process.env["NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"]?.trim();
-  const stripePublishableKey = isStripeConfigured() && publishableKey ? publishableKey : undefined;
+  const stripePublishableKey = isStripeCheckoutEnabled()
+    ? process.env["NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"]?.trim()
+    : undefined;
 
   return (
     <div className="flex min-h-screen flex-col">

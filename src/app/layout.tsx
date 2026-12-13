@@ -1,5 +1,21 @@
 import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 const siteTitle = "Northcrest Watches | Luxury Timepieces";
 const siteDescription =
@@ -40,8 +56,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-obsidian text-ivory antialiased selection:bg-gold selection:text-obsidian">
+    <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
+      <body className="min-h-screen bg-obsidian font-sans text-ivory antialiased selection:bg-gold selection:text-obsidian">
         {children}
       </body>
     </html>

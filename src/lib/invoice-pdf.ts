@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { Order, StoreSettings } from "./types";
+import { normalizeStateCode } from "./tax";
 
 function formatUsdExact(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -317,13 +318,19 @@ export async function generateInvoicePdf(
   );
 
   y -= 18;
-  page.drawText(`Sales Tax ${order.shippingState} (${order.taxRatePercent}%):`, {
-    x: labelX,
-    y,
-    size: 10,
-    font: fontSans,
-    color: slate,
-  });
+  const taxStateCode =
+    normalizeStateCode(order.shippingState) || order.shippingState.trim().slice(0, 6);
+  page.drawText(
+    `Sales Tax${taxStateCode ? ` (${taxStateCode})` : ""} ${order.taxRatePercent}%:`,
+    {
+      x: labelX,
+      y,
+      size: 10,
+      font: fontSans,
+      color: slate,
+      maxWidth: valueX - labelX - 8,
+    }
+  );
   page.drawText(formatUsdExact(order.taxUsd), {
     x: valueX,
     y,

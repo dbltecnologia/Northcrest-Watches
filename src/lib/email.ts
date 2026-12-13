@@ -198,6 +198,12 @@ export async function sendPaymentConfirmedEmail(
   siteUrl: string
 ): Promise<EmailLogEntry> {
   const number = order.invoiceNumber ?? order.orderNumber;
+  if (!process.env.RESEND_API_KEY) {
+    console.warn(
+      `[email] RESEND_API_KEY not set; skipped "Payment confirmed — Invoice ${number}" to ${order.buyerEmail}`
+    );
+    return logEntry("payment_confirmed", order.buyerEmail, { skipped: true });
+  }
   const html = layout(`
 <p>Dear ${escapeHtml(order.buyerName)},</p>
 <p>We have received your payment in full. Your official sales invoice <strong>${escapeHtml(number)}</strong> is attached to this email.</p>
@@ -205,12 +211,20 @@ ${orderRows(order)}
 <p style="font-size:14px">We will email you the tracking number as soon as your timepiece ships with insured, signature-required delivery.</p>
 ${downloadButton(`${siteUrl}${signedInvoicePath(order.id)}`, "Download Invoice (PDF)")}
 ${antiFraudNotice(settings)}`);
+  let attachment: EmailAttachment;
+  try {
+    attachment = await pdfAttachment(order, settings);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to generate invoice PDF.";
+    console.error(`[email] PDF generation failed for ${number}:`, err);
+    return logEntry("payment_confirmed", order.buyerEmail, { ok: false, error: message });
+  }
   const result = await sendEmail({
     to: order.buyerEmail,
     subject: `Payment confirmed — Invoice ${number}`,
     html,
     replyTo: settings.email || undefined,
-    attachments: [await pdfAttachment(order, settings)],
+    attachments: [attachment],
   });
   return logEntry("payment_confirmed", order.buyerEmail, result);
 }
@@ -239,6 +253,13 @@ ${orderRows(order)}
 /** 4. Refund Confirmation + Credit Note PDF attached (when the order had been paid). */
 export async function sendRefundEmail(order: Order, settings: StoreSettings): Promise<EmailLogEntry> {
   const wasPaid = Boolean(order.invoiceNumber);
+  const subject = wasPaid
+    ? `Refund issued — Credit Note ${order.creditNoteNumber ?? order.orderNumber}`
+    : `Order ${order.orderNumber} cancelled`;
+  if (!process.env.RESEND_API_KEY) {
+    console.warn(`[email] RESEND_API_KEY not set; skipped "${subject}" to ${order.buyerEmail}`);
+    return logEntry("refund_confirmation", order.buyerEmail, { skipped: true });
+  }
   const body = wasPaid
     ? `<p>Your refund of <strong>${escapeHtml(formatUsd(order.refundedUsd ?? 0, true))} USD</strong> for invoice ${escapeHtml(
         order.invoiceNumber ?? ""
@@ -251,14 +272,22 @@ export async function sendRefundEmail(order: Order, settings: StoreSettings): Pr
 ${body}
 ${orderRows(order)}
 <p style="font-size:12px;color:#52606a">${escapeHtml(settings.legalEntity)}</p>`);
+  let attachments: EmailAttachment[] | undefined;
+  if (wasPaid) {
+    try {
+      attachments = [await pdfAttachment(order, settings)];
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to generate credit note PDF.";
+      console.error(`[email] Credit Note PDF generation failed for ${order.orderNumber}:`, err);
+      return logEntry("refund_confirmation", order.buyerEmail, { ok: false, error: message });
+    }
+  }
   const result = await sendEmail({
     to: order.buyerEmail,
-    subject: wasPaid
-      ? `Refund issued — Credit Note ${order.creditNoteNumber ?? order.orderNumber}`
-      : `Order ${order.orderNumber} cancelled`,
+    subject,
     html,
     replyTo: settings.email || undefined,
-    attachments: wasPaid ? [await pdfAttachment(order, settings)] : undefined,
+    attachments,
   });
   return logEntry("refund_confirmation", order.buyerEmail, result);
 }
