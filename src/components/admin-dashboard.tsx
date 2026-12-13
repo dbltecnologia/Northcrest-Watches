@@ -30,6 +30,7 @@ import type {
 } from "@/lib/types";
 import { formatUsd, watchDisplayName } from "@/lib/format";
 import { formatStateTaxRates, parseStateTaxRates } from "@/lib/tax";
+import { BrandMark } from "@/components/site-header";
 
 type Tab = "watches" | "orders" | "inquiries" | "settings";
 
@@ -53,6 +54,71 @@ const EMPTY_WATCH = {
   featured: false,
   images: [] as WatchImage[],
 };
+
+const INPUT =
+  "w-full min-h-[44px] border border-white/15 bg-obsidian-deep/70 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 transition-colors hover:border-white/25 focus:border-gold focus:outline-none";
+const LABEL = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft";
+const CARD =
+  "relative border border-white/10 bg-obsidian-light shadow-boutique transition-colors hover:border-gold/30";
+const BTN_GOLD =
+  "btn-gold-sheen inline-flex min-h-[44px] items-center justify-center gap-2 bg-gold px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow disabled:opacity-60";
+const BTN_OUTLINE =
+  "inline-flex min-h-[44px] items-center justify-center gap-1.5 border border-white/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-gold hover:text-gold disabled:opacity-60";
+const BTN_GOLD_OUTLINE =
+  "inline-flex min-h-[44px] items-center justify-center gap-1.5 border border-gold/50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold transition-colors hover:bg-gold hover:text-obsidian";
+
+const WATCH_STATUS_STYLE: Record<WatchStatus, string> = {
+  AVAILABLE: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
+  RESERVED: "border-amber-300/40 bg-amber-300/10 text-amber-200",
+  SOLD: "border-white/20 bg-white/5 text-ivory-soft",
+};
+
+const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  AWAITING_PAYMENT: "Awaiting Payment",
+  UNDER_REVIEW: "Under Review",
+  PAID: "Paid",
+  SHIPPED: "Shipped",
+  REFUNDED: "Refunded",
+  EXPIRED: "Expired",
+};
+
+const ORDER_STATUS_STYLE: Record<OrderStatus, string> = {
+  AWAITING_PAYMENT: "border-amber-300/40 bg-amber-300/10 text-amber-200",
+  UNDER_REVIEW: "border-sky-300/40 bg-sky-300/10 text-sky-200",
+  PAID: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
+  SHIPPED: "border-gold/50 bg-gold/10 text-gold",
+  REFUNDED: "border-red-400/40 bg-red-400/10 text-red-200",
+  EXPIRED: "border-white/20 bg-white/5 text-ivory-soft",
+};
+
+function StatusPill({ className, children }: { className: string; children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${className}`}
+    >
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+      {children}
+    </span>
+  );
+}
+
+function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/80">{eyebrow}</p>
+      <h1 className="mt-1 font-serif text-2xl text-ivory sm:text-3xl">{title}</h1>
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, children }: { icon: typeof WatchIcon; children: React.ReactNode }) {
+  return (
+    <div className="mt-6 flex flex-col items-center gap-3 border border-dashed border-white/15 bg-obsidian-light/60 px-6 py-12 text-center text-sm text-ivory-soft">
+      <Icon className="h-6 w-6 text-gold/70" aria-hidden="true" />
+      <p className="max-w-md">{children}</p>
+    </div>
+  );
+}
 
 export function AdminDashboard({
   initialData,
@@ -373,100 +439,145 @@ export function AdminDashboard({
   }
 
   const unreadCount = inquiries.filter((i) => !i.read).length;
+  const availableCount = watches.filter((w) => w.status === "AVAILABLE").length;
+  const openOrders = orders.filter(
+    (o) => o.status === "AWAITING_PAYMENT" || o.status === "UNDER_REVIEW"
+  ).length;
+  const collectedUsd = orders.reduce((sum, o) => sum + (o.amountCollectedUsd || 0), 0);
+
+  const tabs: { id: Tab; label: string; icon: typeof WatchIcon; badge?: string }[] = [
+    { id: "watches", label: "Watches", icon: WatchIcon, badge: String(watches.length) },
+    { id: "orders", label: "Orders & Invoices", icon: ShoppingBag, badge: String(orders.length) },
+    {
+      id: "inquiries",
+      label: "Inquiries",
+      icon: MessageSquare,
+      badge: unreadCount > 0 ? `${unreadCount} new` : String(inquiries.length),
+    },
+    { id: "settings", label: "Store Settings", icon: Settings },
+  ];
+
+  const stats = [
+    { label: "Available Pieces", value: `${availableCount} / ${watches.length}`, tab: "watches" as Tab },
+    { label: "Open Reservations", value: String(openOrders), tab: "orders" as Tab },
+    { label: "Collected (USD)", value: formatUsd(collectedUsd), tab: "orders" as Tab },
+    { label: "Unread Inquiries", value: String(unreadCount), tab: "inquiries" as Tab },
+  ];
 
   return (
-    <div className="min-h-screen bg-obsidian text-ivory">
+    <div
+      className="min-h-screen text-ivory"
+      style={{
+        background: "radial-gradient(ellipse at 50% 0%, #15252e 0%, #0b1418 45%, #070e11 100%)",
+      }}
+    >
       {/* Top Bar */}
-      <header className="border-b border-white/15 bg-[#081014]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-8 sm:py-4">
-          <div className="min-w-0">
-            <Link href="/" className="font-serif text-base tracking-[0.18em] text-ivory">
-              NORTHCREST <span className="text-gold">ADMIN</span>
-            </Link>
-            <p className="truncate text-xs text-ivory-soft">{adminEmail}</p>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-obsidian-deep/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
+            <BrandMark className="h-6 w-6 shrink-0" />
+            <span className="min-w-0">
+              <span className="block font-serif text-sm tracking-[0.2em] text-ivory sm:text-base">
+                NORTHCREST <span className="text-gold">ADMIN</span>
+              </span>
+              <span className="block truncate text-[11px] text-ivory-soft/80">{adminEmail}</span>
+            </span>
+          </Link>
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
               target="_blank"
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory-soft hover:border-gold hover:text-gold"
+              aria-label="View store (opens in a new tab)"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-gold hover:text-gold"
             >
-              View Store <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">View Store</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory-soft hover:border-red-400 hover:text-red-300"
+              aria-label="Sign out"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-red-400 hover:text-red-300"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign Out
+              <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </div>
+        <div className="boutique-hairline h-px" aria-hidden="true" />
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-10">
+        {/* Overview */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {stats.map((s) => (
+            <button
+              key={s.label}
+              type="button"
+              onClick={() => setTab(s.tab)}
+              className="group relative overflow-hidden border border-white/10 bg-obsidian-light/80 p-4 text-left transition-colors hover:border-gold/40 sm:p-5"
+            >
+              <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 h-2.5 w-2.5 border-l border-t border-gold/40" />
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
+                {s.label}
+              </span>
+              <span className="[font-variant-numeric:lining-nums_tabular-nums] mt-2 block font-serif text-2xl text-ivory transition-colors group-hover:text-gold sm:text-3xl">
+                {s.value}
+              </span>
+            </button>
+          ))}
+        </div>
+
         {/* Tabs */}
         <div
-          className="-mx-4 flex gap-2 overflow-x-auto whitespace-nowrap border-b border-white/15 px-4 pb-4 sm:mx-0 sm:flex-wrap sm:px-0"
+          role="tablist"
+          aria-label="Admin sections"
+          className="no-scrollbar -mx-4 mt-8 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-white/10 px-4 sm:mx-0 sm:px-0"
         >
-          <button
-            type="button"
-            onClick={() => setTab("watches")}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
-              tab === "watches"
-                ? "bg-gold text-obsidian"
-                : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
-            }`}
-          >
-            <WatchIcon className="h-4 w-4" aria-hidden="true" />
-            Watches ({watches.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("orders")}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
-              tab === "orders"
-                ? "bg-gold text-obsidian"
-                : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
-            }`}
-          >
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            Orders &amp; Invoices ({orders.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("inquiries")}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
-              tab === "inquiries"
-                ? "bg-gold text-obsidian"
-                : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
-            }`}
-          >
-            <MessageSquare className="h-4 w-4" aria-hidden="true" />
-            Inquiries ({inquiries.length}
-            {unreadCount > 0 ? ` · ${unreadCount} new` : ""})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("settings")}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] ${
-              tab === "settings"
-                ? "bg-gold text-obsidian"
-                : "border border-white/15 bg-obsidian-light text-ivory-soft hover:text-ivory"
-            }`}
-          >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-            Store Settings
-          </button>
+          {tabs.map(({ id, label, icon: Icon, badge }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(id)}
+                className={`relative inline-flex min-h-[48px] shrink-0 items-center gap-2 px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                  active ? "text-gold" : "text-ivory-soft hover:text-ivory"
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+                {badge && (
+                  <span
+                    className={`[font-variant-numeric:lining-nums_tabular-nums] px-1.5 py-0.5 text-[10px] ${
+                      id === "inquiries" && unreadCount > 0
+                        ? "bg-gold text-obsidian"
+                        : "bg-white/10 text-ivory-soft"
+                    }`}
+                  >
+                    {badge}
+                  </span>
+                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-3 -bottom-px h-0.5 bg-gold transition-opacity ${
+                    active ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
 
         {notice && (
           <div
             role="status"
             aria-live="polite"
-            className="mt-5 border border-emerald-400/40 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200"
+            className="mt-5 flex items-center gap-2 border-l-2 border-emerald-400 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200"
           >
+            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
             {notice}
           </div>
         )}
@@ -474,7 +585,7 @@ export function AdminDashboard({
           <div
             role="alert"
             aria-live="polite"
-            className="mt-5 border border-red-400/50 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+            className="mt-5 border-l-2 border-red-400 bg-red-950/40 px-4 py-3 text-sm text-red-200"
           >
             {error}
           </div>
@@ -482,14 +593,10 @@ export function AdminDashboard({
 
         {/* WATCHES TAB */}
         {tab === "watches" && (
-          <section className="mt-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Inventory Management</h1>
-              <button
-                type="button"
-                onClick={startNewWatch}
-                className="inline-flex items-center gap-2 bg-gold px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-obsidian hover:bg-gold-bright"
-              >
+          <section className="mt-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionTitle eyebrow="Catalog" title="Inventory Management" />
+              <button type="button" onClick={startNewWatch} className={BTN_GOLD}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Add Watch
               </button>
@@ -498,8 +605,9 @@ export function AdminDashboard({
             {editingWatch && (
               <form
                 onSubmit={handleSaveWatch}
-                className="mt-6 space-y-5 border border-gold/40 bg-obsidian-light p-4 sm:p-6"
+                className="relative mt-6 space-y-5 border border-gold/35 bg-obsidian-light p-4 shadow-gold-soft sm:p-7"
               >
+                <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="font-serif text-xl text-ivory sm:text-2xl">
                     {editingWatch.id ? "Edit Timepiece" : "Add New Timepiece"}
@@ -507,7 +615,7 @@ export function AdminDashboard({
                   <button
                     type="button"
                     onClick={() => setEditingWatch(null)}
-                    className="text-xs uppercase tracking-wider text-ivory-soft hover:text-ivory"
+                    className="inline-flex min-h-[40px] items-center text-xs uppercase tracking-[0.14em] text-ivory-soft hover:text-gold"
                   >
                     Cancel
                   </button>
@@ -515,38 +623,38 @@ export function AdminDashboard({
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Brand *</label>
+                    <label className={LABEL}>Brand *</label>
                     <input
                       required
                       value={editingWatch.brand}
                       onChange={(e) => setEditingWatch({ ...editingWatch, brand: e.target.value })}
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="Rolex"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Model *</label>
+                    <label className={LABEL}>Model *</label>
                     <input
                       required
                       value={editingWatch.model}
                       onChange={(e) => setEditingWatch({ ...editingWatch, model: e.target.value })}
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="GMT-Master II"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Nickname</label>
+                    <label className={LABEL}>Nickname</label>
                     <input
                       value={editingWatch.nickname}
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, nickname: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="Batgirl"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Reference *
                     </label>
                     <input
@@ -555,12 +663,12 @@ export function AdminDashboard({
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, reference: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="126710BLNR"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Price (USD) *
                     </label>
                     <input
@@ -572,12 +680,12 @@ export function AdminDashboard({
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, priceUsd: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="19000"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Availability
                     </label>
                     <select
@@ -588,7 +696,7 @@ export function AdminDashboard({
                           status: e.target.value as WatchStatus,
                         })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     >
                       <option value="AVAILABLE">Available</option>
                       <option value="RESERVED">Reserved</option>
@@ -596,48 +704,48 @@ export function AdminDashboard({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Case</label>
+                    <label className={LABEL}>Case</label>
                     <input
                       value={editingWatch.caseMaterial}
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, caseMaterial: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="40 mm Oystersteel"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Bezel</label>
+                    <label className={LABEL}>Bezel</label>
                     <input
                       value={editingWatch.bezel}
                       onChange={(e) => setEditingWatch({ ...editingWatch, bezel: e.target.value })}
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="Black and blue ceramic"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Bracelet</label>
+                    <label className={LABEL}>Bracelet</label>
                     <input
                       value={editingWatch.bracelet}
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, bracelet: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="Jubilee"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Condition</label>
+                    <label className={LABEL}>Condition</label>
                     <input
                       value={editingWatch.condition}
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, condition: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Card Date
                     </label>
                     <input
@@ -645,12 +753,12 @@ export function AdminDashboard({
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, cardDate: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                       placeholder="July 28, 2025"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Box &amp; Papers
                     </label>
                     <input
@@ -658,13 +766,13 @@ export function AdminDashboard({
                       onChange={(e) =>
                         setEditingWatch({ ...editingWatch, accessories: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                  <label className={LABEL}>
                     Short Headline Description
                   </label>
                   <input
@@ -672,12 +780,12 @@ export function AdminDashboard({
                     onChange={(e) =>
                       setEditingWatch({ ...editingWatch, shortDescription: e.target.value })
                     }
-                    className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    className={INPUT}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                  <label className={LABEL}>
                     Full Description
                   </label>
                   <textarea
@@ -686,25 +794,25 @@ export function AdminDashboard({
                     onChange={(e) =>
                       setEditingWatch({ ...editingWatch, description: e.target.value })
                     }
-                    className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    className={INPUT}
                   />
                 </div>
 
-                <label className="flex items-center gap-2 text-sm text-ivory">
+                <label className="flex min-h-[44px] items-center gap-3 border border-white/10 bg-obsidian-deep/50 px-3.5 text-sm text-ivory">
                   <input
                     type="checkbox"
                     checked={editingWatch.featured}
                     onChange={(e) =>
                       setEditingWatch({ ...editingWatch, featured: e.target.checked })
                     }
-                    className="accent-[#dfba83]"
+                    className="h-4 w-4 accent-[#dfba83]"
                   />
                   Feature this timepiece on the homepage hero
                 </label>
 
                 {/* Photos */}
-                <div className="border-t border-white/15 pt-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gold">
+                <div className="border-t border-white/10 pt-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
                     Photos ({editingWatch.images.length})
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -713,9 +821,9 @@ export function AdminDashboard({
                       value={newPhotoCaption}
                       onChange={(e) => setNewPhotoCaption(e.target.value)}
                       placeholder="Optional photo caption..."
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-xs text-ivory sm:w-64"
+                      className={`${INPUT} sm:w-72`}
                     />
-                    <label className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 border border-gold/50 px-4 py-2 text-xs sm:w-auto font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian">
+                    <label className={`${BTN_GOLD_OUTLINE} w-full cursor-pointer sm:w-auto`}>
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                       {uploadingPhoto ? "Uploading..." : "Upload Photo"}
                       <input
@@ -733,12 +841,12 @@ export function AdminDashboard({
                       {editingWatch.images.map((img, idx) => (
                         <div
                           key={`${img.url}-${idx}`}
-                          className="border border-white/15 bg-obsidian p-2"
+                          className="group border border-white/10 bg-obsidian-deep/70 p-2 transition-colors hover:border-gold/30"
                         >
                           <img
                             src={img.url}
                             alt={img.caption}
-                            className="aspect-square w-full object-cover"
+                            className="aspect-[4/5] w-full object-cover"
                           />
                           <input
                             value={img.caption}
@@ -747,7 +855,8 @@ export function AdminDashboard({
                               next[idx] = { ...next[idx], caption: e.target.value };
                               setEditingWatch({ ...editingWatch, images: next });
                             }}
-                            className="mt-2 w-full border border-white/15 bg-obsidian-light px-2 py-1 text-xs text-ivory"
+                            aria-label={`Caption for photo ${idx + 1}`}
+                            className="mt-2 w-full border border-white/10 bg-obsidian-light px-2 py-1.5 text-xs text-ivory focus:border-gold focus:outline-none"
                           />
                           <button
                             type="button"
@@ -757,7 +866,7 @@ export function AdminDashboard({
                                 images: editingWatch.images.filter((_, i) => i !== idx),
                               })
                             }
-                            className="mt-1.5 text-[11px] uppercase tracking-wider text-red-300 hover:underline"
+                            className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 text-[11px] uppercase tracking-wider text-red-300 hover:text-red-200"
                           >
                             Remove
                           </button>
@@ -767,18 +876,18 @@ export function AdminDashboard({
                   )}
                 </div>
 
-                <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                <div className="flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="min-h-[44px] bg-gold px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-obsidian hover:bg-gold-bright disabled:opacity-60"
+                    className={BTN_GOLD}
                   >
                     {saving ? "Saving..." : "Save Timepiece"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingWatch(null)}
-                    className="min-h-[44px] border border-white/20 px-5 py-2.5 text-xs uppercase tracking-wider text-ivory-soft hover:text-ivory"
+                    className={BTN_OUTLINE}
                   >
                     Cancel
                   </button>
@@ -786,38 +895,50 @@ export function AdminDashboard({
               </form>
             )}
 
+            {watches.length === 0 && !editingWatch && (
+              <EmptyState icon={WatchIcon}>
+                The catalog is empty. Add the first timepiece to publish it on the storefront.
+              </EmptyState>
+            )}
+
             <div className="mt-6 grid gap-4">
               {watches.map((w) => (
                 <div
                   key={w.id}
-                  className="flex flex-col gap-4 border border-white/15 bg-obsidian-light p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+                  className={`${CARD} flex flex-col gap-4 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-5`}
                 >
                   <div className="flex min-w-0 items-center gap-4">
                     {w.images[0] ? (
                       <img
                         src={w.images[0].url}
                         alt={watchDisplayName(w)}
-                        className="h-16 w-16 shrink-0 border border-white/15 object-cover"
+                        className="h-24 w-[76px] shrink-0 border border-white/10 object-cover sm:h-28 sm:w-[90px]"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className="flex h-16 w-16 shrink-0 items-center justify-center border border-white/15 bg-[#111c22] text-center text-[9px] uppercase tracking-wider text-ivory-soft"
+                        className="flex h-24 w-[76px] shrink-0 items-center justify-center border border-dashed border-white/15 bg-obsidian-deep text-center text-[9px] uppercase tracking-wider text-ivory-soft sm:h-28 sm:w-[90px]"
                       >
                         No photo
                       </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="break-words font-serif text-lg text-ivory sm:text-xl">{watchDisplayName(w)}</h3>
+                        <StatusPill className={WATCH_STATUS_STYLE[w.status]}>{w.status}</StatusPill>
                         {w.featured && (
-                          <span className="border border-gold/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-gold">
+                          <span className="border border-gold/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">
                             Featured
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-ivory-soft">
-                        Ref. {w.reference} · {formatUsd(w.priceUsd)} USD · {w.images.length} photos
+                      <h3 className="mt-2 break-words font-serif text-lg text-ivory sm:text-xl">
+                        {watchDisplayName(w)}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-ivory-soft">
+                        Ref. {w.reference} · {w.images.length} photos
+                      </p>
+                      <p className="[font-variant-numeric:lining-nums_tabular-nums] mt-1.5 font-serif text-lg text-gold">
+                        {formatUsd(w.priceUsd)} <span className="font-sans text-[10px] tracking-[0.14em] text-ivory-soft">USD</span>
                       </p>
                     </div>
                   </div>
@@ -827,7 +948,7 @@ export function AdminDashboard({
                       aria-label={`Availability for ${watchDisplayName(w)}`}
                       value={w.status}
                       onChange={(e) => handleQuickStatus(w.id, e.target.value as WatchStatus)}
-                      className="min-h-[40px] min-w-0 flex-1 border border-white/20 bg-obsidian px-3 py-1.5 text-xs uppercase tracking-wider text-ivory sm:flex-none"
+                      className="min-h-[44px] min-w-0 flex-1 border border-white/15 bg-obsidian-deep/70 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory focus:border-gold focus:outline-none sm:flex-none"
                     >
                       <option value="AVAILABLE">Available</option>
                       <option value="RESERVED">Reserved</option>
@@ -836,7 +957,7 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={() => startEditWatch(w)}
-                      className="inline-flex min-h-[40px] items-center gap-1 border border-white/20 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory hover:border-gold hover:text-gold"
+                      className={BTN_OUTLINE}
                     >
                       <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                       Edit
@@ -845,7 +966,7 @@ export function AdminDashboard({
                       type="button"
                       onClick={() => handleDeleteWatch(w.id)}
                       aria-label={`Remove ${watchDisplayName(w)}`}
-                      className="inline-flex min-h-[40px] items-center gap-1 border border-white/15 px-3 py-1.5 text-xs uppercase tracking-wider text-red-300 hover:border-red-400"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/15 text-red-300 transition-colors hover:border-red-400 hover:bg-red-950/40"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -858,37 +979,39 @@ export function AdminDashboard({
 
         {/* ORDERS TAB */}
         {tab === "orders" && (
-          <section className="mt-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Orders &amp; Invoices</h1>
-              <a
-                href="/api/admin/reports/sales-csv"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-gold/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
-              >
+          <section className="mt-8">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <SectionTitle eyebrow="Sales" title="Orders & Invoices" />
+              <a href="/api/admin/reports/sales-csv" className={BTN_GOLD_OUTLINE}>
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Export Sales &amp; Tax CSV
               </a>
             </div>
-            <p className="mt-1 text-sm text-ivory-soft">
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ivory-soft">
               Marking an order as Paid marks the watch as Sold and issues the invoice number;
               Shipped requires Paid first. Refunded or Expired releases the watch back to
               Available. Unpaid reservations expire automatically (48 h wire, 24 h card preview).
             </p>
 
             {orders.length === 0 ? (
-              <div className="mt-6 border border-white/15 bg-obsidian-light p-8 text-center text-sm text-ivory-soft">
+              <EmptyState icon={ShoppingBag}>
                 No orders yet. Test the checkout flow from any watch page to generate a reservation
                 and PDF invoice.
-              </div>
+              </EmptyState>
             ) : (
               <div className="mt-6 space-y-4">
                 {orders.map((order) => (
                   <div
                     key={order.id}
-                    className="border border-white/15 bg-obsidian-light p-4 sm:p-5"
+                    className={`${CARD} p-4 sm:p-6`}
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                       <div className="min-w-0">
+                        <div className="mb-2">
+                          <StatusPill className={ORDER_STATUS_STYLE[order.status]}>
+                            {ORDER_STATUS_LABEL[order.status]}
+                          </StatusPill>
+                        </div>
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
                           {order.orderNumber}
                           {order.invoiceNumber ? ` · ${order.invoiceNumber}` : ""} ·{" "}
@@ -928,8 +1051,9 @@ export function AdminDashboard({
                       </div>
 
                       <div className="sm:text-right">
-                        <p className="font-serif text-xl text-ivory sm:text-2xl">
-                          {formatUsd(order.totalUsd, true)} USD
+                        <p className="[font-variant-numeric:lining-nums_tabular-nums] font-serif text-2xl text-ivory sm:text-3xl">
+                          {formatUsd(order.totalUsd, true)}{" "}
+                          <span className="font-sans text-[10px] tracking-[0.14em] text-ivory-soft">USD</span>
                         </p>
                         <p className="text-xs text-ivory-soft">
                           Collected: {formatUsd(order.amountCollectedUsd, true)}
@@ -943,7 +1067,7 @@ export function AdminDashboard({
                           )}
                         <a
                           href={`/api/orders/${order.id}/invoice`}
-                          className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 border border-gold/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
+                          className={`${BTN_GOLD_OUTLINE} mt-3`}
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden="true" />
                           {order.status === "REFUNDED"
@@ -956,7 +1080,7 @@ export function AdminDashboard({
                     </div>
 
                     {order.stripePaymentIntentId && order.status === "UNDER_REVIEW" && (
-                      <div className="mt-4 flex flex-col gap-2 border border-gold/30 bg-obsidian p-3 sm:flex-row sm:items-center">
+                      <div className="mt-5 flex flex-col gap-2 border-l-2 border-gold bg-gold/5 p-3 sm:flex-row sm:items-center sm:p-4">
                         <p className="text-xs text-ivory-soft sm:flex-1">
                           Card authorized and on hold. Review the buyer, then capture or release
                           before the authorization expires (~7 days).
@@ -965,7 +1089,7 @@ export function AdminDashboard({
                           type="button"
                           disabled={busyOrderId === order.id}
                           onClick={() => handleStripeAction(order, "capture")}
-                          className="min-h-[40px] bg-gold px-4 py-2 text-xs font-bold uppercase tracking-wider text-obsidian hover:bg-gold-bright disabled:opacity-60"
+                          className={BTN_GOLD}
                         >
                           Capture Card Payment
                         </button>
@@ -973,16 +1097,16 @@ export function AdminDashboard({
                           type="button"
                           disabled={busyOrderId === order.id}
                           onClick={() => handleStripeAction(order, "cancel")}
-                          className="min-h-[40px] border border-red-400/60 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-red-200 hover:bg-red-950/50 disabled:opacity-60"
+                          className="min-h-[44px] border border-red-400/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-red-200 transition-colors hover:bg-red-950/50 disabled:opacity-60"
                         >
                           Release Hold / Cancel
                         </button>
                       </div>
                     )}
 
-                    <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:flex-wrap sm:items-end">
+                    <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:flex-wrap sm:items-end">
                       <div>
-                        <label className="mb-1 block text-[11px] uppercase tracking-wider text-ivory-soft">
+                        <label className={LABEL}>
                           Order Status
                         </label>
                         <select
@@ -990,7 +1114,7 @@ export function AdminDashboard({
                           onChange={(e) =>
                             handleOrderUpdate(order, e.target.value as OrderStatus)
                           }
-                          className="min-h-[40px] w-full border border-white/20 bg-obsidian px-3 py-2 text-xs uppercase tracking-wider text-ivory sm:w-auto"
+                          className={`${INPUT} uppercase tracking-wider sm:w-auto`}
                         >
                           <option value="AWAITING_PAYMENT">Awaiting Payment</option>
                           <option value="UNDER_REVIEW">Under Review</option>
@@ -1002,7 +1126,7 @@ export function AdminDashboard({
                       </div>
 
                       <div className="min-w-0 sm:min-w-[200px] sm:flex-1">
-                        <label className="mb-1 block text-[11px] uppercase tracking-wider text-ivory-soft">
+                        <label className={LABEL}>
                           Tracking Number
                         </label>
                         <input
@@ -1015,7 +1139,7 @@ export function AdminDashboard({
                             })
                           }
                           placeholder="e.g. FedEx 7946 1234 5678"
-                          className="min-h-[40px] w-full border border-white/20 bg-obsidian px-3 py-2 text-xs text-ivory"
+                          className={INPUT}
                         />
                       </div>
 
@@ -1028,7 +1152,7 @@ export function AdminDashboard({
                             trackingDrafts[order.id] ?? order.trackingNumber ?? ""
                           )
                         }
-                        className="min-h-[40px] bg-gold px-4 py-2 text-xs font-bold uppercase tracking-wider text-obsidian hover:bg-gold-bright"
+                        className={BTN_GOLD}
                       >
                         Save Tracking
                       </button>
@@ -1037,7 +1161,7 @@ export function AdminDashboard({
                         type="button"
                         disabled={busyOrderId === order.id}
                         onClick={() => handleResendEmail(order)}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-white/25 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-ivory hover:border-gold hover:text-gold disabled:opacity-60"
+                        className={BTN_OUTLINE}
                       >
                         <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                         Resend Invoice Email
@@ -1046,7 +1170,7 @@ export function AdminDashboard({
 
                     {order.emailLog && order.emailLog.length > 0 && (
                       <details className="mt-3 text-xs text-ivory-soft">
-                        <summary className="cursor-pointer select-none">
+                        <summary className="inline-flex min-h-[36px] cursor-pointer select-none items-center uppercase tracking-[0.14em] hover:text-gold">
                           Email log ({order.emailLog.length})
                         </summary>
                         <ul className="mt-2 space-y-1">
@@ -1079,26 +1203,29 @@ export function AdminDashboard({
 
         {/* INQUIRIES TAB */}
         {tab === "inquiries" && (
-          <section className="mt-6">
-            <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Client Inquiries</h1>
+          <section className="mt-8">
+            <SectionTitle eyebrow="Concierge" title="Client Inquiries" />
             {inquiries.length === 0 ? (
-              <div className="mt-6 border border-white/15 bg-obsidian-light p-8 text-center text-sm text-ivory-soft">
-                No inquiries received yet.
-              </div>
+              <EmptyState icon={MessageSquare}>No inquiries received yet.</EmptyState>
             ) : (
               <div className="mt-6 space-y-3">
                 {inquiries.map((inq) => (
                   <div
                     key={inq.id}
-                    className={`border p-4 sm:p-5 ${
+                    className={`relative border p-4 transition-colors sm:p-5 ${
                       inq.read
-                        ? "border-white/10 bg-obsidian-light/70"
-                        : "border-gold/50 bg-obsidian-light"
+                        ? "border-white/10 bg-obsidian-light/60"
+                        : "border-gold/40 border-l-2 border-l-gold bg-obsidian-light shadow-gold-soft"
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="break-words text-sm font-semibold text-ivory">
+                          {!inq.read && (
+                            <span className="mr-2 inline-block bg-gold px-1.5 py-0.5 align-middle text-[9px] font-bold uppercase tracking-[0.14em] text-obsidian">
+                              New
+                            </span>
+                          )}
                           {inq.name}{" "}
                           <span className="font-normal text-ivory-soft">
                             · {inq.email}
@@ -1120,7 +1247,7 @@ export function AdminDashboard({
                           <button
                             type="button"
                             onClick={() => handleMarkRead(inq.id)}
-                            className="inline-flex items-center gap-1 border border-gold/50 px-2.5 py-1 text-[11px] uppercase tracking-wider text-gold hover:bg-gold hover:text-obsidian"
+                            className="inline-flex min-h-[40px] items-center gap-1 border border-gold/50 px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-gold transition-colors hover:bg-gold hover:text-obsidian"
                           >
                             <Check className="h-3 w-3" aria-hidden="true" />
                             Mark Read
@@ -1128,7 +1255,7 @@ export function AdminDashboard({
                         )}
                       </div>
                     </div>
-                    <p className="mt-3 whitespace-pre-wrap break-words text-sm text-ivory-soft">
+                    <p className="mt-3 whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-sm leading-relaxed text-ivory-soft">
                       {inq.message}
                     </p>
                   </div>
@@ -1140,87 +1267,87 @@ export function AdminDashboard({
 
         {/* SETTINGS TAB */}
         {tab === "settings" && (
-          <section className="mt-6 max-w-3xl">
-            <h1 className="font-serif text-2xl text-ivory sm:text-3xl">Store &amp; Legal Settings</h1>
-            <p className="mt-1 text-sm text-ivory-soft">
+          <section className="mt-8 max-w-3xl">
+            <SectionTitle eyebrow="Configuration" title="Store & Legal Settings" />
+            <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
               Update official contact channels, Northcrest Trading LLC details, insured shipping,
               and Florida sales tax once validated with your CPA.
             </p>
 
             <form
               onSubmit={handleSaveSettings}
-              className="mt-6 space-y-5 border border-white/15 bg-obsidian-light p-4 sm:p-6"
+              className="relative mt-6 space-y-6 border border-white/10 bg-obsidian-light p-4 shadow-boutique sm:p-7"
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs uppercase text-ivory-soft">Store Name</label>
+                  <label className={LABEL}>Store Name</label>
                   <input
                     value={settings.storeName}
                     onChange={(e) => setSettings({ ...settings, storeName: e.target.value })}
-                    className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    className={INPUT}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                  <label className={LABEL}>
                     Legal Entity (Invoice)
                   </label>
                   <input
                     value={settings.legalEntity}
                     onChange={(e) => setSettings({ ...settings, legalEntity: e.target.value })}
-                    className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    className={INPUT}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                  <label className={LABEL}>
                     LLC Address (Florida)
                   </label>
                   <input
                     value={settings.legalAddress}
                     onChange={(e) => setSettings({ ...settings, legalAddress: e.target.value })}
-                    className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                    className={INPUT}
                   />
                 </div>
               </div>
 
-              <div className="border-t border-white/15 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gold">
+              <div className="border-t border-white/10 pt-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
                   Official Contact Channels (Contact Us &amp; Footer)
                 </p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">Email</label>
+                    <label className={LABEL}>Email</label>
                     <input
                       type="email"
                       value={settings.email}
                       onChange={(e) => setSettings({ ...settings, email: e.target.value })}
                       placeholder="concierge@northcrestwatches.com"
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Phone (U.S.)
                     </label>
                     <input
                       value={settings.phone}
                       onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
                       placeholder="+1 (305) 555-0100"
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       WhatsApp (with country code)
                     </label>
                     <input
                       value={settings.whatsapp}
                       onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })}
                       placeholder="13055550100"
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Instagram Handle
                     </label>
                     <input
@@ -1229,21 +1356,21 @@ export function AdminDashboard({
                         setSettings({ ...settings, instagramHandle: e.target.value })
                       }
                       placeholder="@northcrestwatches"
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-white/15 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gold">
+              <div className="border-t border-white/10 pt-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
                   Tax, Shipping &amp; Wire Transfer
                 </p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="settings-fl-rate"
-                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                      className={LABEL}
                     >
                       Florida Sales Tax — FL (%)
                     </label>
@@ -1256,13 +1383,13 @@ export function AdminDashboard({
                       value={floridaRate}
                       onChange={(e) => setFloridaRate(e.target.value)}
                       placeholder="Pending CPA (e.g. 6)"
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="settings-max-card"
-                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                      className={LABEL}
                     >
                       Max Card Ticket (USD)
                     </label>
@@ -1275,16 +1402,16 @@ export function AdminDashboard({
                       onChange={(e) =>
                         setSettings({ ...settings, maxCardOrderUsd: Number(e.target.value) || 0 })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
-                    <p className="mt-1 text-[11px] text-ivory-soft/80">
+                    <p className="mt-1.5 text-[11px] text-ivory-soft/80">
                       Watches priced above this are bank wire only.
                     </p>
                   </div>
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="settings-state-rates"
-                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                      className={LABEL}
                     >
                       Other State Tax Rates (%)
                     </label>
@@ -1293,16 +1420,16 @@ export function AdminDashboard({
                       value={otherStateRates}
                       onChange={(e) => setOtherStateRates(e.target.value)}
                       placeholder="NY:4, CA:7.25 (only states where the LLC has nexus)"
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
-                    <p className="mt-1 text-[11px] text-ivory-soft/80">
+                    <p className="mt-1.5 text-[11px] text-ivory-soft/80">
                       States not listed are charged no sales tax unless the default below applies.
                     </p>
                   </div>
                   <div>
                     <label
                       htmlFor="settings-default-rate"
-                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                      className={LABEL}
                     >
                       Default Rate for Other States (%)
                     </label>
@@ -1319,10 +1446,10 @@ export function AdminDashboard({
                           salesTaxRatePercent: Number(e.target.value) || 0,
                         })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
-                  <label className="flex min-h-[40px] items-center gap-2 self-end text-xs text-ivory-soft">
+                  <label className="flex min-h-[44px] items-center gap-3 self-end border border-white/10 bg-obsidian-deep/50 px-3.5 text-xs text-ivory-soft">
                     <input
                       type="checkbox"
                       checked={settings.taxAppliesToAllStates === true}
@@ -1334,7 +1461,7 @@ export function AdminDashboard({
                     Apply default rate to all other states
                   </label>
                   <div>
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Insured Shipping (USD)
                     </label>
                     <input
@@ -1348,23 +1475,23 @@ export function AdminDashboard({
                           insuredShippingUsd: Number(e.target.value) || 0,
                         })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Sales Tax Note (shown on Invoice PDF)
                     </label>
                     <input
                       value={settings.salesTaxNote}
                       onChange={(e) => setSettings({ ...settings, salesTaxNote: e.target.value })}
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="settings-checkout-mode"
-                      className="mb-1 block text-xs uppercase text-ivory-soft"
+                      className={LABEL}
                     >
                       Checkout Mode
                     </label>
@@ -1377,14 +1504,14 @@ export function AdminDashboard({
                           checkoutMode: e.target.value as StoreSettings["checkoutMode"],
                         })
                       }
-                      className="min-h-[40px] w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     >
                       <option value="PREVIEW_AND_WIRE">Card Preview + Bank Wire (demo)</option>
                       <option value="WIRE_ONLY">Bank Wire only (public launch)</option>
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs uppercase text-ivory-soft">
+                    <label className={LABEL}>
                       Wire Transfer Instructions Note
                     </label>
                     <textarea
@@ -1393,7 +1520,7 @@ export function AdminDashboard({
                       onChange={(e) =>
                         setSettings({ ...settings, wireInstructionsNote: e.target.value })
                       }
-                      className="w-full border border-white/20 bg-obsidian px-3 py-2 text-sm text-ivory"
+                      className={INPUT}
                     />
                   </div>
                 </div>
@@ -1402,7 +1529,7 @@ export function AdminDashboard({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] w-full bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-obsidian hover:bg-gold-bright disabled:opacity-60 sm:w-auto"
+                className={`${BTN_GOLD} w-full sm:w-auto`}
               >
                 {saving ? "Saving..." : "Save Settings"}
               </button>
