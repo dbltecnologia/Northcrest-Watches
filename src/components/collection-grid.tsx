@@ -112,7 +112,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
       )}
 
       {showControls && filtered.length === 0 ? (
-        <div className="mt-10 border border-white/12 bg-obsidian-light/70 p-10 text-center">
+        <div className="mt-10 border border-white/15 bg-obsidian-light/70 p-10 text-center">
           <p className="font-serif text-2xl text-ivory">No matching references in stock</p>
           <p className="mt-2 text-sm text-ivory-soft">
             Our Florida concierge can source specific models directly for U.S. collectors.

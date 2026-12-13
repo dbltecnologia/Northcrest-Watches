@@ -44,7 +44,7 @@ export default async function ContactPage({
 
         <div className="hero-reveal hero-reveal-4 mt-10 grid gap-8 lg:grid-cols-12">
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <Mail className="h-4 w-4" aria-hidden="true" />
@@ -71,7 +71,7 @@ export default async function ContactPage({
               )}
             </SpotlightCard>
 
-            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <Phone className="h-4 w-4" aria-hidden="true" />
@@ -98,7 +98,7 @@ export default async function ContactPage({
               )}
             </SpotlightCard>
 
-            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ export default async function ContactPage({
               )}
             </SpotlightCard>
 
-            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <Instagram className="h-4 w-4" aria-hidden="true" />

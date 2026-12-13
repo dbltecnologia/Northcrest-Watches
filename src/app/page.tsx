@@ -426,7 +426,7 @@ export default async function HomePage() {
                 const Icon = step.icon;
                 return (
                   <Reveal key={step.roman} delayMs={index * 100} className="h-full">
-                    <SpotlightCard className="group h-full border border-white/12 bg-obsidian-light/85 p-7 transition-all duration-300 hover:border-gold/50">
+                    <SpotlightCard className="group h-full border border-white/15 bg-obsidian-light/85 p-7 transition-all duration-300 hover:border-gold/50">
                       <div className="flex items-center justify-between">
                         <span className="inline-flex h-11 w-11 items-center justify-center border border-gold/45 bg-obsidian text-gold transition-colors group-hover:border-gold group-hover:bg-gold/10">
                           <Icon className="h-4 w-4" aria-hidden="true" />

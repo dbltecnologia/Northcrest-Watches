@@ -154,7 +154,7 @@ export function HeroShowcase({
       )}
 
       {/* Horological plaque + synchronized slide progress bars */}
-      <div className="hero-reveal hero-reveal-5 absolute bottom-4 left-4 right-4 z-30 border border-gold/25 bg-obsidian/82 p-4 shadow-boutique backdrop-blur-md sm:bottom-6 sm:left-6 sm:right-6">
+      <div className="hero-reveal hero-reveal-5 absolute bottom-4 left-4 right-4 z-30 border border-gold/30 bg-obsidian/90 p-4 shadow-boutique backdrop-blur-md sm:bottom-6 sm:left-6 sm:right-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">

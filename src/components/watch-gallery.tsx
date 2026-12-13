@@ -265,7 +265,7 @@ export function WatchGallery({
           role="dialog"
           aria-modal="true"
           aria-label={`${title} — photo ${activeIdx + 1} of ${count}`}
-          className="fixed inset-0 z-50 flex flex-col bg-[#050a0c]/96 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col bg-[#050a0c]/95 backdrop-blur-md"
           onClick={closeLightbox}
         >
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 text-ivory-soft sm:px-8">

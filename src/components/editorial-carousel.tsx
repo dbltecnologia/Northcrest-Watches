@@ -118,7 +118,7 @@ export function EditorialCarousel({
         {images.map((frame, i) => (
           <article
             key={`${frame.url}-${i}`}
-            className="lookbook-slide group relative w-[86%] shrink-0 snap-center overflow-hidden border border-white/12 bg-obsidian-light transition-colors duration-300 hover:border-gold/55 sm:w-[58%] lg:w-[42%]"
+            className="lookbook-slide group relative w-[86%] shrink-0 snap-center overflow-hidden border border-white/15 bg-obsidian-light transition-colors duration-300 hover:border-gold/55 sm:w-[58%] lg:w-[42%]"
           >
             <Link href={`/watches/${watchSlug}`} className="block">
               <div className="relative aspect-[4/3] overflow-hidden bg-obsidian-deep">
