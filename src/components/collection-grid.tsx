@@ -157,6 +157,16 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                       Photos Coming Soon
                     </div>
                   )}
+                  {/* Second angle crossfades in on hover (pointer devices only) */}
+                  {watch.images[1]?.url && (
+                    <img
+                      src={watch.images[1].url}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100 [@media(hover:hover)]:block"
+                    />
+                  )}
                   <span className="pointer-events-none absolute bottom-3 right-3 border border-white/20 bg-obsidian/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:border-gold/60 group-hover:text-gold group-hover:opacity-100">
                     Inspect Piece
                   </span>

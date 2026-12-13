@@ -307,7 +307,7 @@ export default async function HomePage() {
                     ].map(([label, value, highlight]) => (
                       <div
                         key={String(label)}
-                        className="flex justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-white/[0.02] hover:px-2"
+                        className="flex items-baseline justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-white/[0.02] hover:px-2"
                       >
                         <dt className="text-xs uppercase tracking-[0.15em] text-ivory-soft">
                           {label}

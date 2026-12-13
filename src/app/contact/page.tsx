@@ -43,75 +43,61 @@ export default async function ContactPage({
         </p>
 
         <div className="hero-reveal hero-reveal-4 mt-10 grid gap-8 lg:grid-cols-12">
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
-                <span className="inline-flex items-center gap-2">
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  Email
-                </span>
-                {settings.email && (
+          <div className="grid content-start gap-4 sm:grid-cols-2 lg:sticky lg:top-32 lg:col-span-5 lg:grid-cols-1 lg:self-start">
+            {settings.email && (
+              <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+                  <span className="inline-flex items-center gap-2">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    Email
+                  </span>
                   <ArrowUpRight
                     className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
                     aria-hidden="true"
                   />
-                )}
-              </div>
-              {settings.email ? (
+                </div>
                 <a
                   href={`mailto:${settings.email}`}
                   className="mt-2.5 block break-all text-base text-ivory transition-colors hover:text-gold"
                 >
                   {settings.email}
                 </a>
-              ) : (
-                <p className="mt-2 text-sm italic text-ivory-soft/75">
-                  Official email pending setup.
-                </p>
-              )}
-            </SpotlightCard>
+              </SpotlightCard>
+            )}
 
-            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
-                <span className="inline-flex items-center gap-2">
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  Phone
-                </span>
-                {settings.phone && (
+            {settings.phone && (
+              <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+                  <span className="inline-flex items-center gap-2">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    Phone
+                  </span>
                   <ArrowUpRight
                     className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
                     aria-hidden="true"
                   />
-                )}
-              </div>
-              {settings.phone ? (
+                </div>
                 <a
                   href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
                   className="mt-2.5 block text-base text-ivory transition-colors hover:text-gold"
                 >
                   {settings.phone}
                 </a>
-              ) : (
-                <p className="mt-2 text-sm italic text-ivory-soft/75">
-                  Official U.S. phone pending setup.
-                </p>
-              )}
-            </SpotlightCard>
+              </SpotlightCard>
+            )}
 
-            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
-                <span className="inline-flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  WhatsApp
-                </span>
-                {waUrl && (
+            {waUrl && (
+              <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+                  <span className="inline-flex items-center gap-2">
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    WhatsApp
+                  </span>
                   <ArrowUpRight
                     className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
                     aria-hidden="true"
                   />
-                )}
-              </div>
-              {waUrl ? (
+                </div>
                 <a
                   href={waUrl}
                   target="_blank"
@@ -120,27 +106,21 @@ export default async function ContactPage({
                 >
                   Open WhatsApp Chat
                 </a>
-              ) : (
-                <p className="mt-2 text-sm italic text-ivory-soft/75">
-                  Official WhatsApp number pending setup.
-                </p>
-              )}
-            </SpotlightCard>
+              </SpotlightCard>
+            )}
 
-            <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
-                <span className="inline-flex items-center gap-2">
-                  <Instagram className="h-4 w-4" aria-hidden="true" />
-                  Instagram Direct
-                </span>
-                {igUrl && (
+            {igUrl && (
+              <SpotlightCard className="group border border-white/15 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+                  <span className="inline-flex items-center gap-2">
+                    <Instagram className="h-4 w-4" aria-hidden="true" />
+                    Instagram Direct
+                  </span>
                   <ArrowUpRight
                     className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
                     aria-hidden="true"
                   />
-                )}
-              </div>
-              {igUrl ? (
+                </div>
                 <a
                   href={igUrl}
                   target="_blank"
@@ -149,12 +129,8 @@ export default async function ContactPage({
                 >
                   @{settings.instagramHandle.replace(/^@/, "")}
                 </a>
-              ) : (
-                <p className="mt-2 text-sm italic text-ivory-soft/75">
-                  Official Instagram profile pending setup.
-                </p>
-              )}
-            </SpotlightCard>
+              </SpotlightCard>
+            )}
 
             <div className="flex items-start gap-3 border border-gold/20 bg-obsidian-deep/75 p-4 text-xs text-ivory-soft sm:col-span-2 lg:col-span-1">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />

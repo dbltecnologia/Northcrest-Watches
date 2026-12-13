@@ -17,6 +17,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { WatchGallery } from "@/components/watch-gallery";
 import { WatchQuickActions } from "@/components/watch-quick-actions";
 import { BackToTop } from "@/components/back-to-top";
+import { StickyPurchaseBar } from "@/components/sticky-purchase-bar";
 
 export const dynamic = "force-dynamic";
 
@@ -202,7 +203,7 @@ export default async function WatchDetailPage({
             </p>
 
             {/* Primary Actions */}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div id="primary-actions" className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {watch.status === "AVAILABLE" ? (
                 <Link
                   href={`/checkout/${watch.slug}`}
@@ -281,7 +282,7 @@ export default async function WatchDetailPage({
                 {specs.map(([label, value, highlight]) => (
                   <div
                     key={label}
-                    className="flex justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-white/[0.02] hover:px-2"
+                    className="flex items-baseline justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-white/[0.02] hover:px-2"
                   >
                     <dt className="text-xs uppercase tracking-[0.15em] text-ivory-soft">{label}</dt>
                     <dd
@@ -350,7 +351,7 @@ export default async function WatchDetailPage({
       </main>
 
       {/* Mobile sticky purchase bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/30 bg-obsidian/95 shadow-[0_-12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md lg:hidden">
+      <StickyPurchaseBar watchTargetId="primary-actions">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8">
           <div className="min-w-0">
             <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-gold/90">
@@ -383,7 +384,7 @@ export default async function WatchDetailPage({
             </Link>
           )}
         </div>
-      </div>
+      </StickyPurchaseBar>
 
       <SiteFooter settings={settings} />
       <BackToTop offsetBottom="bottom-24 lg:bottom-6" />
