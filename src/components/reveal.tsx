@@ -37,14 +37,14 @@ export function Reveal({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
             setState("visible");
             observer.disconnect();
             break;
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.02, rootMargin: "0px 0px -12px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
