@@ -115,7 +115,7 @@ export default async function HomePage() {
               className="pointer-events-none absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-gold/[0.06] blur-3xl"
             />
 
-            <div className="relative z-10 flex flex-col justify-center px-5 py-12 sm:px-8 lg:col-span-6 lg:px-14 lg:py-20 xl:px-20">
+            <div className="relative z-10 flex flex-col justify-center px-5 py-9 sm:px-8 sm:py-12 lg:col-span-6 lg:px-14 lg:py-20 xl:px-20">
               <div className="hero-reveal hero-reveal-1 flex flex-wrap items-center gap-3">
                 <span className="h-px w-8 bg-gold/80" aria-hidden="true" />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-gold">
@@ -157,18 +157,18 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="hero-reveal hero-reveal-5 mt-8 flex flex-wrap gap-3.5">
+              <div className="hero-reveal hero-reveal-5 mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-3.5">
                 {featured.status === "AVAILABLE" ? (
                   <Link
                     href={`/checkout/${featured.slug}`}
-                    className="btn-gold-sheen inline-flex min-h-[50px] items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow"
+                    className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow sm:w-auto"
                   >
                     Acquire This Piece
                   </Link>
                 ) : (
                   <Link
                     href={`/contact?watch=${encodeURIComponent(featured.slug)}`}
-                    className="btn-gold-sheen inline-flex min-h-[50px] items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright"
+                    className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright sm:w-auto"
                   >
                     Inquire About Availability
                   </Link>
@@ -176,7 +176,7 @@ export default async function HomePage() {
 
                 <Link
                   href={`/watches/${featured.slug}`}
-                  className="group inline-flex min-h-[50px] items-center justify-center gap-2 border border-white/25 bg-obsidian/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-[0.985]"
+                  className="group inline-flex min-h-[50px] w-full items-center justify-center gap-2 border border-white/25 bg-obsidian/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
                 >
                   View Full Dossier
                   <ArrowRight

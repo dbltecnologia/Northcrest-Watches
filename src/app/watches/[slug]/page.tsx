@@ -181,17 +181,17 @@ export default async function WatchDetailPage({
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs text-ivory">
                 {[
-                  "Original Presentation Box",
-                  `Warranty Card (${watch.cardDate})`,
+                  "Original Box",
+                  `Card (${watch.cardDate})`,
                   "Original Hang Tag",
-                  "In-Hand Authenticated",
+                  "In-Hand Verified",
                 ].map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-2 border border-white/10 bg-obsidian-light/70 px-3 py-2"
+                    className="flex items-center gap-2 border border-white/10 bg-obsidian-light/70 px-3 py-2.5 leading-snug"
                   >
                     <Check className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-                    <span className="truncate">{item}</span>
+                    <span>{item}</span>
                   </div>
                 ))}
               </div>
@@ -202,11 +202,11 @@ export default async function WatchDetailPage({
             </p>
 
             {/* Primary Actions */}
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {watch.status === "AVAILABLE" ? (
                 <Link
                   href={`/checkout/${watch.slug}`}
-                  className="btn-gold-sheen inline-flex min-h-[50px] flex-1 items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow sm:flex-none"
+                  className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center whitespace-nowrap bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow sm:w-auto"
                 >
                   Buy Now
                 </Link>
@@ -214,7 +214,7 @@ export default async function WatchDetailPage({
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-[50px] flex-1 cursor-not-allowed items-center justify-center border border-white/15 bg-white/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-soft sm:flex-none"
+                  className="inline-flex min-h-[50px] w-full cursor-not-allowed items-center justify-center border border-white/15 bg-white/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-soft sm:w-auto"
                 >
                   {watch.status === "RESERVED" ? "Currently Reserved" : "Sold"}
                 </button>
@@ -222,9 +222,9 @@ export default async function WatchDetailPage({
 
               <Link
                 href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
-                className="inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 border border-white/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:flex-none"
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 whitespace-nowrap border border-white/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
               >
-                <Mail className="h-4 w-4" aria-hidden="true" />
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Inquire / Viewing
               </Link>
             </div>

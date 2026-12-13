@@ -85,7 +85,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        {/* Right links (desktop: Private Sourcing + Concierge; mobile: Concierge + Menu Drawer) */}
+        {/* Right links (desktop: Private Sourcing + Concierge; tablet: Collection + Concierge + Menu; mobile <640px: Menu only so 0px overflow) */}
         <nav
           aria-label="Concierge navigation"
           className="flex shrink-0 items-center justify-end gap-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-5 sm:text-[11px] sm:tracking-[0.2em] lg:gap-7"
@@ -104,7 +104,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/contact"
-            className="inline-flex min-h-[40px] items-center whitespace-nowrap border border-gold/45 px-3 py-1.5 text-[11px] text-gold transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold-bright sm:px-4 sm:py-2"
+            className="hidden min-h-[40px] items-center whitespace-nowrap border border-gold/45 px-4 py-2 text-[11px] text-gold transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold-bright sm:inline-flex"
           >
             Concierge
           </Link>

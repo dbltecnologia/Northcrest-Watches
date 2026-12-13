@@ -123,11 +123,9 @@ export function WatchGallery({
   return (
     <div>
       <figure className="relative overflow-hidden border border-white/15 bg-obsidian-light shadow-boutique">
-        {/* Subtle horological corner brackets */}
-        <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 z-20 h-3 w-3 border-l border-t border-gold/45" />
-        <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 z-20 h-3 w-3 border-r border-t border-gold/45" />
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-12 left-2.5 z-20 h-3 w-3 border-b border-l border-gold/30" />
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-12 right-2.5 z-20 h-3 w-3 border-b border-r border-gold/30" />
+        {/* Subtle horological corner brackets (top corners only so bottom controls never collide) */}
+        <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 z-20 h-3 w-3 border-l border-t border-gold/55" />
+        <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 z-20 h-3 w-3 border-r border-t border-gold/55" />
 
         <div className="relative bg-[radial-gradient(circle_at_50%_42%,#1c2e38_0%,#0d171c_74%)]">
           <button
@@ -142,14 +140,14 @@ export function WatchGallery({
             onPointerMove={onStagePointerMove}
             onPointerLeave={onStagePointerLeave}
             aria-label={`Enlarge photo: ${current.caption || title}`}
-            className="group relative block aspect-square w-full cursor-zoom-in overflow-hidden p-4 sm:p-6"
+            className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden sm:aspect-square"
           >
             <img
               key={current.url}
               src={current.url}
               alt={current.caption || title}
               fetchPriority="high"
-              className="gallery-image-fade h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+              className="gallery-image-fade h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
             />
 
             {/* Precision Watchmaker Loupe (desktop hover only, decorative zoom) */}
