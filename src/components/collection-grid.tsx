@@ -40,6 +40,8 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
 
   const showControls = watches.length > 1;
+  // A single piece takes two columns in a horizontal layout so the grid never shows an empty column.
+  const solo = watches.length === 1;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -139,11 +141,20 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
       ) : (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((watch, index) => (
-            <Reveal key={watch.id} delayMs={index * 70} className="h-full">
-              <TiltWatchCard className="group h-full border border-white/15 bg-obsidian-light hover:border-gold/55 hover:shadow-boutique">
+            <Reveal
+              key={watch.id}
+              delayMs={index * 70}
+              className={`h-full ${solo ? "lg:col-span-2" : ""}`}
+            >
+              <TiltWatchCard
+                className="group h-full border border-white/15 bg-obsidian-light hover:border-gold/55 hover:shadow-boutique"
+                innerClassName={solo ? "lg:flex-row" : ""}
+              >
                 <Link
                   href={`/watches/${watch.slug}`}
-                  className="relative block overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#1c2e38_0%,#0e181d_75%)]"
+                  className={`relative block overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#1c2e38_0%,#0e181d_75%)] ${
+                    solo ? "lg:w-1/2 lg:shrink-0" : ""
+                  }`}
                 >
                   {watch.images[0]?.url ? (
                     <img
@@ -172,14 +183,18 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                   </span>
                 </Link>
 
-                <div className="flex flex-1 flex-col p-6">
+                <div className={`flex flex-1 flex-col p-6 ${solo ? "lg:p-10" : ""}`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
                       {watch.brand}
                     </span>
                     <StatusBadge status={watch.status} />
                   </div>
-                  <h3 className="mt-2.5 font-serif text-2xl font-normal text-ivory sm:text-[1.75rem]">
+                  <h3
+                    className={`mt-2.5 font-serif text-2xl font-normal text-ivory sm:text-[1.75rem] ${
+                      solo ? "lg:mt-5 lg:text-[2.6rem] lg:leading-[1.05]" : ""
+                    }`}
+                  >
                     <Link
                       href={`/watches/${watch.slug}`}
                       className="transition-colors hover:text-gold"
@@ -196,6 +211,11 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                   <p className="mt-1 text-[11px] text-ivory-soft/75">
                     {watch.accessories} · Card {watch.cardDate}
                   </p>
+                  {solo && watch.shortDescription && (
+                    <p className="mt-6 hidden max-w-[38ch] text-sm leading-relaxed text-ivory-soft lg:block">
+                      {watch.shortDescription}
+                    </p>
+                  )}
 
                   <div className="mt-auto pt-6">
                     <div className="flex items-baseline justify-between border-t border-white/10 pt-4">

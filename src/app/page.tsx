@@ -20,6 +20,7 @@ import { HeroShowcase } from "@/components/hero-showcase";
 import { EditorialCarousel } from "@/components/editorial-carousel";
 import { HorologyMarquee } from "@/components/horology-marquee";
 import { MaisonManifesto } from "@/components/maison-manifesto";
+import { PrivateViewingCta } from "@/components/private-viewing-cta";
 import type { WatchStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -493,6 +494,9 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Closing invitation (full-bleed, by appointment) */}
+        <PrivateViewingCta imageUrl={featured?.images[2]?.url ?? featured?.images[0]?.url} />
       </main>
 
       <SiteFooter settings={settings} />

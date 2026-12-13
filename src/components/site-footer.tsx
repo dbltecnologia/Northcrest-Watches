@@ -85,10 +85,10 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
               >
                 <span>
                   <span className="block font-serif text-2xl text-ivory">
-                    Private viewings by appointment
+                    Speak with our concierge
                   </span>
                   <span className="mt-1.5 block text-sm text-ivory-soft/85">
-                    Our concierge answers every inquiry personally, from Florida.
+                    Every inquiry is answered personally, from Florida.
                   </span>
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">

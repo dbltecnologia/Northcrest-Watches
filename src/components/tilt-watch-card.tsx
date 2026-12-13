@@ -9,9 +9,11 @@ import { useCallback, useRef } from "react";
 export function TiltWatchCard({
   children,
   className = "",
+  innerClassName = "",
 }: {
   children: React.ReactNode;
   className?: string;
+  innerClassName?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
 
@@ -46,7 +48,7 @@ export function TiltWatchCard({
     >
       <div aria-hidden="true" className="spotlight-layer" />
       <div aria-hidden="true" className="sapphire-sheen z-20" />
-      <div className="relative z-10 flex h-full flex-col">{children}</div>
+      <div className={`relative z-10 flex h-full flex-col ${innerClassName}`}>{children}</div>
     </article>
   );
 }
