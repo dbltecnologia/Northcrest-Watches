@@ -19,6 +19,7 @@ import { BackToTop } from "@/components/back-to-top";
 import { HeroShowcase } from "@/components/hero-showcase";
 import { EditorialCarousel } from "@/components/editorial-carousel";
 import { HorologyMarquee } from "@/components/horology-marquee";
+import { MaisonManifesto } from "@/components/maison-manifesto";
 import type { WatchStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -105,7 +106,7 @@ export default async function HomePage() {
         {featured ? (
           <section
             aria-labelledby="featured-heading"
-            className="relative grid min-h-[620px] overflow-hidden border-b border-white/10 lg:min-h-[78vh] lg:grid-cols-12"
+            className="relative grid min-h-[620px] overflow-clip border-b border-white/10 lg:min-h-[78vh] lg:grid-cols-12"
             style={{
               background:
                 "radial-gradient(ellipse at 14% 45%, #1d323d 0%, #0b1418 62%, #070e11 100%)",
@@ -222,6 +223,9 @@ export default async function HomePage() {
 
         {/* Sourced Maisons Editorial Marquee */}
         <HorologyMarquee />
+
+        {/* Maison manifesto + figures (scroll-driven word reveal) */}
+        <MaisonManifesto />
 
         {/* Editorial Lookbook Carousel — Provenance & Full Set Showcase (Patek / AP pattern) */}
         {featured && featured.images.length > 0 && (

@@ -48,11 +48,11 @@ export function SiteHeader() {
       </div>
 
       {/* Main navigation bar — centered Maison wordmark on desktop, crisp single-row on mobile */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-3.5 lg:grid lg:grid-cols-3 lg:px-12">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-10 xl:px-12">
         {/* Left desktop links */}
         <nav
           aria-label="Primary sections"
-          className="hidden items-center gap-7 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory-soft lg:flex"
+          className="hidden items-center gap-5 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft lg:flex xl:gap-7 xl:tracking-[0.2em]"
         >
           <Link
             href="/#collection"
@@ -80,7 +80,7 @@ export function SiteHeader() {
           className="group flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-95 lg:justify-center"
         >
           <BrandMark />
-          <span className="font-serif text-[14px] font-medium leading-none tracking-[0.14em] text-ivory min-[400px]:text-base sm:text-xl sm:tracking-[0.22em]">
+          <span className="font-serif text-[14px] font-medium leading-none tracking-[0.14em] text-ivory min-[400px]:text-base sm:text-xl sm:tracking-[0.22em] lg:text-lg lg:tracking-[0.16em] xl:text-xl xl:tracking-[0.22em]">
             NORTHCREST&nbsp;<span className="text-gold">WATCHES</span>
           </span>
         </Link>
@@ -88,7 +88,7 @@ export function SiteHeader() {
         {/* Right links (desktop: Private Sourcing + Concierge; tablet: Collection + Concierge + Menu; mobile <640px: Menu only so 0px overflow) */}
         <nav
           aria-label="Concierge navigation"
-          className="flex shrink-0 items-center justify-end gap-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-5 sm:text-[11px] sm:tracking-[0.2em] lg:gap-7"
+          className="flex shrink-0 items-center justify-end gap-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-5 sm:text-[11px] sm:tracking-[0.2em] lg:gap-5 lg:tracking-[0.16em] xl:gap-7 xl:tracking-[0.2em]"
         >
           <Link
             href="/#collection"
@@ -98,7 +98,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/contact"
-            className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory lg:inline-flex"
+            className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory xl:inline-flex"
           >
             Private Sourcing
           </Link>

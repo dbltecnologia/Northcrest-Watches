@@ -77,7 +77,7 @@ export function HeroShowcase({
 
   return (
     <div
-      className="relative min-h-[430px] overflow-hidden bg-obsidian-deep lg:col-span-6 lg:min-h-full"
+      className="relative min-h-[430px] overflow-clip bg-obsidian-deep lg:col-span-6 lg:min-h-full"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
@@ -112,6 +112,10 @@ export function HeroShowcase({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-obsidian via-obsidian/15 to-obsidian/25 lg:bg-gradient-to-r lg:from-[#0c161c] lg:via-[#0c161c]/15 lg:to-transparent"
       />
+
+      {/* Studio vignette + analogue grain for a photographed-in-salon finish */}
+      <div aria-hidden="true" className="studio-vignette pointer-events-none absolute inset-0 z-20" />
+      <div aria-hidden="true" className="film-grain pointer-events-none absolute inset-0 z-20" />
 
       {/* Subtle horological corner bracket */}
       <span
