@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const UPLOAD_DIR = path.join(process.cwd(), "data", "uploads");
+const UPLOAD_DIR = path.join(
+  process.env.NORTHCREST_DATA_DIR || path.join(process.cwd(), "data"),
+  "uploads"
+);
 const SAFE_NAME = /^watch-[a-z0-9-]+\.(jpg|png|webp)$/;
 const CONTENT_TYPES: Record<string, string> = {
   jpg: "image/jpeg",

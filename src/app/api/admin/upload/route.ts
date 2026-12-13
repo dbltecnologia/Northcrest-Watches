@@ -37,9 +37,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Stored on the persistent data volume; served by /api/uploads/[filename]
-    // (files added to public/ at runtime are not served by the standalone server).
-    const uploadDir = path.join(process.cwd(), "data", "uploads");
+    // Stored on the persistent data volume (or NORTHCREST_DATA_DIR in serverless/tests);
+    // served by /api/uploads/[filename] (files added to public/ at runtime are not served by standalone).
+    const dataDir = process.env.NORTHCREST_DATA_DIR || path.join(process.cwd(), "data");
+    const uploadDir = path.join(dataDir, "uploads");
     await fs.mkdir(uploadDir, { recursive: true });
 
     const filename = `watch-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;

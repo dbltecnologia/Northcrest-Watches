@@ -1,0 +1,17 @@
+{
+  "apphosting": {
+    "backendId": "northcrest-watches",
+    "rootDir": "/",
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".next",
+      "data",
+      "_tarefas",
+      "_saida",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "functions"
+    ]
+  }
+}
