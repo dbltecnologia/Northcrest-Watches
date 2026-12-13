@@ -18,6 +18,7 @@ import { WatchGallery } from "@/components/watch-gallery";
 import { WatchQuickActions } from "@/components/watch-quick-actions";
 import { BackToTop } from "@/components/back-to-top";
 import { StickyPurchaseBar } from "@/components/sticky-purchase-bar";
+import { PrivateViewingCta } from "@/components/private-viewing-cta";
 
 export const dynamic = "force-dynamic";
 
@@ -349,6 +350,8 @@ export default async function WatchDetailPage({
           </div>
         </div>
       </main>
+
+      <PrivateViewingCta imageUrl={watch.images[2]?.url ?? watch.images[0]?.url} />
 
       {/* Mobile sticky purchase bar */}
       <StickyPurchaseBar watchTargetId="primary-actions">

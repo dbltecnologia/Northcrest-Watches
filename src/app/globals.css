@@ -470,3 +470,20 @@ p {
     }
   }
 }
+
+/* Loading screen: seconds hand sweeps once per 6 s around the dial centre */
+.loading-seconds-hand {
+  transform-origin: 24px 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes seconds-sweep {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .loading-seconds-hand {
+    animation: seconds-sweep 6s linear infinite;
+  }
+}
