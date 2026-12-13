@@ -2,12 +2,28 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Download, ShieldCheck, Lock } from "lucide-react";
+import { CheckCircle2, Download, ShieldCheck, Lock, Copy, Check } from "lucide-react";
 import type { Order, PaymentMethod, StoreSettings, Watch } from "@/lib/types";
 import { formatUsd, watchDisplayName } from "@/lib/format";
 import { calculateOrderTax } from "@/lib/tax";
 import { HoneypotField, resetTurnstile, TurnstileWidget } from "./form-guards";
 import { StripeCardStep } from "./stripe-card-step";
+
+const US_STATES: Array<[string, string]> = [
+  ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"],
+  ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"],
+  ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"],
+  ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"],
+  ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"],
+  ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"],
+  ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"],
+  ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"],
+  ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"],
+  ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"],
+  ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"],
+  ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"],
+  ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"],
+];
 
 export function CheckoutClient({
   watch,
@@ -57,6 +73,9 @@ export function CheckoutClient({
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
+  const [copiedOrder, setCopiedOrder] = useState(false);
+
+  const isUnitedStates = /^(united states|usa|us|u\.s\.a\.?)$/i.test(shippingCountry.trim());
 
   const subtotal = watch.priceUsd;
   const shipping = settings.insuredShippingUsd || 0;
@@ -126,17 +145,48 @@ export function CheckoutClient({
       <div
         role="status"
         aria-live="polite"
-        className="mx-auto max-w-2xl border border-gold/40 bg-obsidian-light p-6 sm:p-10"
+        className="relative mx-auto max-w-2xl overflow-hidden border border-gold/40 bg-obsidian-light p-6 shadow-boutique sm:p-10"
       >
+        <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
+        <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 h-3 w-3 border-l border-t border-gold/50" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-3 w-3 border-b border-r border-gold/50" />
+
         <div className="flex items-start gap-4">
           <CheckCircle2 className="mt-1 h-7 w-7 shrink-0 text-gold" aria-hidden="true" />
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
               Piece Reserved · Invoice Ready
             </p>
-            <h2 className="mt-2 font-serif text-3xl text-ivory">
-              Order {createdOrder.orderNumber}
-            </h2>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <h2 className="font-serif text-3xl text-ivory tabular-nums">
+                Order {createdOrder.orderNumber}
+              </h2>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(createdOrder.orderNumber);
+                    setCopiedOrder(true);
+                    window.setTimeout(() => setCopiedOrder(false), 2000);
+                  } catch {
+                    // Ignore if clipboard unavailable
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 border border-white/15 bg-obsidian px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-soft transition-colors hover:border-gold hover:text-gold"
+              >
+                {copiedOrder ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                    Copy
+                  </>
+                )}
+              </button>
+            </div>
             <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
               Thank you, <strong className="text-ivory">{createdOrder.buyerName}</strong>.
               The <strong className="text-ivory">{createdOrder.watchTitle}</strong> (Ref.{" "}
@@ -221,7 +271,7 @@ export function CheckoutClient({
           {invoiceUrl && (
             <a
               href={invoiceUrl}
-              className="inline-flex items-center gap-2 bg-gold px-6 py-3.5 text-sm font-bold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-gold-bright"
+              className="btn-gold-sheen inline-flex items-center gap-2 bg-gold px-6 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               {createdOrder.status === "PAID" || createdOrder.status === "SHIPPED"
@@ -464,17 +514,36 @@ export function CheckoutClient({
               <label htmlFor="ship-state" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
                 State <span aria-hidden="true" className="text-gold">*</span>
               </label>
-              <input
-                id="ship-state"
-                name="shippingState"
-                type="text"
-                required
-                autoComplete="address-level1"
-                value={shippingState}
-                onChange={(e) => setShippingState(e.target.value)}
-                className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
-                placeholder="FL"
-              />
+              {isUnitedStates ? (
+                <select
+                  id="ship-state"
+                  name="shippingState"
+                  required
+                  autoComplete="address-level1"
+                  value={shippingState}
+                  onChange={(e) => setShippingState(e.target.value)}
+                  className="w-full border border-white/20 bg-obsidian px-3 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+                >
+                  <option value="">Select state…</option>
+                  {US_STATES.map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {code} — {name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="ship-state"
+                  name="shippingState"
+                  type="text"
+                  required
+                  autoComplete="address-level1"
+                  value={shippingState}
+                  onChange={(e) => setShippingState(e.target.value)}
+                  className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+                  placeholder="FL"
+                />
+              )}
             </div>
 
             <div>
@@ -605,7 +674,8 @@ export function CheckoutClient({
                   Bank Wire Transfer (ACH / Wire)
                 </span>
                 <span className="block text-xs text-ivory-soft">
-                  Reserves the piece for Northcrest Trading LLC wire verification and issues your PDF invoice immediately.
+                  48-hour exclusive inventory hold for Northcrest Trading LLC wire verification.
+                  Numbered Pro Forma PDF issued immediately.
                 </span>
               </div>
             </label>

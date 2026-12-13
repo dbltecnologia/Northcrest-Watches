@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileMenu } from "./mobile-menu";
 
 export function BrandMark({ className = "h-5 w-5 sm:h-[22px] sm:w-[22px]" }: { className?: string }) {
   return (
@@ -84,14 +85,14 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        {/* Right links (desktop: Private Sourcing + Concierge; mobile: Collection + Concierge) */}
+        {/* Right links (desktop: Private Sourcing + Concierge; mobile: Concierge + Menu Drawer) */}
         <nav
           aria-label="Concierge navigation"
-          className="flex shrink-0 items-center justify-end gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-7 sm:text-[11px] sm:tracking-[0.2em]"
+          className="flex shrink-0 items-center justify-end gap-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-5 sm:text-[11px] sm:tracking-[0.2em] lg:gap-7"
         >
           <Link
             href="/#collection"
-            className="inline-flex min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/80 hover:text-ivory lg:hidden"
+            className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/80 hover:text-ivory sm:inline-flex lg:hidden"
           >
             Collection
           </Link>
@@ -103,10 +104,11 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/contact"
-            className="inline-flex min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/80 hover:text-ivory lg:border lg:border-gold/45 lg:px-4 lg:py-2 lg:text-gold lg:hover:border-gold lg:hover:bg-gold/10 lg:hover:text-gold-bright"
+            className="inline-flex min-h-[40px] items-center whitespace-nowrap border border-gold/45 px-3 py-1.5 text-[11px] text-gold transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold-bright sm:px-4 sm:py-2"
           >
             Concierge
           </Link>
+          <MobileMenu />
         </nav>
       </div>
 

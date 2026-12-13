@@ -15,6 +15,8 @@ import { buildWhatsappUrl, formatUsd, watchDisplayName } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WatchGallery } from "@/components/watch-gallery";
+import { WatchQuickActions } from "@/components/watch-quick-actions";
+import { BackToTop } from "@/components/back-to-top";
 
 export const dynamic = "force-dynamic";
 
@@ -150,9 +152,12 @@ export default async function WatchDetailPage({
               ) : null}
             </h1>
 
-            <p className="mt-2.5 text-xs uppercase tracking-[0.18em] text-ivory-soft">
-              Ref. {watch.reference} · {watch.condition}
-            </p>
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-ivory-soft">
+                Ref. {watch.reference} · {watch.condition}
+              </p>
+              <WatchQuickActions reference={watch.reference} title={title} />
+            </div>
 
             {/* Price & Wire Transparency Block (Bob's Watches / Wrist Aficionado standard) */}
             <div className="mt-6 border-y border-white/10 py-5">
@@ -381,6 +386,7 @@ export default async function WatchDetailPage({
       </div>
 
       <SiteFooter settings={settings} />
+      <BackToTop offsetBottom="bottom-24 lg:bottom-6" />
     </div>
   );
 }

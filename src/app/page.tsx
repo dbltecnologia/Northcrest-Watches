@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChevronDown,
-  Compass,
   Lock,
   ShieldCheck,
   Truck,
@@ -15,6 +14,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { WatchGallery } from "@/components/watch-gallery";
 import { Reveal } from "@/components/reveal";
 import { SpotlightCard } from "@/components/spotlight-card";
+import { CollectionGrid } from "@/components/collection-grid";
+import { BackToTop } from "@/components/back-to-top";
 import type { WatchStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -451,123 +452,7 @@ export default async function HomePage() {
               </div>
             </Reveal>
 
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {watches.map((watch, index) => (
-                <Reveal key={watch.id} delayMs={index * 80} className="h-full">
-                  <SpotlightCard
-                    as="article"
-                    className="group h-full border border-white/15 bg-obsidian-light transition-all duration-500 hover:-translate-y-1 hover:border-gold/55 hover:shadow-boutique"
-                  >
-                    <Link
-                      href={`/watches/${watch.slug}`}
-                      className="relative block overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#1c2e38_0%,#0e181d_75%)]"
-                    >
-                      {watch.images[0]?.url ? (
-                        <img
-                          src={watch.images[0].url}
-                          alt={watchDisplayName(watch)}
-                          loading="lazy"
-                          className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
-                      ) : (
-                        <div className="flex aspect-[4/5] w-full items-center justify-center text-xs uppercase tracking-[0.18em] text-ivory-soft">
-                          Photos Coming Soon
-                        </div>
-                      )}
-                      <span className="pointer-events-none absolute bottom-3 right-3 border border-white/20 bg-obsidian/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:border-gold/60 group-hover:text-gold group-hover:opacity-100">
-                        Inspect Piece
-                      </span>
-                    </Link>
-
-                    <div className="flex flex-1 flex-col p-6">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
-                          {watch.brand}
-                        </span>
-                        <StatusBadge status={watch.status} />
-                      </div>
-                      <h3 className="mt-2.5 font-serif text-2xl font-normal text-ivory sm:text-[1.75rem]">
-                        <Link
-                          href={`/watches/${watch.slug}`}
-                          className="transition-colors hover:text-gold"
-                        >
-                          {watch.model}
-                          {watch.nickname ? (
-                            <em className="italic text-gold"> “{watch.nickname}”</em>
-                          ) : null}
-                        </Link>
-                      </h3>
-                      <p className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-ivory-soft">
-                        Ref. {watch.reference} · {watch.condition}
-                      </p>
-                      <p className="mt-1 text-[11px] text-ivory-soft/75">
-                        {watch.accessories} · Card {watch.cardDate}
-                      </p>
-
-                      <div className="mt-auto pt-6">
-                        <div className="flex items-baseline justify-between border-t border-white/10 pt-4">
-                          <span className="font-serif text-2xl font-medium text-ivory tabular-nums">
-                            {formatUsd(watch.priceUsd)}{" "}
-                            <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-ivory-soft">
-                              USD
-                            </span>
-                          </span>
-                          <Link
-                            href={`/watches/${watch.slug}`}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold transition-colors hover:text-gold-bright"
-                          >
-                            View Piece
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </SpotlightCard>
-                </Reveal>
-              ))}
-
-              {/* Private Sourcing Card */}
-              <Reveal delayMs={watches.length * 80} className="h-full">
-                <SpotlightCard
-                  as="article"
-                  className="group h-full border border-dashed border-gold/35 bg-[radial-gradient(circle_at_top_left,#1a2c36_0%,#0d171c_72%)] p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/70 hover:shadow-boutique sm:p-8"
-                >
-                  <div>
-                    <span className="inline-flex h-11 w-11 items-center justify-center border border-gold/45 bg-obsidian/60 text-gold transition-transform duration-500 group-hover:rotate-45">
-                      <Compass className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                      Private Sourcing
-                    </p>
-                    <h3 className="mt-2 font-serif text-3xl font-normal leading-tight text-ivory">
-                      Seeking a Specific Reference?
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
-                      Share the model, dial, and condition you are looking for. Our Florida concierge
-                      sources authenticated full-set pieces directly for U.S. collectors.
-                    </p>
-                  </div>
-
-                  <div className="mt-auto pt-8">
-                    <div className="border-t border-white/10 pt-5">
-                      <Link
-                        href="/contact"
-                        className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-bright"
-                      >
-                        Request Private Sourcing
-                        <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </div>
-                  </div>
-                </SpotlightCard>
-              </Reveal>
-            </div>
+            <CollectionGrid watches={watches} />
           </div>
         </section>
 
@@ -672,6 +557,7 @@ export default async function HomePage() {
       </main>
 
       <SiteFooter settings={settings} />
+      <BackToTop />
     </div>
   );
 }
