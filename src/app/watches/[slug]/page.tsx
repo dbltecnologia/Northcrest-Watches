@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MessageCircle, Mail, ShieldCheck } from "lucide-react";
+import {
+  MessageCircle,
+  Mail,
+  ShieldCheck,
+  FileText,
+  Truck,
+  Check,
+  Plus,
+} from "lucide-react";
 import { getSettings, getWatchBySlug } from "@/lib/store";
 import { buildWhatsappUrl, formatUsd, watchDisplayName } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
@@ -61,32 +69,56 @@ export default async function WatchDetailPage({
   const title = watchDisplayName(watch);
   const waUrl = buildWhatsappUrl(settings.whatsapp, watch);
 
+  const specs: Array<[string, string, boolean?]> = [
+    ["Brand", watch.brand],
+    ["Model", `${watch.model}${watch.nickname ? ` (“${watch.nickname}”)` : ""}`],
+    ["Reference", watch.reference, true],
+    ["Condition", watch.condition],
+    ["Case", watch.caseMaterial],
+    ["Bezel", watch.bezel],
+    ["Bracelet", watch.bracelet],
+    ["Date on Card", watch.cardDate],
+    ["Box & Documents", watch.accessories],
+  ];
+
   return (
     <div className="flex min-h-screen flex-col pb-24 lg:pb-0">
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-14">
-        <Link
-          href="/#collection"
-          className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-ivory-soft transition-colors hover:text-gold"
+        {/* Structured breadcrumb (Bob's Watches / 1916 Co. standard) */}
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-ivory-soft/80"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to Collection
-        </Link>
+          <Link href="/" className="transition-colors hover:text-gold">
+            Home
+          </Link>
+          <span className="text-gold/50" aria-hidden="true">/</span>
+          <Link href="/#collection" className="transition-colors hover:text-gold">
+            Collection
+          </Link>
+          <span className="text-gold/50" aria-hidden="true">/</span>
+          <span className="text-ivory-soft">{watch.brand}</span>
+          <span className="text-gold/50" aria-hidden="true">/</span>
+          <span className="text-gold">Ref. {watch.reference}</span>
+        </nav>
 
         <div className="mt-8 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-6">
+          {/* Left Sticky Studio Gallery with 2.2x Watchmaker Loupe */}
+          <div className="hero-reveal hero-reveal-1 lg:sticky lg:top-28 lg:col-span-6">
             <WatchGallery images={watch.images} title={title} />
           </div>
 
-          <div className="lg:col-span-6">
+          {/* Right Purchase & Provenance Panel */}
+          <div className="hero-reveal hero-reveal-2 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
+              <span className="h-px w-6 bg-gold/80" aria-hidden="true" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
                 {watch.brand}
               </span>
               <span
-                className={`border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${
                   watch.status === "AVAILABLE"
                     ? "border-emerald-400/30 bg-emerald-950/45 text-emerald-300"
                     : watch.status === "RESERVED"
@@ -94,6 +126,12 @@ export default async function WatchDetailPage({
                     : "border-white/20 bg-white/5 text-ivory-soft"
                 }`}
               >
+                {watch.status === "AVAILABLE" && (
+                  <span
+                    className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-400"
+                    aria-hidden="true"
+                  />
+                )}
                 {watch.status === "AVAILABLE"
                   ? "Available"
                   : watch.status === "RESERVED"
@@ -102,7 +140,7 @@ export default async function WatchDetailPage({
               </span>
             </div>
 
-            <h1 className="mt-3 break-words font-serif text-4xl font-normal leading-[1.02] text-ivory sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="mt-3 break-words font-serif text-4xl font-normal leading-[1.02] text-ivory sm:text-5xl lg:text-[3.5rem]">
               {watch.brand} {watch.model}
               {watch.nickname ? (
                 <>
@@ -112,17 +150,46 @@ export default async function WatchDetailPage({
               ) : null}
             </h1>
 
-            <p className="mt-2 text-xs uppercase tracking-[0.18em] text-ivory-soft">
+            <p className="mt-2.5 text-xs uppercase tracking-[0.18em] text-ivory-soft">
               Ref. {watch.reference} · {watch.condition}
             </p>
 
-            <div className="mt-6 flex items-baseline gap-2.5 border-y border-white/10 py-5">
-              <span className="font-serif text-4xl font-medium text-ivory tabular-nums sm:text-[2.75rem]">
-                {formatUsd(watch.priceUsd)}
-              </span>
-              <span className="text-xs font-medium uppercase tracking-[0.22em] text-gold/90">
-                USD
-              </span>
+            {/* Price & Wire Transparency Block (Bob's Watches / Wrist Aficionado standard) */}
+            <div className="mt-6 border-y border-white/10 py-5">
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-serif text-4xl font-medium text-ivory tabular-nums sm:text-[2.85rem]">
+                  {formatUsd(watch.priceUsd)}
+                </span>
+                <span className="text-xs font-medium uppercase tracking-[0.22em] text-gold/90">
+                  USD
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs text-ivory-soft/85">
+                Bank Wire / ACH preferred · Card authorization subject to high-value concierge review
+              </p>
+            </div>
+
+            {/* Included in This Acquisition Checklist */}
+            <div className="mt-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
+                Included in This Acquisition
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs text-ivory">
+                {[
+                  "Original Presentation Box",
+                  `Warranty Card (${watch.cardDate})`,
+                  "Original Hang Tag",
+                  "In-Hand Authenticated",
+                ].map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-center gap-2 border border-white/10 bg-obsidian-light/70 px-3 py-2"
+                  >
+                    <Check className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+                    <span className="truncate">{item}</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <p className="mt-6 text-sm leading-relaxed text-ivory-soft sm:text-base">
@@ -134,7 +201,7 @@ export default async function WatchDetailPage({
               {watch.status === "AVAILABLE" ? (
                 <Link
                   href={`/checkout/${watch.slug}`}
-                  className="inline-flex min-h-[48px] flex-1 items-center justify-center bg-gold px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-obsidian transition-all hover:bg-gold-bright hover:shadow-gold-glow sm:flex-none"
+                  className="btn-gold-sheen inline-flex min-h-[50px] flex-1 items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow sm:flex-none"
                 >
                   Buy Now
                 </Link>
@@ -142,7 +209,7 @@ export default async function WatchDetailPage({
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-[48px] flex-1 cursor-not-allowed items-center justify-center border border-white/15 bg-white/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-soft sm:flex-none"
+                  className="inline-flex min-h-[50px] flex-1 cursor-not-allowed items-center justify-center border border-white/15 bg-white/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-soft sm:flex-none"
                 >
                   {watch.status === "RESERVED" ? "Currently Reserved" : "Sold"}
                 </button>
@@ -150,10 +217,10 @@ export default async function WatchDetailPage({
 
               <Link
                 href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
-                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 border border-white/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:border-gold hover:text-gold sm:flex-none"
+                className="inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 border border-white/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:flex-none"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
-                Contact Us
+                Inquire / Viewing
               </Link>
             </div>
 
@@ -171,75 +238,114 @@ export default async function WatchDetailPage({
               </div>
             )}
 
-            {/* High-Value Reservation Assurance */}
-            <div className="mt-6 flex items-start gap-3 border border-gold/20 bg-obsidian-light/70 p-4 text-xs leading-relaxed text-ivory-soft">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-              <span>
-                Single-piece inventory: submitting checkout immediately locks this reference for you
-                while {settings.legalEntity} completes high-value verification and issues your
-                official invoice.
-              </span>
+            {/* Trust Badge Cluster directly beneath CTAs (Wrist Aficionado / Bob's Watches standard) */}
+            <div className="mt-6 grid grid-cols-3 gap-2.5 border border-gold/25 bg-obsidian-light/80 p-4 text-center">
+              <div className="flex flex-col items-center gap-1.5 px-1">
+                <ShieldCheck className="h-4 w-4 text-gold" aria-hidden="true" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory">
+                  100% Authentic
+                </span>
+                <span className="text-[10px] text-ivory-soft/75">In-hand inspected</span>
+              </div>
+              <div className="flex flex-col items-center gap-1.5 border-x border-white/10 px-1">
+                <Truck className="h-4 w-4 text-gold" aria-hidden="true" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory">
+                  Insured U.S.
+                </span>
+                <span className="text-[10px] text-ivory-soft/75">Signature required</span>
+              </div>
+              <div className="flex flex-col items-center gap-1.5 px-1">
+                <FileText className="h-4 w-4 text-gold" aria-hidden="true" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory">
+                  LLC Invoice
+                </span>
+                <span className="text-[10px] text-ivory-soft/75">Single-piece lock</span>
+              </div>
             </div>
 
             {/* Specifications Table */}
             <div className="mt-10">
               <div className="flex items-center gap-3">
-                <span className="h-px w-6 bg-gold/70" aria-hidden="true" />
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
+                <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
                   Timepiece Specifications
                 </h2>
               </div>
 
               <dl className="mt-4 divide-y divide-white/10 border-y border-white/15 text-sm">
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Brand</dt>
-                  <dd className="text-right text-ivory">{watch.brand}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Model</dt>
-                  <dd className="text-right text-ivory">
-                    {watch.model}
-                    {watch.nickname ? ` (“${watch.nickname}”)` : ""}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Reference</dt>
-                  <dd className="text-right font-medium text-ivory">{watch.reference}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Condition</dt>
-                  <dd className="text-right text-ivory">{watch.condition}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Case</dt>
-                  <dd className="text-right text-ivory">{watch.caseMaterial}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Bezel</dt>
-                  <dd className="text-right text-ivory">{watch.bezel}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Bracelet</dt>
-                  <dd className="text-right text-ivory">{watch.bracelet}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">Date on Card</dt>
-                  <dd className="text-right text-ivory">{watch.cardDate}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-ivory-soft">
-                    Box &amp; Documents
-                  </dt>
-                  <dd className="text-right text-ivory">{watch.accessories}</dd>
-                </div>
+                {specs.map(([label, value, highlight]) => (
+                  <div
+                    key={label}
+                    className="flex justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-white/[0.02] hover:px-2"
+                  >
+                    <dt className="text-xs uppercase tracking-[0.15em] text-ivory-soft">{label}</dt>
+                    <dd
+                      className={`text-right ${
+                        highlight ? "font-semibold text-gold" : "text-ivory"
+                      }`}
+                    >
+                      {value}
+                    </dd>
+                  </div>
+                ))}
               </dl>
+            </div>
+
+            {/* Editorial Details Accordions (A Collected Man / EWC pattern, zero JS) */}
+            <div className="mt-8 divide-y divide-white/10 border-b border-white/15">
+              <details className="boutique-accordion group py-4" open>
+                <summary className="flex cursor-pointer items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:text-gold">
+                  <span>Provenance &amp; Condition Report</span>
+                  <Plus
+                    className="accordion-plus h-4 w-4 shrink-0 text-ivory-soft transition-transform duration-300"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
+                  Presented in {watch.condition.toLowerCase()} condition with{" "}
+                  {watch.accessories.toLowerCase()} (card dated {watch.cardDate}). Every piece is
+                  individually verified in-hand by {settings.legalEntity} prior to listing and
+                  allocated strictly on a single-piece basis.
+                </p>
+              </details>
+
+              <details className="boutique-accordion group py-4">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:text-gold">
+                  <span>Bank Wire &amp; High-Value Card Review</span>
+                  <Plus
+                    className="accordion-plus h-4 w-4 shrink-0 text-ivory-soft transition-transform duration-300"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
+                  Submitting checkout immediately reserves Ref. {watch.reference} and generates a
+                  numbered Pro Forma invoice from {settings.legalEntity}. Wire transfers are
+                  confirmed before insured dispatch; eligible card authorizations use 3D Secure and
+                  are only captured after concierge review.
+                </p>
+              </details>
+
+              <details className="boutique-accordion group py-4">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:text-gold">
+                  <span>Insured U.S. Shipping &amp; Documentation</span>
+                  <Plus
+                    className="accordion-plus h-4 w-4 shrink-0 text-ivory-soft transition-transform duration-300"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
+                  All U.S. acquisitions ship fully insured with adult signature required upon
+                  delivery. Final paid orders receive an official PDF sales invoice from{" "}
+                  {settings.legalEntity} along with tracking release from our Florida concierge.
+                </p>
+              </details>
             </div>
           </div>
         </div>
       </main>
 
       {/* Mobile sticky purchase bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/25 bg-obsidian/95 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/30 bg-obsidian/95 shadow-[0_-12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8">
           <div className="min-w-0">
             <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-gold/90">
@@ -259,14 +365,14 @@ export default async function WatchDetailPage({
           {watch.status === "AVAILABLE" ? (
             <Link
               href={`/checkout/${watch.slug}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center bg-gold px-6 text-xs font-bold uppercase tracking-[0.18em] text-obsidian transition-colors hover:bg-gold-bright"
+              className="btn-gold-sheen inline-flex min-h-[46px] shrink-0 items-center justify-center bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-obsidian hover:bg-gold-bright"
             >
               Buy Now
             </Link>
           ) : (
             <Link
               href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center border border-gold/60 px-6 text-xs font-semibold uppercase tracking-[0.18em] text-gold transition-colors hover:bg-gold hover:text-obsidian"
+              className="inline-flex min-h-[46px] shrink-0 items-center justify-center border border-gold/50 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-gold"
             >
               Inquire
             </Link>

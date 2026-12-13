@@ -328,9 +328,10 @@ export function CheckoutClient({
     <div className="grid items-start gap-8 lg:grid-cols-12">
       <form
         onSubmit={handleSubmit}
-        className="space-y-7 border border-white/15 bg-obsidian-light p-5 sm:p-8 lg:col-span-7"
+        className="relative space-y-7 overflow-hidden border border-white/15 bg-obsidian-light/95 p-5 shadow-boutique sm:p-8 lg:col-span-7"
         aria-labelledby="checkout-form-title"
       >
+        <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
             High-Value Reservation &amp; Checkout
@@ -546,7 +547,13 @@ export function CheckoutClient({
               </p>
             )}
             {cardAllowed && (
-              <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
+              <label
+                className={`flex cursor-pointer items-start gap-3 border p-4 transition-all ${
+                  paymentMethod === cardMethod
+                    ? "border-gold/70 bg-gold/[0.06] shadow-gold-soft"
+                    : "border-white/10 bg-obsidian/40 hover:border-gold/45"
+                }`}
+              >
                 <input
                   type="radio"
                   name="paymentMethod"
@@ -578,7 +585,13 @@ export function CheckoutClient({
               </label>
             )}
 
-            <label className="flex cursor-pointer items-start gap-3 border border-white/10 p-3 hover:border-gold/50">
+            <label
+              className={`flex cursor-pointer items-start gap-3 border p-4 transition-all ${
+                paymentMethod === "BANK_WIRE"
+                  ? "border-gold/70 bg-gold/[0.06] shadow-gold-soft"
+                  : "border-white/10 bg-obsidian/40 hover:border-gold/45"
+              }`}
+            >
               <input
                 type="radio"
                 name="paymentMethod"
@@ -620,7 +633,7 @@ export function CheckoutClient({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center gap-2 bg-gold px-6 py-4 text-sm font-bold uppercase tracking-[0.16em] text-obsidian transition-colors hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-gold-sheen inline-flex min-h-[52px] w-full items-center justify-center gap-2 bg-gold px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Lock className="h-4 w-4" aria-hidden="true" />
           {submitting
@@ -636,8 +649,11 @@ export function CheckoutClient({
       {/* Order Summary */}
       <aside
         aria-label="Order summary"
-        className="order-first border border-white/15 bg-obsidian-light p-5 sm:p-6 lg:sticky lg:top-24 lg:order-last lg:col-span-5"
+        className="relative order-first overflow-hidden border border-gold/25 bg-obsidian-light/95 p-5 shadow-boutique sm:p-6 lg:sticky lg:top-24 lg:order-last lg:col-span-5"
       >
+        <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
+        <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 h-2.5 w-2.5 border-l border-t border-gold/45" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 h-2.5 w-2.5 border-b border-r border-gold/45" />
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
           Order Summary
         </p>
@@ -692,8 +708,8 @@ export function CheckoutClient({
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ivory-soft">
             Total USD
           </span>
-          <span className="font-serif text-2xl text-ivory sm:text-3xl">
-            {formatUsd(total, true)} <span className="font-sans text-xs text-ivory-soft">USD</span>
+          <span className="font-serif text-2xl text-ivory tabular-nums sm:text-3xl">
+            {formatUsd(total, true)} <span className="font-sans text-xs text-gold/90">USD</span>
           </span>
         </div>
 

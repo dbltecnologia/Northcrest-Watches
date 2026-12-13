@@ -101,10 +101,11 @@ export function ContactForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 border border-white/15 bg-obsidian-light p-6 sm:p-8"
+      className="relative space-y-5 overflow-hidden border border-white/15 bg-obsidian-light/95 p-6 shadow-boutique sm:p-8"
       aria-labelledby="contact-form-heading"
     >
-      <h3 id="contact-form-heading" className="font-serif text-2xl text-ivory">
+      <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
+      <h3 id="contact-form-heading" className="font-serif text-3xl font-normal text-ivory">
         Send a Private Inquiry
       </h3>
       <p className="text-sm text-ivory-soft">
@@ -199,7 +200,7 @@ export function ContactForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full bg-gold px-6 py-3 text-sm font-bold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="btn-gold-sheen min-h-[48px] w-full bg-gold px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         {submitting ? "Sending Inquiry..." : "Send Inquiry"}
       </button>

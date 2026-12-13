@@ -32,8 +32,10 @@ const config: Config = {
         ],
       },
       boxShadow: {
-        boutique: "0 24px 60px -24px rgba(0, 0, 0, 0.75)",
-        "gold-glow": "0 0 0 1px rgba(223, 186, 131, 0.35), 0 12px 32px -12px rgba(223, 186, 131, 0.18)",
+        boutique: "0 28px 64px -24px rgba(0, 0, 0, 0.82)",
+        "gold-glow":
+          "0 0 0 1px rgba(223, 186, 131, 0.42), 0 14px 36px -12px rgba(223, 186, 131, 0.24)",
+        "gold-soft": "0 18px 44px -24px rgba(223, 186, 131, 0.22)",
       },
     },
   },

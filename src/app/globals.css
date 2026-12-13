@@ -2,14 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Registered custom properties for smooth pointer spotlight transitions */
+@property --spot-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
   color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
   background-color: #0b1418;
   color: #f4f0e8;
+  scrollbar-color: rgba(223, 186, 131, 0.35) #070e11;
+  scrollbar-width: thin;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -25,6 +35,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Subtle architectural grid texture for editorial hero backgrounds */
+.horology-grid {
+  background-image:
+    linear-gradient(to right, rgba(223, 186, 131, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(223, 186, 131, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 30% 45%, black 15%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 30% 45%, black 15%, transparent 80%);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -33,11 +53,211 @@ body {
   background: linear-gradient(
     90deg,
     rgba(223, 186, 131, 0) 0%,
-    rgba(223, 186, 131, 0.45) 50%,
+    rgba(223, 186, 131, 0.5) 50%,
     rgba(223, 186, 131, 0) 100%
   );
 }
 
+/* Brushed-gold CTA sheen (compositor transform only) */
+.btn-gold-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 220ms ease,
+    box-shadow 260ms ease,
+    transform 150ms ease;
+}
+
+.btn-gold-sheen:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-gold-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 252, 244, 0.45) 50%,
+      transparent 80%
+    );
+    transform: translateX(-135%);
+    transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .btn-gold-sheen:hover::after,
+  .btn-gold-sheen:focus-visible::after {
+    transform: translateX(135%);
+  }
+}
+
+/* Pointer-following warm gold spotlight for boutique cards (decorative only) */
+.spotlight-card {
+  position: relative;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --spot-opacity: 0;
+}
+
+.spotlight-card:hover {
+  --spot-opacity: 1;
+}
+
+.spotlight-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: var(--spot-opacity, 0);
+  transition: --spot-opacity 320ms ease, opacity 320ms ease;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(223, 186, 131, 0.13),
+    rgba(223, 186, 131, 0.03) 42%,
+    transparent 72%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-layer {
+    transition: none;
+  }
+}
+
+/* Native Scroll-Driven Progress Hairline under the sticky header */
+.scroll-progress-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes scroll-progress-fill {
+      from {
+        transform: scaleX(0);
+        opacity: 0.4;
+      }
+      to {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    .scroll-progress-bar {
+      animation: scroll-progress-fill auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0% 100%;
+    }
+  }
+}
+
+/* Hero choreographed entrance (opt-in when user allows motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes horology-fade-up {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes horology-watch-settle {
+    from {
+      opacity: 0.25;
+      transform: scale(1.045);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes status-breathe {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(1.25);
+    }
+  }
+
+  @keyframes gallery-fade {
+    from {
+      opacity: 0.25;
+      transform: scale(0.992);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .hero-reveal {
+    animation: horology-fade-up 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-reveal-1 {
+    animation-delay: 40ms;
+  }
+  .hero-reveal-2 {
+    animation-delay: 130ms;
+  }
+  .hero-reveal-3 {
+    animation-delay: 220ms;
+  }
+  .hero-reveal-4 {
+    animation-delay: 310ms;
+  }
+  .hero-reveal-5 {
+    animation-delay: 400ms;
+  }
+  .hero-watch-settle {
+    animation: horology-watch-settle 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .status-dot-live {
+    animation: status-breathe 2.6s ease-in-out infinite;
+  }
+  .gallery-image-fade {
+    animation: gallery-fade 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Scroll reveal helper (compositor-only, defaults to visible without JS or under reduced motion) */
+.reveal-block {
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-block[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
+.reveal-block[data-reveal="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-block,
+  .reveal-block[data-reveal="hidden"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Accessible focus ring with >3:1 contrast on obsidian */
 :focus-visible {
   outline: 2px solid #dfba83;
   outline-offset: 3px;
@@ -47,4 +267,18 @@ input:user-invalid,
 textarea:user-invalid,
 select:user-invalid {
   border-color: rgba(248, 113, 113, 0.7);
+}
+
+/* Native <details> editorial accordions (A Collected Man / EWC style) */
+details.boutique-accordion summary {
+  list-style: none;
+}
+
+details.boutique-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+details.boutique-accordion[open] .accordion-plus {
+  transform: rotate(45deg);
+  color: #dfba83;
 }

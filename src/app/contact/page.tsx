@@ -4,6 +4,7 @@ import { buildInstagramUrl, buildWhatsappUrl, watchDisplayName } from "@/lib/for
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactForm } from "@/components/contact-form";
+import { SpotlightCard } from "@/components/spotlight-card";
 
 export const dynamic = "force-dynamic";
 
@@ -26,37 +27,40 @@ export default async function ContactPage({
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
-        <div className="flex items-center gap-3">
-          <span className="h-px w-8 bg-gold/75" aria-hidden="true" />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
+        <div className="hero-reveal hero-reveal-1 flex items-center gap-3">
+          <span className="h-px w-8 bg-gold/80" aria-hidden="true" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
             Private Concierge
           </p>
         </div>
 
-        <h1 className="mt-3 font-serif text-4xl font-normal text-ivory sm:text-5xl lg:text-6xl">
+        <h1 className="hero-reveal hero-reveal-2 mt-3 font-serif text-4xl font-normal text-ivory sm:text-5xl lg:text-6xl">
           Contact Us
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory-soft sm:text-base">
+        <p className="hero-reveal hero-reveal-3 mt-4 max-w-2xl text-sm leading-relaxed text-ivory-soft sm:text-base">
           Connect directly with {settings.storeName} ({settings.legalEntity}) regarding provenance,
           private sourcing, wire transfer verification, or insured U.S. shipping.
         </p>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+        <div className="hero-reveal hero-reveal-4 mt-10 grid gap-8 lg:grid-cols-12">
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-            <div className="group border border-white/12 bg-obsidian-light/90 p-5 transition-colors hover:border-gold/45">
+            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   Email
                 </span>
                 {settings.email && (
-                  <ArrowUpRight className="h-4 w-4 opacity-60 group-hover:opacity-100" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
                 )}
               </div>
               {settings.email ? (
                 <a
                   href={`mailto:${settings.email}`}
-                  className="mt-2.5 block break-all text-base text-ivory hover:text-gold"
+                  className="mt-2.5 block break-all text-base text-ivory transition-colors hover:text-gold"
                 >
                   {settings.email}
                 </a>
@@ -65,22 +69,25 @@ export default async function ContactPage({
                   Official email pending setup.
                 </p>
               )}
-            </div>
+            </SpotlightCard>
 
-            <div className="group border border-white/12 bg-obsidian-light/90 p-5 transition-colors hover:border-gold/45">
+            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <Phone className="h-4 w-4" aria-hidden="true" />
                   Phone
                 </span>
                 {settings.phone && (
-                  <ArrowUpRight className="h-4 w-4 opacity-60 group-hover:opacity-100" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
                 )}
               </div>
               {settings.phone ? (
                 <a
                   href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
-                  className="mt-2.5 block text-base text-ivory hover:text-gold"
+                  className="mt-2.5 block text-base text-ivory transition-colors hover:text-gold"
                 >
                   {settings.phone}
                 </a>
@@ -89,16 +96,19 @@ export default async function ContactPage({
                   Official U.S. phone pending setup.
                 </p>
               )}
-            </div>
+            </SpotlightCard>
 
-            <div className="group border border-white/12 bg-obsidian-light/90 p-5 transition-colors hover:border-gold/45">
+            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   WhatsApp
                 </span>
                 {waUrl && (
-                  <ArrowUpRight className="h-4 w-4 opacity-60 group-hover:opacity-100" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
                 )}
               </div>
               {waUrl ? (
@@ -106,7 +116,7 @@ export default async function ContactPage({
                   href={waUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-block bg-gold px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-obsidian transition-colors hover:bg-gold-bright"
+                  className="btn-gold-sheen mt-3 inline-block bg-gold px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright"
                 >
                   Open WhatsApp Chat
                 </a>
@@ -115,16 +125,19 @@ export default async function ContactPage({
                   Official WhatsApp number pending setup.
                 </p>
               )}
-            </div>
+            </SpotlightCard>
 
-            <div className="group border border-white/12 bg-obsidian-light/90 p-5 transition-colors hover:border-gold/45">
+            <SpotlightCard className="group border border-white/12 bg-obsidian-light/90 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <span className="inline-flex items-center gap-2">
                   <Instagram className="h-4 w-4" aria-hidden="true" />
                   Instagram Direct
                 </span>
                 {igUrl && (
-                  <ArrowUpRight className="h-4 w-4 opacity-60 group-hover:opacity-100" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
                 )}
               </div>
               {igUrl ? (
@@ -132,7 +145,7 @@ export default async function ContactPage({
                   href={igUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2.5 block text-base text-ivory hover:text-gold"
+                  className="mt-2.5 block text-base text-ivory transition-colors hover:text-gold"
                 >
                   @{settings.instagramHandle.replace(/^@/, "")}
                 </a>
@@ -141,12 +154,12 @@ export default async function ContactPage({
                   Official Instagram profile pending setup.
                 </p>
               )}
-            </div>
+            </SpotlightCard>
 
-            <div className="flex items-start gap-3 border border-white/10 bg-obsidian-deep/70 p-4 text-xs text-ivory-soft sm:col-span-2 lg:col-span-1">
+            <div className="flex items-start gap-3 border border-gold/20 bg-obsidian-deep/75 p-4 text-xs text-ivory-soft sm:col-span-2 lg:col-span-1">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
               <div>
-                <p className="font-semibold uppercase tracking-[0.14em] text-ivory">
+                <p className="font-semibold uppercase tracking-[0.16em] text-ivory">
                   Concierge Hours (EST)
                 </p>
                 <p className="mt-1 leading-relaxed text-ivory-soft/85">

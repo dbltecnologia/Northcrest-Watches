@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-function BrandMark() {
+export function BrandMark({ className = "h-5 w-5 sm:h-[22px] sm:w-[22px]" }: { className?: string }) {
   return (
     <svg
       width="22"
@@ -8,51 +8,113 @@ function BrandMark() {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
-      className="h-5 w-5 shrink-0 text-gold sm:h-[22px] sm:w-[22px]"
+      className={`shrink-0 text-gold ${className}`}
     >
-      <rect x="2" y="2" width="20" height="20" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1" />
+      <rect
+        x="2"
+        y="2"
+        width="20"
+        height="20"
+        stroke="currentColor"
+        strokeOpacity="0.45"
+        strokeWidth="1"
+      />
       <path
         d="M12 5.2L13.5 10.5L18.8 12L13.5 13.5L12 18.8L10.5 13.5L5.2 12L10.5 10.5L12 5.2Z"
         stroke="currentColor"
         strokeWidth="1.15"
+        className="origin-center transition-transform duration-700 ease-out group-hover:rotate-45"
       />
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.25" fill="currentColor" />
     </svg>
   );
 }
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 border-t border-t-gold/25 bg-obsidian/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-3.5 lg:px-12">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-obsidian/92 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md">
+      {/* Discreet top boutique assurance bar (Wrist Aficionado / 1916 Co. standard) */}
+      <div className="hidden border-b border-white/[0.07] bg-obsidian-deep/95 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-ivory-soft/80 sm:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-center gap-5 px-6">
+          <span>Authenticated Full Sets</span>
+          <span className="text-gold/50" aria-hidden="true">·</span>
+          <span>Insured U.S. Delivery</span>
+          <span className="text-gold/50" aria-hidden="true">·</span>
+          <span>USD Bank Wire &amp; Concierge Review</span>
+          <span className="hidden text-gold/50 md:inline" aria-hidden="true">·</span>
+          <span className="hidden md:inline text-gold/90">Florida Private Boutique</span>
+        </div>
+      </div>
+
+      {/* Main navigation bar — centered Maison wordmark on desktop, crisp single-row on mobile */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-3.5 lg:grid lg:grid-cols-3 lg:px-12">
+        {/* Left desktop links */}
+        <nav
+          aria-label="Primary sections"
+          className="hidden items-center gap-7 text-[11px] font-medium uppercase tracking-[0.2em] text-ivory-soft lg:flex"
+        >
+          <Link
+            href="/#collection"
+            className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
+          >
+            Collection
+          </Link>
+          <Link
+            href="/#spotlight"
+            className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
+          >
+            Dossier
+          </Link>
+          <Link
+            href="/#process"
+            className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
+          >
+            Acquisition
+          </Link>
+        </nav>
+
+        {/* Centered Maison Wordmark (left-aligned on mobile/tablet) */}
         <Link
           href="/"
-          className="group flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-95"
+          className="group flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-95 lg:justify-center"
         >
           <BrandMark />
-          <span className="font-serif text-[14px] font-medium tracking-[0.14em] text-ivory min-[400px]:text-base sm:text-xl sm:tracking-[0.2em]">
+          <span className="font-serif text-[14px] font-medium leading-none tracking-[0.14em] text-ivory min-[400px]:text-base sm:text-xl sm:tracking-[0.22em]">
             NORTHCREST&nbsp;<span className="text-gold">WATCHES</span>
           </span>
         </Link>
 
+        {/* Right links (desktop: Private Sourcing + Concierge; mobile: Collection + Concierge) */}
         <nav
-          aria-label="Main navigation"
-          className="flex shrink-0 items-center gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-7 sm:text-xs sm:tracking-[0.18em]"
+          aria-label="Concierge navigation"
+          className="flex shrink-0 items-center justify-end gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-7 sm:text-[11px] sm:tracking-[0.2em]"
         >
           <Link
             href="/#collection"
-            className="inline-flex min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/70 hover:text-ivory sm:px-1"
+            className="inline-flex min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/80 hover:text-ivory lg:hidden"
           >
             Collection
           </Link>
           <Link
             href="/contact"
-            className="inline-flex min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/70 hover:text-ivory sm:px-1"
+            className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory lg:inline-flex"
+          >
+            Private Sourcing
+          </Link>
+          <Link
+            href="/contact"
+            className="inline-flex min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/80 hover:text-ivory lg:border lg:border-gold/45 lg:px-4 lg:py-2 lg:text-gold lg:hover:border-gold lg:hover:bg-gold/10 lg:hover:text-gold-bright"
           >
             Concierge
           </Link>
         </nav>
       </div>
+
+      {/* Scroll-driven gold progress hairline (progressive enhancement, compositor-only) */}
+      <div
+        aria-hidden="true"
+        className="scroll-progress-bar pointer-events-none h-[1.5px] w-full bg-gradient-to-r from-gold/40 via-gold to-gold-bright"
+      />
     </header>
   );
 }
