@@ -6,6 +6,7 @@ import { ArrowRight, Compass, Search, X } from "lucide-react";
 import type { Watch, WatchStatus } from "@/lib/types";
 import { formatUsd, watchDisplayName } from "@/lib/format";
 import { SpotlightCard } from "./spotlight-card";
+import { TiltWatchCard } from "./tilt-watch-card";
 import { Reveal } from "./reveal";
 
 function StatusBadge({ status }: { status: WatchStatus }) {
@@ -139,10 +140,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((watch, index) => (
             <Reveal key={watch.id} delayMs={index * 70} className="h-full">
-              <SpotlightCard
-                as="article"
-                className="group h-full border border-white/15 bg-obsidian-light transition-all duration-500 hover:-translate-y-1 hover:border-gold/55 hover:shadow-boutique"
-              >
+              <TiltWatchCard className="group h-full border border-white/15 bg-obsidian-light hover:border-gold/55 hover:shadow-boutique">
                 <Link
                   href={`/watches/${watch.slug}`}
                   className="relative block overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#1c2e38_0%,#0e181d_75%)]"
@@ -210,7 +208,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                     </div>
                   </div>
                 </div>
-              </SpotlightCard>
+              </TiltWatchCard>
             </Reveal>
           ))}
 

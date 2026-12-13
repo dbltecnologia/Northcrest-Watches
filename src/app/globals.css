@@ -282,3 +282,126 @@ details.boutique-accordion[open] .accordion-plus {
   transform: rotate(45deg);
   color: #dfba83;
 }
+
+/* Hide scrollbars cleanly on horizontal lookbook scrollers while preserving keyboard/swipe */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cinematic Ken Burns & progress bar for Hero Showcase */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ken-burns-slow {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.08) translate3d(-1%, -0.8%, 0);
+    }
+  }
+
+  @keyframes slide-progress-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes horology-marquee-scroll {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .hero-ken-burns {
+    animation: ken-burns-slow 8s ease-out forwards;
+  }
+
+  .hero-progress-fill {
+    transform-origin: left center;
+    animation: slide-progress-fill var(--slide-duration, 6500ms) linear forwards;
+  }
+
+  .hero-progress-paused {
+    animation-play-state: paused;
+  }
+
+  .horology-marquee-track {
+    animation: horology-marquee-scroll 42s linear infinite;
+  }
+
+  .horology-marquee-track:hover,
+  .horology-marquee-paused {
+    animation-play-state: paused;
+  }
+}
+
+/* Scroll-Driven Parallax on Hero Watch Stage (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes hero-depth-parallax {
+      from {
+        transform: translate3d(0, -18px, 0) scale(1.04);
+      }
+      to {
+        transform: translate3d(0, 32px, 0) scale(1.04);
+      }
+    }
+
+    .hero-parallax-layer {
+      animation: hero-depth-parallax auto linear both;
+      animation-timeline: view(block);
+      animation-range: exit-crossing -20% exit 100%;
+    }
+
+    /* Inline Scroll-Driven depth scaling for the editorial lookbook carousel */
+    @keyframes lookbook-slide-focus {
+      0% {
+        transform: scale(0.94);
+        opacity: 0.72;
+      }
+      50% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(0.94);
+        opacity: 0.72;
+      }
+    }
+
+    .lookbook-slide {
+      animation: lookbook-slide-focus auto linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+/* Sapphire crystal specular sheen for 3D tilt watch cards */
+.sapphire-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: linear-gradient(
+    125deg,
+    transparent 20%,
+    rgba(255, 252, 244, 0.16) 46%,
+    rgba(223, 186, 131, 0.14) 54%,
+    transparent 78%
+  );
+  transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
+}
+
+.tilt-card:hover .sapphire-sheen {
+  opacity: 1;
+}

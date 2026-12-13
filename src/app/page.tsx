@@ -16,6 +16,9 @@ import { Reveal } from "@/components/reveal";
 import { SpotlightCard } from "@/components/spotlight-card";
 import { CollectionGrid } from "@/components/collection-grid";
 import { BackToTop } from "@/components/back-to-top";
+import { HeroShowcase } from "@/components/hero-showcase";
+import { EditorialCarousel } from "@/components/editorial-carousel";
+import { HorologyMarquee } from "@/components/horology-marquee";
 import type { WatchStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -92,7 +95,6 @@ export default async function HomePage() {
   const store = await readStore();
   const { watches, settings } = store;
   const featured = watches.find((w) => w.featured) ?? watches[0] ?? null;
-  const editorialFrames = featured ? featured.images.slice(1, 4) : [];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -196,42 +198,15 @@ export default async function HomePage() {
               </a>
             </div>
 
-            <div className="relative min-h-[400px] overflow-hidden bg-obsidian-deep lg:col-span-6 lg:min-h-full">
-              <img
-                src={featured.images[0]?.url || "/images/watches/batgirl/batgirl-1.webp"}
-                alt={featured.images[0]?.caption || watchDisplayName(featured)}
-                fetchPriority="high"
-                className="hero-watch-settle h-full max-h-[820px] w-full object-cover object-center"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/20 lg:bg-gradient-to-r lg:from-[#0c161c] lg:via-[#0c161c]/15 lg:to-transparent"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-5 top-5 hidden h-5 w-5 border-r border-t border-gold/45 lg:block"
-              />
-
-              {/* Minimal horological caption plaque */}
-              <div className="hero-reveal hero-reveal-5 absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 border border-gold/25 bg-obsidian/80 px-4 py-3 shadow-boutique backdrop-blur-md sm:bottom-6 sm:left-6 sm:right-6">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
-                    Ref. {featured.reference}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ivory-soft">
-                    {featured.caseMaterial} · {featured.bracelet}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-ivory">
-                    {featured.condition}
-                  </span>
-                  <span className="block text-[10px] uppercase tracking-[0.16em] text-ivory-soft/75">
-                    Card Dated {featured.cardDate}
-                  </span>
-                </div>
-              </div>
-            </div>
+            <HeroShowcase
+              images={featured.images}
+              title={watchDisplayName(featured)}
+              reference={featured.reference}
+              caseMaterial={featured.caseMaterial}
+              bracelet={featured.bracelet}
+              condition={featured.condition}
+              cardDate={featured.cardDate}
+            />
           </section>
         ) : (
           <section className="mx-auto max-w-4xl px-5 py-24 text-center">
@@ -245,8 +220,11 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* Editorial Triptych — Provenance & Full Set Showcase (A Collected Man / Patek pattern) */}
-        {featured && editorialFrames.length > 0 && (
+        {/* Sourced Maisons Editorial Marquee */}
+        <HorologyMarquee />
+
+        {/* Editorial Lookbook Carousel — Provenance & Full Set Showcase (Patek / AP pattern) */}
+        {featured && featured.images.length > 0 && (
           <section
             id="editorial-set"
             aria-labelledby="editorial-set-heading"
@@ -254,55 +232,12 @@ export default async function HomePage() {
           >
             <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
               <Reveal>
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                        Photographed In-Hand
-                      </p>
-                    </div>
-                    <h2
-                      id="editorial-set-heading"
-                      className="mt-2 font-serif text-3xl font-normal text-ivory sm:text-4xl"
-                    >
-                      Inside the Complete Collector’s Set
-                    </h2>
-                  </div>
-                  <p className="max-w-md text-xs leading-relaxed text-ivory-soft">
-                    Every photograph on Northcrest Watches depicts the exact timepiece and
-                    original accessories you will receive — never stock renderings.
-                  </p>
-                </div>
+                <EditorialCarousel
+                  images={featured.images}
+                  watchSlug={featured.slug}
+                  watchName={watchDisplayName(featured)}
+                />
               </Reveal>
-
-              <div className="mt-8 grid gap-5 sm:grid-cols-3">
-                {editorialFrames.map((frame, i) => (
-                  <Reveal key={frame.url} delayMs={i * 90}>
-                    <Link
-                      href={`/watches/${featured.slug}`}
-                      className="group block overflow-hidden border border-white/12 bg-obsidian-light transition-all duration-500 hover:border-gold/50 hover:shadow-boutique"
-                    >
-                      <div className="relative aspect-[4/3] overflow-hidden bg-obsidian-deep">
-                        <img
-                          src={frame.url}
-                          alt={frame.caption || watchDisplayName(featured)}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3.5">
-                        <span className="text-xs text-ivory-soft transition-colors group-hover:text-ivory">
-                          {frame.caption || `Detail 0${i + 2}`}
-                        </span>
-                        <span className="font-serif text-sm italic text-gold/80 tabular-nums">
-                          0{i + 2}
-                        </span>
-                      </div>
-                    </Link>
-                  </Reveal>
-                ))}
-              </div>
             </div>
           </section>
         )}
