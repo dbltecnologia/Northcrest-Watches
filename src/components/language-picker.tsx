@@ -50,7 +50,7 @@ export function LanguagePicker({ fullWidth = false }: { fullWidth?: boolean }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t.chrome.selectLanguage}
-        className={`inline-flex min-h-[40px] items-center gap-2 border border-white/15 px-3 text-[11px] font-medium normal-case tracking-[0.06em] text-ivory-soft transition-colors hover:border-gold/70 hover:text-ivory ${
+        className={`inline-flex min-h-[40px] items-center gap-2 border border-black/15 px-3 text-[11px] font-medium normal-case tracking-[0.06em] text-ivory-soft transition-colors hover:border-gold/70 hover:text-ivory ${
           fullWidth ? "w-full justify-between py-3 text-sm" : ""
         } ${open ? "border-gold/70 text-ivory" : ""}`}
       >
@@ -68,7 +68,7 @@ export function LanguagePicker({ fullWidth = false }: { fullWidth?: boolean }) {
         <div
           role="menu"
           aria-label={t.chrome.selectLanguage}
-          className={`absolute end-0 top-[calc(100%+8px)] z-50 min-w-[168px] border border-gold/45 bg-obsidian-deep p-1 shadow-[0_18px_40px_rgba(0,0,0,0.6)] ${
+          className={`absolute end-0 top-[calc(100%+8px)] z-50 min-w-[168px] border border-gold/45 bg-obsidian-deep p-1 shadow-[0_18px_40px_rgba(0,0,0,0.16)] ${
             fullWidth ? "w-full" : ""
           }`}
         >
@@ -82,7 +82,7 @@ export function LanguagePicker({ fullWidth = false }: { fullWidth?: boolean }) {
                 aria-checked={selected}
                 lang={code}
                 onClick={() => choose(code)}
-                className={`flex w-full items-center justify-between gap-4 px-3 py-2.5 text-start text-[13px] normal-case tracking-normal transition-colors hover:bg-white/[0.06] hover:text-gold ${
+                className={`flex w-full items-center justify-between gap-4 px-3 py-2.5 text-start text-[13px] normal-case tracking-normal transition-colors hover:bg-black/[0.06] hover:text-gold ${
                   selected ? "text-gold" : "text-ivory"
                 }`}
               >

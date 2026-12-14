@@ -40,11 +40,11 @@ const US_STATES: Array<[string, string]> = [
 const NUMS = "[font-variant-numeric:lining-nums_tabular-nums]";
 const LABEL = "mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft";
 const FIELD =
-  "min-h-[48px] w-full border border-white/15 bg-obsidian/80 px-3.5 py-3 text-sm text-ivory placeholder:text-ivory-soft/35 transition-colors hover:border-white/30 focus:border-gold focus:shadow-[0_0_0_1px_rgba(223,186,131,0.35)] focus:outline-none";
+  "min-h-[48px] w-full border border-black/15 bg-obsidian/80 px-3.5 py-3 text-sm text-ivory placeholder:text-ivory-soft/35 transition-colors hover:border-black/30 focus:border-gold focus:shadow-[0_0_0_1px_rgba(223,186,131,0.35)] focus:outline-none";
 const LEGEND = "float-left mb-6 flex w-full items-center gap-4 font-serif text-2xl font-normal text-ivory";
 const STEP_NUMBER =
   "inline-flex h-8 w-8 shrink-0 items-center justify-center border border-gold/50 font-serif text-base text-gold [font-variant-numeric:lining-nums]";
-const RADIO = "mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#dfba83]";
+const RADIO = "mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#8a682c]";
 const PAYMENT_TITLE = "block text-sm font-semibold text-ivory";
 const PAYMENT_TEXT = "mt-1.5 block text-xs leading-relaxed text-ivory-soft";
 
@@ -52,7 +52,7 @@ function paymentOptionClass(selected: boolean) {
   return `relative flex cursor-pointer items-start gap-4 border p-4 transition-colors sm:p-5 ${
     selected
       ? "border-gold/60 bg-gold/[0.05] shadow-gold-soft"
-      : "border-white/10 bg-obsidian/40 hover:border-gold/40"
+      : "border-black/10 bg-obsidian/40 hover:border-gold/40"
   }`;
 }
 
@@ -206,11 +206,11 @@ export function CheckoutClient({
                     // Ignore if clipboard unavailable
                   }
                 }}
-                className="inline-flex items-center gap-1.5 border border-white/15 bg-obsidian px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-soft transition-colors hover:border-gold hover:text-gold"
+                className="inline-flex items-center gap-1.5 border border-black/15 bg-obsidian px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-soft transition-colors hover:border-gold hover:text-gold"
               >
                 {copiedOrder ? (
                   <>
-                    <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                    <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
                     {c.confirmation.copied}
                   </>
                 ) : (
@@ -233,7 +233,7 @@ export function CheckoutClient({
           </div>
         </div>
 
-        <dl className="mt-6 divide-y divide-white/10 border-y border-white/15 text-sm">
+        <dl className="mt-6 divide-y divide-black/10 border-y border-black/15 text-sm">
           <div className="flex justify-between gap-4 py-2.5">
             <dt className="text-ivory-soft">{c.confirmation.status}</dt>
             <dd className="text-right font-semibold text-gold">
@@ -280,7 +280,7 @@ export function CheckoutClient({
         </dl>
 
         {createdOrder.paymentMethod === "BANK_WIRE" && (
-          <p className="mt-4 border border-white/10 bg-obsidian p-4 text-xs leading-relaxed text-ivory-soft">
+          <p className="mt-4 border border-black/10 bg-obsidian p-4 text-xs leading-relaxed text-ivory-soft">
             {settings.wireInstructionsNote}
           </p>
         )}
@@ -317,7 +317,7 @@ export function CheckoutClient({
 
           <Link
             href="/"
-            className="inline-flex items-center justify-center border border-white/25 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-ivory hover:border-gold hover:text-gold"
+            className="inline-flex items-center justify-center border border-black/25 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-ivory hover:border-gold hover:text-gold"
           >
             {c.common.returnToBoutique}
           </Link>
@@ -340,7 +340,7 @@ export function CheckoutClient({
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex border border-white/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
+          className="mt-6 inline-flex border border-black/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
         >
           {c.common.returnToBoutique}
         </Link>
@@ -350,8 +350,8 @@ export function CheckoutClient({
 
   if (bankRedirectStatus === "failed") {
     return (
-      <div role="alert" className="mx-auto max-w-xl border border-red-400/40 bg-obsidian-light p-8 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-300">
+      <div role="alert" className="mx-auto max-w-xl border border-red-500/40 bg-obsidian-light p-8 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700">
           {c.bankReturn.failedEyebrow}
         </p>
         <h2 className="mt-2 font-serif text-3xl text-ivory">{c.bankReturn.failedTitle}</h2>
@@ -367,7 +367,7 @@ export function CheckoutClient({
           </Link>
           <Link
             href="/"
-            className="border border-white/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
+            className="border border-black/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
           >
             {c.common.returnToBoutique}
           </Link>
@@ -378,8 +378,8 @@ export function CheckoutClient({
 
   if (watch.status !== "AVAILABLE") {
     return (
-      <div className="mx-auto max-w-xl border border-amber-400/35 bg-obsidian-light p-8 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+      <div className="mx-auto max-w-xl border border-amber-600/35 bg-obsidian-light p-8 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
           {c.unavailable.eyebrow}
         </p>
         <h2 className="mt-2 font-serif text-3xl text-ivory">
@@ -399,7 +399,7 @@ export function CheckoutClient({
           </Link>
           <Link
             href="/"
-            className="border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold"
+            className="border border-black/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold"
           >
             {c.unavailable.backToCollection}
           </Link>
@@ -412,7 +412,7 @@ export function CheckoutClient({
     <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
       <form
         onSubmit={handleSubmit}
-        className="relative space-y-10 overflow-hidden border border-white/10 bg-obsidian-light/95 p-5 shadow-boutique sm:p-10 lg:col-span-7"
+        className="relative space-y-10 overflow-hidden border border-black/10 bg-obsidian-light/95 p-5 shadow-boutique sm:p-10 lg:col-span-7"
         aria-labelledby="checkout-form-title"
       >
         <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
@@ -439,13 +439,13 @@ export function CheckoutClient({
           <div
             role="alert"
             aria-live="polite"
-            className="border border-red-400/50 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+            className="border border-red-500/50 bg-red-50 px-4 py-3 text-sm text-red-800"
           >
             {error}
           </div>
         )}
 
-        <fieldset className="border-t border-white/10 pt-8">
+        <fieldset className="border-t border-black/10 pt-8">
           <legend className={LEGEND}>
             <span className={STEP_NUMBER}>1</span>
             {c.form.stepContact}
@@ -508,7 +508,7 @@ export function CheckoutClient({
         </div>
         </fieldset>
 
-        <fieldset className="border-t border-white/10 pt-8">
+        <fieldset className="border-t border-black/10 pt-8">
           <legend className={LEGEND}>
             <span className={STEP_NUMBER}>2</span>
             {c.form.stepShipping}
@@ -642,14 +642,14 @@ export function CheckoutClient({
         </div>
         </fieldset>
 
-        <fieldset className="border-t border-white/10 pt-8">
+        <fieldset className="border-t border-black/10 pt-8">
           <legend className={LEGEND}>
             <span className={STEP_NUMBER}>3</span>
             {c.form.stepPayment}
           </legend>
           <div className="clear-both space-y-3">
             {!wireOnly && overCardLimit && (
-              <p role="note" className="border-l-2 border-amber-300/60 bg-amber-950/25 px-4 py-3 text-xs leading-relaxed text-amber-100">
+              <p role="note" className="border-l-2 border-amber-600/60 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
                 {c.payment.cardLimitBefore}
                 <span className={NUMS}>{formatUsd(maxCardOrderUsd)}</span>
                 {c.payment.cardLimitAfter}
@@ -722,7 +722,7 @@ export function CheckoutClient({
           </div>
         </fieldset>
 
-        <div className="border-t border-white/10 pt-8">
+        <div className="border-t border-black/10 pt-8">
           <label htmlFor="order-notes" className={LABEL}>
             {c.form.notesLabel}
           </label>
@@ -742,7 +742,7 @@ export function CheckoutClient({
 
         <div className="space-y-5">
           {/* On small screens the summary sits above the form: repeat the total next to the action. */}
-          <div className="flex items-baseline justify-between gap-4 border-y border-white/10 py-4 lg:hidden">
+          <div className="flex items-baseline justify-between gap-4 border-y border-black/10 py-4 lg:hidden">
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
               {c.common.totalUsd}
             </span>
@@ -784,7 +784,7 @@ export function CheckoutClient({
         </div>
         <div className="mt-5 flex gap-4 lg:mt-6 lg:flex-col lg:gap-5">
           {watch.images[0] ? (
-            <div className="h-24 w-24 shrink-0 overflow-hidden border border-white/10 bg-obsidian-deep sm:h-28 sm:w-28 lg:aspect-[4/3] lg:h-auto lg:w-full">
+            <div className="h-24 w-24 shrink-0 overflow-hidden border border-black/10 bg-obsidian-deep sm:h-28 sm:w-28 lg:aspect-[4/3] lg:h-auto lg:w-full">
               <img
                 src={watch.images[0].url}
                 alt={watchDisplayName(watch)}
@@ -794,7 +794,7 @@ export function CheckoutClient({
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-24 w-24 shrink-0 items-center justify-center border border-white/10 bg-obsidian-deep text-center text-[10px] uppercase tracking-[0.12em] text-ivory-soft sm:h-28 sm:w-28 lg:aspect-[4/3] lg:h-auto lg:w-full"
+              className="flex h-24 w-24 shrink-0 items-center justify-center border border-black/10 bg-obsidian-deep text-center text-[10px] uppercase tracking-[0.12em] text-ivory-soft sm:h-28 sm:w-28 lg:aspect-[4/3] lg:h-auto lg:w-full"
             >
               {c.summary.photoSoon}
             </div>
@@ -807,7 +807,7 @@ export function CheckoutClient({
           </div>
         </div>
 
-        <dl className={`mt-7 space-y-3 border-y border-white/10 py-5 text-sm ${NUMS}`}>
+        <dl className={`mt-7 space-y-3 border-y border-black/10 py-5 text-sm ${NUMS}`}>
           <div className="flex justify-between gap-4">
             <dt className="text-ivory-soft">{c.summary.subtotal}</dt>
             <dd className="text-ivory">{formatUsd(subtotal, true)}</dd>
@@ -840,7 +840,7 @@ export function CheckoutClient({
           </span>
         </div>
 
-        <div className="mt-7 flex items-start gap-3 border-t border-white/10 pt-5 text-xs leading-relaxed text-ivory-soft/80">
+        <div className="mt-7 flex items-start gap-3 border-t border-black/10 pt-5 text-xs leading-relaxed text-ivory-soft/80">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={1.5} aria-hidden="true" />
           <span>
             {settings.salesTaxNote} {c.summary.lockNote}

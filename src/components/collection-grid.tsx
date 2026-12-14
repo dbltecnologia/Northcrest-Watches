@@ -15,22 +15,22 @@ function StatusBadge({ status }: { status: WatchStatus }) {
   const t = useMessages();
   if (status === "AVAILABLE") {
     return (
-      <span className="inline-flex items-center gap-1.5 border border-emerald-400/30 bg-emerald-950/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-        <span className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 border border-emerald-600/30 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+        <span className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
         {t.home.status.available}
       </span>
     );
   }
   if (status === "RESERVED") {
     return (
-      <span className="inline-flex items-center gap-1.5 border border-amber-400/35 bg-amber-950/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200">
+      <span className="inline-flex items-center gap-1.5 border border-amber-600/35 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
         {t.home.status.reserved}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
+    <span className="inline-flex items-center gap-1.5 border border-black/20 bg-black/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
       {t.home.status.sold}
     </span>
   );
@@ -60,7 +60,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
   return (
     <div>
       {showControls && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-black/10 py-4">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t.home.collection.filterLabel}>
             {(["ALL", "AVAILABLE", "RESERVED", "SOLD"] as StatusFilter[]).map((status) => {
               const active = statusFilter === status;
@@ -81,7 +81,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                   className={`min-h-[36px] border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
                     active
                       ? "border-gold bg-gold/15 text-gold"
-                      : "border-white/15 text-ivory-soft hover:border-white/35 hover:text-ivory"
+                      : "border-black/15 text-ivory-soft hover:border-black/35 hover:text-ivory"
                   }`}
                 >
                   {label}
@@ -101,7 +101,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.home.collection.searchPlaceholder}
               aria-label={t.home.collection.searchLabel}
-              className="w-full border border-white/15 bg-obsidian py-2 pl-9 pr-8 text-xs text-ivory placeholder:text-ivory-soft/50 focus:border-gold focus:outline-none"
+              className="w-full border border-black/15 bg-obsidian py-2 pl-9 pr-8 text-xs text-ivory placeholder:text-ivory-soft/50 focus:border-gold focus:outline-none"
             />
             {query && (
               <button
@@ -118,7 +118,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
       )}
 
       {showControls && filtered.length === 0 ? (
-        <div className="mt-10 border border-white/15 bg-obsidian-light/70 p-10 text-center">
+        <div className="mt-10 border border-black/15 bg-obsidian-light/70 p-10 text-center">
           <p className="font-serif text-2xl text-ivory">{t.home.collection.emptyTitle}</p>
           <p className="mt-2 text-sm text-ivory-soft">
             {t.home.collection.emptyBody}
@@ -130,7 +130,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                 setQuery("");
                 setStatusFilter("ALL");
               }}
-              className="border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
+              className="border border-black/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
             >
               {t.home.collection.resetFilters}
             </button>
@@ -151,12 +151,12 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
               className={`h-full ${solo ? "lg:col-span-2" : ""}`}
             >
               <TiltWatchCard
-                className="group h-full border border-white/15 bg-obsidian-light hover:border-gold/55 hover:shadow-boutique"
+                className="group h-full border border-black/15 bg-obsidian-light hover:border-gold/55 hover:shadow-boutique"
                 innerClassName={solo ? "lg:flex-row" : ""}
               >
                 <Link
                   href={`/watches/${watch.slug}`}
-                  className={`relative block overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#1c2e38_0%,#0e181d_75%)] ${
+                  className={`relative block overflow-hidden bg-[radial-gradient(circle_at_50%_45%,#ffffff_0%,#f3f0ea_75%)] ${
                     solo ? "lg:w-1/2 lg:shrink-0" : ""
                   }`}
                 >
@@ -182,7 +182,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                       className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100 [@media(hover:hover)]:block"
                     />
                   )}
-                  <span className="pointer-events-none absolute bottom-3 right-3 border border-white/20 bg-obsidian/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:border-gold/60 group-hover:text-gold group-hover:opacity-100">
+                  <span className="pointer-events-none absolute bottom-3 right-3 border border-black/20 bg-obsidian/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:border-gold/60 group-hover:text-gold group-hover:opacity-100">
                     {t.home.collection.inspectPiece}
                   </span>
                 </Link>
@@ -222,7 +222,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                   )}
 
                   <div className="mt-auto pt-6">
-                    <div className="flex items-baseline justify-between border-t border-white/10 pt-4">
+                    <div className="flex items-baseline justify-between border-t border-black/10 pt-4">
                       <span className="font-serif text-2xl font-medium text-ivory tabular-nums">
                         {formatUsd(watch.priceUsd)}{" "}
                         <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-ivory-soft">
@@ -250,7 +250,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
           <Reveal delayMs={filtered.length * 70} className="h-full">
             <SpotlightCard
               as="article"
-              className="group h-full border border-dashed border-gold/35 bg-[radial-gradient(circle_at_top_left,#1a2c36_0%,#0d171c_72%)] p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/70 hover:shadow-boutique sm:p-8"
+              className="group h-full border border-dashed border-gold/35 bg-[radial-gradient(circle_at_top_left,#ffffff_0%,#f3f0ea_72%)] p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/70 hover:shadow-boutique sm:p-8"
             >
               <div>
                 <span className="inline-flex h-11 w-11 items-center justify-center border border-gold/45 bg-obsidian/60 text-gold transition-transform duration-500 group-hover:rotate-45">
@@ -268,7 +268,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
               </div>
 
               <div className="mt-auto pt-8">
-                <div className="border-t border-white/10 pt-5">
+                <div className="border-t border-black/10 pt-5">
                   <Link
                     href="/contact"
                     className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-bright"

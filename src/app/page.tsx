@@ -34,22 +34,22 @@ function StatusBadge({
 }) {
   if (status === "AVAILABLE") {
     return (
-      <span className="inline-flex items-center gap-1.5 border border-emerald-400/30 bg-emerald-950/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-        <span className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 border border-emerald-600/30 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+        <span className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
         {labels.available}
       </span>
     );
   }
   if (status === "RESERVED") {
     return (
-      <span className="inline-flex items-center gap-1.5 border border-amber-400/35 bg-amber-950/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200">
+      <span className="inline-flex items-center gap-1.5 border border-amber-600/35 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-800">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
         {labels.reserved}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
+    <span className="inline-flex items-center gap-1.5 border border-black/20 bg-black/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
       {labels.sold}
     </span>
   );
@@ -65,18 +65,20 @@ export default async function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Storefront layout: announcement ticker, header, maisons, hero, then the collection with prices */}
+      <WatchTicker watches={watches} />
       <SiteHeader />
 
       <main className="flex-1">
-        <WatchTicker watches={watches} />
+        <HorologyMarquee />
         {/* Hero Section — Editorial Salon (A Collected Man / Audemars Piguet cadence) */}
         {featured ? (
           <section
             aria-labelledby="featured-heading"
-            className="relative grid min-h-[620px] overflow-clip border-b border-white/10 lg:min-h-[78vh] lg:grid-cols-12"
+            className="relative grid min-h-[520px] overflow-clip border-b border-black/10 lg:min-h-[540px] lg:grid-cols-12"
             style={{
               background:
-                "radial-gradient(ellipse at 14% 45%, #1d323d 0%, #0b1418 62%, #070e11 100%)",
+                "radial-gradient(ellipse at 14% 45%, #ffffff 0%, #f7f4ee 62%, #efeae0 100%)",
             }}
           >
             <div aria-hidden="true" className="horology-grid pointer-events-none absolute inset-0" />
@@ -85,7 +87,7 @@ export default async function HomePage() {
               className="pointer-events-none absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-gold/[0.06] blur-3xl"
             />
 
-            <div className="relative z-10 flex flex-col justify-center px-5 py-9 sm:px-8 sm:py-12 lg:col-span-6 lg:px-14 lg:py-20 xl:px-20">
+            <div className="relative z-10 flex flex-col justify-center px-5 py-8 sm:px-8 sm:py-10 lg:col-span-6 lg:px-14 lg:py-12 xl:px-20">
               <div className="hero-reveal hero-reveal-1 flex flex-wrap items-center gap-3">
                 <span className="h-px w-8 bg-gold/80" aria-hidden="true" />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-gold">
@@ -96,7 +98,7 @@ export default async function HomePage() {
 
               <h1
                 id="featured-heading"
-                className="hero-reveal hero-reveal-2 mt-5 font-serif text-5xl font-normal leading-[0.94] tracking-[-0.02em] text-ivory sm:text-6xl lg:text-[4.45rem] xl:text-[5rem]"
+                className="hero-reveal hero-reveal-2 mt-5 font-serif text-[2.6rem] font-normal leading-[0.96] tracking-[-0.02em] text-ivory sm:text-5xl lg:text-[3.6rem] xl:text-[4rem]"
               >
                 {featured.brand}
                 <br />
@@ -146,7 +148,7 @@ export default async function HomePage() {
 
                 <Link
                   href={`/watches/${featured.slug}`}
-                  className="group inline-flex min-h-[50px] w-full items-center justify-center gap-2 border border-white/25 bg-obsidian/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
+                  className="group inline-flex min-h-[50px] w-full items-center justify-center gap-2 border border-black/25 bg-obsidian/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
                 >
                   {t.home.hero.viewDossier}
                   <ArrowRight
@@ -193,27 +195,23 @@ export default async function HomePage() {
         <section
           id="collection"
           aria-labelledby="collection-heading"
-          className="relative border-t border-white/10 bg-obsidian-deep/75"
+          className="relative border-t border-black/10 bg-obsidian-deep/75"
         >
           <div className="boutique-hairline h-px w-full" aria-hidden="true" />
-          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
             <Reveal>
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                      {t.home.collection.eyebrow}
-                    </p>
-                  </div>
-                  <h2
-                    id="collection-heading"
-                    className="mt-2 font-serif text-4xl font-normal text-ivory sm:text-5xl"
-                  >
-                    {t.home.collection.title}
-                  </h2>
-                </div>
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory-soft tabular-nums">
+              <div className="text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ivory-soft">
+                  {t.home.collection.eyebrow}
+                </p>
+                <h2
+                  id="collection-heading"
+                  className="mt-2 font-serif text-4xl font-normal text-ivory sm:text-5xl"
+                >
+                  {t.home.collection.title}
+                </h2>
+                <span className="mx-auto mt-4 block h-px w-12 bg-ivory" aria-hidden="true" />
+                <p className="mt-4 text-xs uppercase tracking-[0.2em] text-ivory-soft tabular-nums">
                   {fmt(
                     watches.length === 1 ? t.home.collection.countOne : t.home.collection.countOther,
                     { n: watches.length },
@@ -226,9 +224,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Sourced Maisons Editorial Marquee */}
-        <HorologyMarquee />
-
         {/* Maison manifesto + figures (scroll-driven word reveal) */}
         <MaisonManifesto />
 
@@ -238,7 +233,7 @@ export default async function HomePage() {
           <section
             id="editorial-set"
             aria-labelledby="editorial-set-heading"
-            className="border-b border-white/10 bg-obsidian-deep/90"
+            className="border-b border-black/10 bg-obsidian-deep/90"
           >
             <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
               <Reveal>
@@ -306,7 +301,7 @@ export default async function HomePage() {
                     )}
                   </div>
 
-                  <dl className="mt-7 divide-y divide-white/10 border-y border-white/15 text-sm">
+                  <dl className="mt-7 divide-y divide-black/10 border-y border-black/15 text-sm">
                     {[
                       [t.home.spotlight.specs.reference, featured.reference, true],
                       [t.home.spotlight.specs.case, featured.caseMaterial, false],
@@ -318,7 +313,7 @@ export default async function HomePage() {
                     ].map(([label, value, highlight]) => (
                       <div
                         key={String(label)}
-                        className="flex items-baseline justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-white/[0.02] hover:px-2"
+                        className="flex items-baseline justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-black/[0.02] hover:px-2"
                       >
                         <dt className="text-xs uppercase tracking-[0.15em] text-ivory-soft">
                           {label}
@@ -357,7 +352,7 @@ export default async function HomePage() {
                     )}
                     <Link
                       href={`/watches/${featured.slug}`}
-                      className="group inline-flex min-h-[48px] items-center gap-2 border border-white/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:border-gold hover:text-gold"
+                      className="group inline-flex min-h-[48px] items-center gap-2 border border-black/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:border-gold hover:text-gold"
                     >
                       {t.home.spotlight.fullListing}
                       <ArrowRight
@@ -373,7 +368,7 @@ export default async function HomePage() {
         )}
 
         {/* The Private Acquisition Process — editorial timeline */}
-        <section id="process" aria-labelledby="process-heading" className="border-t border-white/10">
+        <section id="process" aria-labelledby="process-heading" className="border-t border-black/10">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:px-12 lg:py-32">
             <Reveal>
               <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
@@ -437,7 +432,7 @@ export default async function HomePage() {
         {/* The Northcrest Standard — documentation statement */}
         <section
           aria-labelledby="standard-heading"
-          className="border-t border-white/10 bg-obsidian-deep/65"
+          className="border-t border-black/10 bg-obsidian-deep/65"
         >
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:py-32">
             <Reveal className="lg:col-span-5">
@@ -461,11 +456,11 @@ export default async function HomePage() {
             </Reveal>
 
             <Reveal delayMs={120} className="lg:col-span-7 lg:pt-10">
-              <ul className="border-t border-white/10">
+              <ul className="border-t border-black/10">
                 {t.home.standard.pillars.map((pillar) => (
                   <li
                     key={pillar.title}
-                    className="grid gap-2 border-b border-white/10 py-6 sm:grid-cols-[minmax(0,14rem)_1fr] sm:gap-8 sm:py-7"
+                    className="grid gap-2 border-b border-black/10 py-6 sm:grid-cols-[minmax(0,14rem)_1fr] sm:gap-8 sm:py-7"
                   >
                     <h3 className="font-serif text-xl font-normal leading-snug text-ivory sm:text-2xl">
                       {pillar.title}

@@ -93,7 +93,7 @@ export function ContactForm({
                 setPhone("");
                 setMessage("");
               }}
-              className="mt-4 border border-white/20 px-4 py-2 text-xs uppercase tracking-widest text-ivory hover:border-gold hover:text-gold"
+              className="mt-4 border border-black/20 px-4 py-2 text-xs uppercase tracking-widest text-ivory hover:border-gold hover:text-gold"
             >
               {t.sendAnother}
             </button>
@@ -106,7 +106,7 @@ export function ContactForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="relative space-y-5 overflow-hidden border border-white/15 bg-obsidian-light/95 p-6 shadow-boutique sm:p-8"
+      className="relative space-y-5 overflow-hidden border border-black/15 bg-obsidian-light/95 p-6 shadow-boutique sm:p-8"
       aria-labelledby="contact-form-heading"
     >
       <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function ContactForm({
         <div
           role="alert"
           aria-live="polite"
-          className="border border-red-400/50 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+          className="border border-red-500/50 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
           {error}
         </div>
@@ -139,7 +139,7 @@ export function ContactForm({
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
+          className="w-full border border-black/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
           placeholder={t.namePlaceholder}
         />
       </div>
@@ -160,7 +160,7 @@ export function ContactForm({
             spellCheck={false}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
+            className="w-full border border-black/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
             placeholder="you@example.com"
           />
         </div>
@@ -176,7 +176,7 @@ export function ContactForm({
             autoComplete="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
+            className="w-full border border-black/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
             placeholder="+1 (305) 555-0199"
           />
         </div>
@@ -193,7 +193,7 @@ export function ContactForm({
           required
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full border border-white/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
+          className="w-full border border-black/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
           placeholder={t.messagePlaceholder}
         />
       </div>

@@ -55,11 +55,11 @@ export function WatchQuickActions({
       <button
         type="button"
         onClick={handleCopyRef}
-        className="inline-flex min-h-[34px] items-center gap-1.5 border border-white/15 bg-obsidian-light/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-soft transition-colors hover:border-gold/60 hover:text-gold"
+        className="inline-flex min-h-[34px] items-center gap-1.5 border border-black/15 bg-obsidian-light/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-soft transition-colors hover:border-gold/60 hover:text-gold"
       >
         {copiedRef ? (
           <>
-            <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+            <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
             {t.quick.refCopied}
           </>
         ) : (
@@ -73,11 +73,11 @@ export function WatchQuickActions({
       <button
         type="button"
         onClick={handleShare}
-        className="inline-flex min-h-[34px] items-center gap-1.5 border border-white/15 bg-obsidian-light/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-soft transition-colors hover:border-gold/60 hover:text-gold"
+        className="inline-flex min-h-[34px] items-center gap-1.5 border border-black/15 bg-obsidian-light/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory-soft transition-colors hover:border-gold/60 hover:text-gold"
       >
         {sharedLink ? (
           <>
-            <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+            <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
             {t.quick.linkCopied}
           </>
         ) : (

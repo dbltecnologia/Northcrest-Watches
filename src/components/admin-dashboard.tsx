@@ -56,21 +56,21 @@ const EMPTY_WATCH = {
 };
 
 const INPUT =
-  "w-full min-h-[44px] border border-white/15 bg-obsidian-deep/70 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 transition-colors hover:border-white/25 focus:border-gold focus:outline-none";
+  "w-full min-h-[44px] border border-black/15 bg-obsidian-deep/70 px-3.5 py-2.5 text-sm text-ivory placeholder:text-ivory-soft/40 transition-colors hover:border-black/25 focus:border-gold focus:outline-none";
 const LABEL = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft";
 const CARD =
-  "relative border border-white/10 bg-obsidian-light shadow-boutique transition-colors hover:border-gold/30";
+  "relative border border-black/10 bg-obsidian-light shadow-boutique transition-colors hover:border-gold/30";
 const BTN_GOLD =
   "btn-gold-sheen inline-flex min-h-[44px] items-center justify-center gap-2 bg-gold px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow disabled:opacity-60";
 const BTN_OUTLINE =
-  "inline-flex min-h-[44px] items-center justify-center gap-1.5 border border-white/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-gold hover:text-gold disabled:opacity-60";
+  "inline-flex min-h-[44px] items-center justify-center gap-1.5 border border-black/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-gold hover:text-gold disabled:opacity-60";
 const BTN_GOLD_OUTLINE =
   "inline-flex min-h-[44px] items-center justify-center gap-1.5 border border-gold/50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold transition-colors hover:bg-gold hover:text-obsidian";
 
 const WATCH_STATUS_STYLE: Record<WatchStatus, string> = {
-  AVAILABLE: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
-  RESERVED: "border-amber-300/40 bg-amber-300/10 text-amber-200",
-  SOLD: "border-white/20 bg-white/5 text-ivory-soft",
+  AVAILABLE: "border-emerald-600/40 bg-emerald-600/10 text-emerald-800",
+  RESERVED: "border-amber-600/40 bg-amber-500/10 text-amber-800",
+  SOLD: "border-black/20 bg-black/5 text-ivory-soft",
 };
 
 const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
@@ -83,12 +83,12 @@ const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 const ORDER_STATUS_STYLE: Record<OrderStatus, string> = {
-  AWAITING_PAYMENT: "border-amber-300/40 bg-amber-300/10 text-amber-200",
-  UNDER_REVIEW: "border-sky-300/40 bg-sky-300/10 text-sky-200",
-  PAID: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
+  AWAITING_PAYMENT: "border-amber-600/40 bg-amber-500/10 text-amber-800",
+  UNDER_REVIEW: "border-sky-600/40 bg-sky-500/10 text-sky-800",
+  PAID: "border-emerald-600/40 bg-emerald-600/10 text-emerald-800",
   SHIPPED: "border-gold/50 bg-gold/10 text-gold",
-  REFUNDED: "border-red-400/40 bg-red-400/10 text-red-200",
-  EXPIRED: "border-white/20 bg-white/5 text-ivory-soft",
+  REFUNDED: "border-red-500/40 bg-red-400/10 text-red-800",
+  EXPIRED: "border-black/20 bg-black/5 text-ivory-soft",
 };
 
 function StatusPill({ className, children }: { className: string; children: React.ReactNode }) {
@@ -113,7 +113,7 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
 
 function EmptyState({ icon: Icon, children }: { icon: typeof WatchIcon; children: React.ReactNode }) {
   return (
-    <div className="mt-6 flex flex-col items-center gap-3 border border-dashed border-white/15 bg-obsidian-light/60 px-6 py-12 text-center text-sm text-ivory-soft">
+    <div className="mt-6 flex flex-col items-center gap-3 border border-dashed border-black/15 bg-obsidian-light/60 px-6 py-12 text-center text-sm text-ivory-soft">
       <Icon className="h-6 w-6 text-gold/70" aria-hidden="true" />
       <p className="max-w-md">{children}</p>
     </div>
@@ -468,11 +468,11 @@ export function AdminDashboard({
     <div
       className="min-h-screen text-ivory"
       style={{
-        background: "radial-gradient(ellipse at 50% 0%, #15252e 0%, #0b1418 45%, #070e11 100%)",
+        background: "radial-gradient(ellipse at 50% 0%, #ffffff 0%, #f7f4ee 45%, #efeae0 100%)",
       }}
     >
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-obsidian-deep/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-obsidian-deep/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <BrandMark className="h-6 w-6 shrink-0" />
@@ -488,7 +488,7 @@ export function AdminDashboard({
               href="/"
               target="_blank"
               aria-label="View store (opens in a new tab)"
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-gold hover:text-gold"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-black/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-gold hover:text-gold"
             >
               <span className="hidden sm:inline">View Store</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -497,7 +497,7 @@ export function AdminDashboard({
               type="button"
               onClick={handleLogout}
               aria-label="Sign out"
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-red-400 hover:text-red-300"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-black/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ivory-soft transition-colors hover:border-red-400 hover:text-red-700"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -515,7 +515,7 @@ export function AdminDashboard({
               key={s.label}
               type="button"
               onClick={() => setTab(s.tab)}
-              className="group relative overflow-hidden border border-white/10 bg-obsidian-light/80 p-4 text-left transition-colors hover:border-gold/40 sm:p-5"
+              className="group relative overflow-hidden border border-black/10 bg-obsidian-light/80 p-4 text-left transition-colors hover:border-gold/40 sm:p-5"
             >
               <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 h-2.5 w-2.5 border-l border-t border-gold/40" />
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
@@ -532,7 +532,7 @@ export function AdminDashboard({
         <div
           role="tablist"
           aria-label="Admin sections"
-          className="no-scrollbar -mx-4 mt-8 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-white/10 px-4 sm:mx-0 sm:px-0"
+          className="no-scrollbar -mx-4 mt-8 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-black/10 px-4 sm:mx-0 sm:px-0"
         >
           {tabs.map(({ id, label, icon: Icon, badge }) => {
             const active = tab === id;
@@ -554,7 +554,7 @@ export function AdminDashboard({
                     className={`[font-variant-numeric:lining-nums_tabular-nums] px-1.5 py-0.5 text-[10px] ${
                       id === "inquiries" && unreadCount > 0
                         ? "bg-gold text-obsidian"
-                        : "bg-white/10 text-ivory-soft"
+                        : "bg-black/10 text-ivory-soft"
                     }`}
                   >
                     {badge}
@@ -575,7 +575,7 @@ export function AdminDashboard({
           <div
             role="status"
             aria-live="polite"
-            className="mt-5 flex items-center gap-2 border-l-2 border-emerald-400 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200"
+            className="mt-5 flex items-center gap-2 border-l-2 border-emerald-400 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
           >
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
             {notice}
@@ -585,7 +585,7 @@ export function AdminDashboard({
           <div
             role="alert"
             aria-live="polite"
-            className="mt-5 border-l-2 border-red-400 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+            className="mt-5 border-l-2 border-red-400 bg-red-50 px-4 py-3 text-sm text-red-800"
           >
             {error}
           </div>
@@ -798,7 +798,7 @@ export function AdminDashboard({
                   />
                 </div>
 
-                <label className="flex min-h-[44px] items-center gap-3 border border-white/10 bg-obsidian-deep/50 px-3.5 text-sm text-ivory">
+                <label className="flex min-h-[44px] items-center gap-3 border border-black/10 bg-obsidian-deep/50 px-3.5 text-sm text-ivory">
                   <input
                     type="checkbox"
                     checked={editingWatch.featured}
@@ -811,7 +811,7 @@ export function AdminDashboard({
                 </label>
 
                 {/* Photos */}
-                <div className="border-t border-white/10 pt-5">
+                <div className="border-t border-black/10 pt-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
                     Photos ({editingWatch.images.length})
                   </p>
@@ -841,7 +841,7 @@ export function AdminDashboard({
                       {editingWatch.images.map((img, idx) => (
                         <div
                           key={`${img.url}-${idx}`}
-                          className="group border border-white/10 bg-obsidian-deep/70 p-2 transition-colors hover:border-gold/30"
+                          className="group border border-black/10 bg-obsidian-deep/70 p-2 transition-colors hover:border-gold/30"
                         >
                           <img
                             src={img.url}
@@ -856,7 +856,7 @@ export function AdminDashboard({
                               setEditingWatch({ ...editingWatch, images: next });
                             }}
                             aria-label={`Caption for photo ${idx + 1}`}
-                            className="mt-2 w-full border border-white/10 bg-obsidian-light px-2 py-1.5 text-xs text-ivory focus:border-gold focus:outline-none"
+                            className="mt-2 w-full border border-black/10 bg-obsidian-light px-2 py-1.5 text-xs text-ivory focus:border-gold focus:outline-none"
                           />
                           <button
                             type="button"
@@ -866,7 +866,7 @@ export function AdminDashboard({
                                 images: editingWatch.images.filter((_, i) => i !== idx),
                               })
                             }
-                            className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 text-[11px] uppercase tracking-wider text-red-300 hover:text-red-200"
+                            className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 text-[11px] uppercase tracking-wider text-red-700 hover:text-red-800"
                           >
                             Remove
                           </button>
@@ -876,7 +876,7 @@ export function AdminDashboard({
                   )}
                 </div>
 
-                <div className="flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row">
+                <div className="flex flex-col gap-3 border-t border-black/10 pt-5 sm:flex-row">
                   <button
                     type="submit"
                     disabled={saving}
@@ -912,12 +912,12 @@ export function AdminDashboard({
                       <img
                         src={w.images[0].url}
                         alt={watchDisplayName(w)}
-                        className="h-24 w-[76px] shrink-0 border border-white/10 object-cover sm:h-28 sm:w-[90px]"
+                        className="h-24 w-[76px] shrink-0 border border-black/10 object-cover sm:h-28 sm:w-[90px]"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className="flex h-24 w-[76px] shrink-0 items-center justify-center border border-dashed border-white/15 bg-obsidian-deep text-center text-[9px] uppercase tracking-wider text-ivory-soft sm:h-28 sm:w-[90px]"
+                        className="flex h-24 w-[76px] shrink-0 items-center justify-center border border-dashed border-black/15 bg-obsidian-deep text-center text-[9px] uppercase tracking-wider text-ivory-soft sm:h-28 sm:w-[90px]"
                       >
                         No photo
                       </div>
@@ -948,7 +948,7 @@ export function AdminDashboard({
                       aria-label={`Availability for ${watchDisplayName(w)}`}
                       value={w.status}
                       onChange={(e) => handleQuickStatus(w.id, e.target.value as WatchStatus)}
-                      className="min-h-[44px] min-w-0 flex-1 border border-white/15 bg-obsidian-deep/70 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory focus:border-gold focus:outline-none sm:flex-none"
+                      className="min-h-[44px] min-w-0 flex-1 border border-black/15 bg-obsidian-deep/70 px-3 py-1.5 text-xs uppercase tracking-wider text-ivory focus:border-gold focus:outline-none sm:flex-none"
                     >
                       <option value="AVAILABLE">Available</option>
                       <option value="RESERVED">Reserved</option>
@@ -966,7 +966,7 @@ export function AdminDashboard({
                       type="button"
                       onClick={() => handleDeleteWatch(w.id)}
                       aria-label={`Remove ${watchDisplayName(w)}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-white/15 text-red-300 transition-colors hover:border-red-400 hover:bg-red-950/40"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-black/15 text-red-700 transition-colors hover:border-red-400 hover:bg-red-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -1037,7 +1037,7 @@ export function AdminDashboard({
                           {order.resaleCertificate && (
                             <>
                               {" "}· Resale cert.{" "}
-                              <strong className="text-amber-200">{order.resaleCertificate}</strong>{" "}
+                              <strong className="text-amber-800">{order.resaleCertificate}</strong>{" "}
                               (verify before shipping)
                             </>
                           )}
@@ -1097,14 +1097,14 @@ export function AdminDashboard({
                           type="button"
                           disabled={busyOrderId === order.id}
                           onClick={() => handleStripeAction(order, "cancel")}
-                          className="min-h-[44px] border border-red-400/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-red-200 transition-colors hover:bg-red-950/50 disabled:opacity-60"
+                          className="min-h-[44px] border border-red-500/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-red-800 transition-colors hover:bg-red-50 disabled:opacity-60"
                         >
                           Release Hold / Cancel
                         </button>
                       </div>
                     )}
 
-                    <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:flex-wrap sm:items-end">
+                    <div className="mt-5 flex flex-col gap-3 border-t border-black/10 pt-5 sm:flex-row sm:flex-wrap sm:items-end">
                       <div>
                         <label className={LABEL}>
                           Order Status
@@ -1181,10 +1181,10 @@ export function AdminDashboard({
                               <span
                                 className={
                                   entry.status === "sent"
-                                    ? "text-emerald-300"
+                                    ? "text-emerald-700"
                                     : entry.status === "failed"
-                                    ? "text-red-300"
-                                    : "text-amber-200"
+                                    ? "text-red-700"
+                                    : "text-amber-800"
                                 }
                               >
                                 {entry.status}
@@ -1214,7 +1214,7 @@ export function AdminDashboard({
                     key={inq.id}
                     className={`relative border p-4 transition-colors sm:p-5 ${
                       inq.read
-                        ? "border-white/10 bg-obsidian-light/60"
+                        ? "border-black/10 bg-obsidian-light/60"
                         : "border-gold/40 border-l-2 border-l-gold bg-obsidian-light shadow-gold-soft"
                     }`}
                   >
@@ -1255,7 +1255,7 @@ export function AdminDashboard({
                         )}
                       </div>
                     </div>
-                    <p className="mt-3 whitespace-pre-wrap break-words border-t border-white/5 pt-3 text-sm leading-relaxed text-ivory-soft">
+                    <p className="mt-3 whitespace-pre-wrap break-words border-t border-black/5 pt-3 text-sm leading-relaxed text-ivory-soft">
                       {inq.message}
                     </p>
                   </div>
@@ -1276,7 +1276,7 @@ export function AdminDashboard({
 
             <form
               onSubmit={handleSaveSettings}
-              className="relative mt-6 space-y-6 border border-white/10 bg-obsidian-light p-4 shadow-boutique sm:p-7"
+              className="relative mt-6 space-y-6 border border-black/10 bg-obsidian-light p-4 shadow-boutique sm:p-7"
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -1309,7 +1309,7 @@ export function AdminDashboard({
                 </div>
               </div>
 
-              <div className="border-t border-white/10 pt-5">
+              <div className="border-t border-black/10 pt-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
                   Official Contact Channels (Contact Us &amp; Footer)
                 </p>
@@ -1362,7 +1362,7 @@ export function AdminDashboard({
                 </div>
               </div>
 
-              <div className="border-t border-white/10 pt-5">
+              <div className="border-t border-black/10 pt-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
                   Tax, Shipping &amp; Wire Transfer
                 </p>
@@ -1449,7 +1449,7 @@ export function AdminDashboard({
                       className={INPUT}
                     />
                   </div>
-                  <label className="flex min-h-[44px] items-center gap-3 self-end border border-white/10 bg-obsidian-deep/50 px-3.5 text-xs text-ivory-soft">
+                  <label className="flex min-h-[44px] items-center gap-3 self-end border border-black/10 bg-obsidian-deep/50 px-3.5 text-xs text-ivory-soft">
                     <input
                       type="checkbox"
                       checked={settings.taxAppliesToAllStates === true}

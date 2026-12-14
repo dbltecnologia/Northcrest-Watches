@@ -22,7 +22,7 @@ export function HorologyMarquee() {
   return (
     <section
       aria-label={t.home.marquee.label}
-      className="relative overflow-hidden border-y border-white/10 bg-obsidian-deep/95 py-4"
+      className="relative overflow-hidden border-y border-black/10 bg-obsidian-deep/95 py-4"
     >
       {/* Left/right subtle fade masks */}
       <div
@@ -65,7 +65,7 @@ export function HorologyMarquee() {
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? t.home.marquee.resume : t.home.marquee.pause}
-        className="absolute right-3 top-1/2 z-20 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center border border-white/15 bg-obsidian/90 text-ivory-soft backdrop-blur-sm transition-colors hover:border-gold hover:text-gold sm:right-5"
+        className="absolute right-3 top-1/2 z-20 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center border border-black/15 bg-obsidian/90 text-ivory-soft backdrop-blur-sm transition-colors hover:border-gold hover:text-gold sm:right-5"
       >
         {paused ? (
           <Play className="h-3 w-3" aria-hidden="true" />

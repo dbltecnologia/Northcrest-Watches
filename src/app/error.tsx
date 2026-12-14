@@ -43,7 +43,7 @@ export default function ErrorPage({
           </button>
           <Link
             href="/"
-            className="inline-flex min-h-[48px] items-center justify-center border border-white/25 px-7 text-sm font-semibold uppercase tracking-[0.14em] text-ivory transition-colors hover:border-gold hover:text-gold"
+            className="inline-flex min-h-[48px] items-center justify-center border border-black/25 px-7 text-sm font-semibold uppercase tracking-[0.14em] text-ivory transition-colors hover:border-gold hover:text-gold"
           >
             {t.chrome.error.returnHome}
           </Link>

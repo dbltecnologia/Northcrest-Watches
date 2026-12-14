@@ -152,15 +152,15 @@ export default async function WatchDetailPage({
               <span
                 className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${
                   watch.status === "AVAILABLE"
-                    ? "border-emerald-400/30 bg-emerald-950/45 text-emerald-300"
+                    ? "border-emerald-600/30 bg-emerald-50 text-emerald-700"
                     : watch.status === "RESERVED"
-                    ? "border-amber-400/35 bg-amber-950/45 text-amber-200"
-                    : "border-white/20 bg-white/5 text-ivory-soft"
+                    ? "border-amber-600/35 bg-amber-50 text-amber-800"
+                    : "border-black/20 bg-black/5 text-ivory-soft"
                 }`}
               >
                 {watch.status === "AVAILABLE" && (
                   <span
-                    className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-400"
+                    className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-500"
                     aria-hidden="true"
                   />
                 )}
@@ -190,7 +190,7 @@ export default async function WatchDetailPage({
             </div>
 
             {/* Price & Wire Transparency Block (Bob's Watches / Wrist Aficionado standard) */}
-            <div className="mt-6 border-y border-white/10 py-5">
+            <div className="mt-6 border-y border-black/10 py-5">
               <div className="flex items-baseline gap-2.5">
                 <span className="font-serif text-4xl font-medium text-ivory tabular-nums sm:text-[2.85rem]">
                   {formatUsd(watch.priceUsd)}
@@ -218,7 +218,7 @@ export default async function WatchDetailPage({
                 ].map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-2 border border-white/10 bg-obsidian-light/70 px-3 py-2.5 leading-snug"
+                    className="flex items-center gap-2 border border-black/10 bg-obsidian-light/70 px-3 py-2.5 leading-snug"
                   >
                     <Check className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
                     <span>{item}</span>
@@ -244,7 +244,7 @@ export default async function WatchDetailPage({
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-[50px] w-full cursor-not-allowed items-center justify-center border border-white/15 bg-white/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-soft sm:w-auto"
+                  className="inline-flex min-h-[50px] w-full cursor-not-allowed items-center justify-center border border-black/15 bg-black/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-soft sm:w-auto"
                 >
                   {watch.status === "RESERVED" ? t.watch.status.currentlyReserved : t.watch.status.sold}
                 </button>
@@ -252,7 +252,7 @@ export default async function WatchDetailPage({
 
               <Link
                 href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
-                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 whitespace-nowrap border border-white/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 whitespace-nowrap border border-black/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
               >
                 <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {t.watch.actions.inquireViewing}
@@ -265,7 +265,7 @@ export default async function WatchDetailPage({
                   href={waUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-emerald-400/30 bg-emerald-950/25 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-200 transition-colors hover:border-emerald-300 sm:w-auto"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-emerald-600/30 bg-emerald-50 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800 transition-colors hover:border-emerald-600 sm:w-auto"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   {t.watch.actions.whatsapp}
@@ -282,7 +282,7 @@ export default async function WatchDetailPage({
                 </span>
                 <span className="text-[10px] text-ivory-soft/75">{t.watch.trust.authenticNote}</span>
               </div>
-              <div className="flex flex-col items-center gap-1.5 border-x border-white/10 px-1">
+              <div className="flex flex-col items-center gap-1.5 border-x border-black/10 px-1">
                 <Truck className="h-4 w-4 text-gold" aria-hidden="true" />
                 <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory">
                   {t.watch.trust.insuredTitle}
@@ -307,11 +307,11 @@ export default async function WatchDetailPage({
                 </h2>
               </div>
 
-              <dl className="mt-4 divide-y divide-white/10 border-y border-white/15 text-sm">
+              <dl className="mt-4 divide-y divide-black/10 border-y border-black/15 text-sm">
                 {specs.map(([label, value, highlight]) => (
                   <div
                     key={label}
-                    className="flex items-baseline justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-white/[0.02] hover:px-2"
+                    className="flex items-baseline justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-black/[0.02] hover:px-2"
                   >
                     <dt className="text-xs uppercase tracking-[0.15em] text-ivory-soft">{label}</dt>
                     <dd
@@ -328,14 +328,14 @@ export default async function WatchDetailPage({
 
             {/* Provenance document: the photo showing the dated warranty card, framed like an archive print */}
             {cardImage && (
-              <figure className="mt-10 border border-white/10 bg-obsidian-light/60 p-4 sm:p-5">
+              <figure className="mt-10 border border-black/10 bg-obsidian-light/60 p-4 sm:p-5">
                 <div className="flex items-center gap-3">
                   <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
                     {t.watch.provenance.eyebrow}
                   </p>
                 </div>
-                <div className="relative mt-4 border border-gold/25 bg-[#efe9de] p-2 shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] sm:p-3">
+                <div className="relative mt-4 border border-gold/25 bg-[#f5f3ee] p-2 shadow-[0_24px_48px_-28px_rgba(0,0,0,0.16)] sm:p-3">
                   <img
                     src={cardImage.url}
                     alt={cardImage.caption || fmt(t.watch.provenance.cardAlt, { title })}
@@ -344,7 +344,7 @@ export default async function WatchDetailPage({
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute right-4 top-4 border border-obsidian/30 bg-[#efe9de]/90 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-obsidian sm:right-5 sm:top-5"
+                    className="absolute right-4 top-4 border border-black/30 bg-[#f5f3ee]/90 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-ivory sm:right-5 sm:top-5"
                   >
                     {fmt(t.watch.provenance.cardStamp, { date: watch.cardDate })}
                   </span>
@@ -359,7 +359,7 @@ export default async function WatchDetailPage({
             )}
 
             {/* Editorial Details Accordions (A Collected Man / EWC pattern, zero JS) */}
-            <div className="mt-8 divide-y divide-white/10 border-b border-white/15">
+            <div className="mt-8 divide-y divide-black/10 border-b border-black/15">
               <details className="boutique-accordion group py-4" open>
                 <summary className="flex cursor-pointer items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:text-gold">
                   <span>{t.watch.details.conditionTitle}</span>

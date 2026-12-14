@@ -86,7 +86,7 @@ export function EditorialCarousel({
               type="button"
               onClick={() => scrollToIndex(activeIdx - 1)}
               aria-label={t.home.editorial.prev}
-              className="inline-flex h-10 w-10 items-center justify-center border border-white/15 bg-obsidian-light text-ivory transition-colors hover:border-gold hover:text-gold active:scale-95"
+              className="inline-flex h-10 w-10 items-center justify-center border border-black/15 bg-obsidian-light text-ivory transition-colors hover:border-gold hover:text-gold active:scale-95"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -94,7 +94,7 @@ export function EditorialCarousel({
               type="button"
               onClick={() => scrollToIndex(activeIdx + 1)}
               aria-label={t.home.editorial.next}
-              className="inline-flex h-10 w-10 items-center justify-center border border-white/15 bg-obsidian-light text-ivory transition-colors hover:border-gold hover:text-gold active:scale-95"
+              className="inline-flex h-10 w-10 items-center justify-center border border-black/15 bg-obsidian-light text-ivory transition-colors hover:border-gold hover:text-gold active:scale-95"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -114,7 +114,7 @@ export function EditorialCarousel({
         {images.map((frame, i) => (
           <article
             key={`${frame.url}-${i}`}
-            className="lookbook-slide group relative w-[86%] shrink-0 snap-center overflow-hidden border border-white/15 bg-obsidian-light transition-colors duration-300 hover:border-gold/55 sm:w-[58%] lg:w-[42%]"
+            className="lookbook-slide group relative w-[86%] shrink-0 snap-center overflow-hidden border border-black/15 bg-obsidian-light transition-colors duration-300 hover:border-gold/55 sm:w-[58%] lg:w-[42%]"
           >
             <Link href={`/watches/${watchSlug}`} className="block">
               <div className="relative aspect-[4/3] overflow-hidden bg-obsidian-deep">
@@ -131,13 +131,13 @@ export function EditorialCarousel({
                 <span className="absolute left-3.5 top-3.5 border border-gold/35 bg-obsidian/75 px-2.5 py-1 font-serif text-xs italic text-gold backdrop-blur-sm tabular-nums">
                   0{i + 1}
                 </span>
-                <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1 border border-white/20 bg-obsidian/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory backdrop-blur-sm transition-colors group-hover:border-gold group-hover:text-gold">
+                <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1 border border-black/20 bg-obsidian/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory backdrop-blur-sm transition-colors group-hover:border-gold group-hover:text-gold">
                   {t.home.editorial.inspect}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </div>
 
-              <div className="border-t border-white/10 p-5">
+              <div className="border-t border-black/10 p-5">
                 <p className="font-serif text-xl font-normal text-ivory transition-colors group-hover:text-gold">
                   {frame.caption || fmt(t.home.editorial.detail, { n: `0${i + 1}` })}
                 </p>

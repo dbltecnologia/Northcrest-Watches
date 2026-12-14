@@ -8,7 +8,7 @@ export async function PrivateViewingCta({ imageUrl }: { imageUrl?: string }) {
   return (
     <section
       aria-labelledby="private-viewing-heading"
-      className="relative isolate overflow-clip border-t border-white/10"
+      className="relative isolate overflow-clip border-t border-black/10"
     >
       {imageUrl && (
         <img
@@ -53,7 +53,7 @@ export async function PrivateViewingCta({ imageUrl }: { imageUrl?: string }) {
           </Link>
           <Link
             href="/#collection"
-            className="group inline-flex min-h-[50px] items-center justify-center gap-2 border border-white/25 bg-obsidian/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
+            className="group inline-flex min-h-[50px] items-center justify-center gap-2 border border-black/25 bg-obsidian/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
           >
             {t.home.viewing.explore}
             <ArrowRight

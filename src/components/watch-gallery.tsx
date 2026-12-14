@@ -102,8 +102,8 @@ export function WatchGallery({
 
   if (count === 0) {
     return (
-      <figure className="overflow-hidden border border-white/15 bg-obsidian-light shadow-boutique">
-        <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_center,#1a2b34_0%,#0d171d_72%)] px-6 text-center">
+      <figure className="overflow-hidden border border-black/15 bg-obsidian-light shadow-boutique">
+        <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_center,#ffffff_0%,#f3f0ea_72%)] px-6 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/40 bg-obsidian/40">
             <Camera className="h-7 w-7 text-gold/85" aria-hidden="true" />
           </span>
@@ -112,7 +112,7 @@ export function WatchGallery({
             {t.emptyBody}
           </p>
         </div>
-        <figcaption className="border-t border-white/10 px-4 py-3 text-xs uppercase tracking-[0.14em] text-ivory-soft">
+        <figcaption className="border-t border-black/10 px-4 py-3 text-xs uppercase tracking-[0.14em] text-ivory-soft">
           {title}
         </figcaption>
       </figure>
@@ -123,12 +123,12 @@ export function WatchGallery({
 
   return (
     <div>
-      <figure className="relative overflow-hidden border border-white/15 bg-obsidian-light shadow-boutique">
+      <figure className="relative overflow-hidden border border-black/15 bg-obsidian-light shadow-boutique">
         {/* Subtle horological corner brackets (top corners only so bottom controls never collide) */}
         <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 z-20 h-3 w-3 border-l border-t border-gold/55" />
         <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 z-20 h-3 w-3 border-r border-t border-gold/55" />
 
-        <div className="relative bg-[radial-gradient(circle_at_50%_42%,#1c2e38_0%,#0d171c_74%)]">
+        <div className="relative bg-[radial-gradient(circle_at_50%_42%,#ffffff_0%,#f3f0ea_74%)]">
           <button
             ref={(node) => {
               triggerRef.current = node;
@@ -155,7 +155,7 @@ export function WatchGallery({
             {loupeEnabled && loupe.visible && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute hidden overflow-hidden rounded-full border border-gold/80 bg-[#0e1920] shadow-[0_14px_38px_rgba(0,0,0,0.85),inset_0_0_0_1px_rgba(255,255,255,0.2)] sm:block"
+                className="pointer-events-none absolute hidden overflow-hidden rounded-full border border-gold/80 bg-[#f3f0ea] shadow-[0_14px_38px_rgba(0,0,0,0.16),inset_0_0_0_1px_rgba(255,255,255,0.2)] sm:block"
                 style={{
                   width: LOUPE_SIZE,
                   height: LOUPE_SIZE,
@@ -178,7 +178,7 @@ export function WatchGallery({
               </span>
             )}
 
-            <span className="pointer-events-none absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 border border-white/20 bg-obsidian/85 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft backdrop-blur-sm transition-colors group-hover:border-gold/70 group-hover:text-gold">
+            <span className="pointer-events-none absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 border border-black/20 bg-obsidian/85 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft backdrop-blur-sm transition-colors group-hover:border-gold/70 group-hover:text-gold">
               <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
               {t.fullInspect}
             </span>
@@ -195,7 +195,7 @@ export function WatchGallery({
             className={`absolute left-3.5 top-3.5 z-20 hidden items-center gap-1.5 border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur-sm transition-colors sm:inline-flex ${
               loupeEnabled
                 ? "border-gold/55 bg-obsidian/85 text-gold"
-                : "border-white/15 bg-obsidian/70 text-ivory-soft hover:border-white/35 hover:text-ivory"
+                : "border-black/15 bg-obsidian/70 text-ivory-soft hover:border-black/35 hover:text-ivory"
             }`}
           >
             <Eye className="h-3 w-3" aria-hidden="true" />
@@ -208,7 +208,7 @@ export function WatchGallery({
                 type="button"
                 onClick={showPrev}
                 aria-label={t.previous}
-                className="absolute left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/15 bg-obsidian/80 text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-95 sm:inline-flex"
+                className="absolute left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center border border-black/15 bg-obsidian/80 text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-95 sm:inline-flex"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -216,7 +216,7 @@ export function WatchGallery({
                 type="button"
                 onClick={showNext}
                 aria-label={t.next}
-                className="absolute right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/15 bg-obsidian/80 text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-95 sm:inline-flex"
+                className="absolute right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center border border-black/15 bg-obsidian/80 text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-95 sm:inline-flex"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -226,7 +226,7 @@ export function WatchGallery({
 
         <figcaption
           aria-live="polite"
-          className="flex items-center justify-between gap-4 border-t border-white/10 bg-obsidian-deep/80 px-4 py-3 text-xs sm:px-5"
+          className="flex items-center justify-between gap-4 border-t border-black/10 bg-obsidian-deep/80 px-4 py-3 text-xs sm:px-5"
         >
           <span className="text-ivory-soft">{current.caption}</span>
           {count > 1 && (
@@ -254,7 +254,7 @@ export function WatchGallery({
                 className={`group overflow-hidden border bg-obsidian-light p-1 transition-all duration-300 ${
                   selected
                     ? "border-gold opacity-100 ring-1 ring-gold/60"
-                    : "border-white/15 opacity-60 hover:border-gold/45 hover:opacity-100"
+                    : "border-black/15 opacity-60 hover:border-gold/45 hover:opacity-100"
                 }`}
               >
                 <img
@@ -274,10 +274,10 @@ export function WatchGallery({
           role="dialog"
           aria-modal="true"
           aria-label={fmt(t.dialog, { title, n: activeIdx + 1, total: count })}
-          className="fixed inset-0 z-50 flex flex-col bg-[#050a0c]/95 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col bg-[#ffffff]/95 backdrop-blur-md"
           onClick={closeLightbox}
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 text-ivory-soft sm:px-8">
+          <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3.5 text-ivory-soft sm:px-8">
             <div className="min-w-0">
               <p className="truncate font-serif text-base text-ivory sm:text-lg">{title}</p>
               <p className="text-[11px] uppercase tracking-[0.18em] text-gold tabular-nums">
@@ -293,7 +293,7 @@ export function WatchGallery({
                 }}
                 aria-pressed={lightboxZoomed}
                 aria-label={lightboxZoomed ? t.resetZoom : t.zoomIn}
-                className="inline-flex h-11 items-center gap-1.5 border border-white/20 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:border-gold hover:text-gold"
+                className="inline-flex h-11 items-center gap-1.5 border border-black/20 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:border-gold hover:text-gold"
               >
                 {lightboxZoomed ? (
                   <>
@@ -312,7 +312,7 @@ export function WatchGallery({
                 type="button"
                 onClick={closeLightbox}
                 aria-label={t.closeZoom}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/20 text-ivory transition-colors hover:border-gold hover:text-gold"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-black/20 text-ivory transition-colors hover:border-gold hover:text-gold"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -349,7 +349,7 @@ export function WatchGallery({
                     showPrev();
                   }}
                   aria-label={t.previous}
-                  className="fixed left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/20 bg-obsidian/85 text-ivory transition-colors hover:border-gold hover:text-gold sm:left-5"
+                  className="fixed left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-black/20 bg-obsidian/85 text-ivory transition-colors hover:border-gold hover:text-gold sm:left-5"
                 >
                   <ChevronLeft className="h-6 w-6" aria-hidden="true" />
                 </button>
@@ -360,7 +360,7 @@ export function WatchGallery({
                     showNext();
                   }}
                   aria-label={t.next}
-                  className="fixed right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/20 bg-obsidian/85 text-ivory transition-colors hover:border-gold hover:text-gold sm:right-5"
+                  className="fixed right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-black/20 bg-obsidian/85 text-ivory transition-colors hover:border-gold hover:text-gold sm:right-5"
                 >
                   <ChevronRight className="h-6 w-6" aria-hidden="true" />
                 </button>
@@ -369,7 +369,7 @@ export function WatchGallery({
           </div>
 
           <div
-            className="border-t border-white/10 bg-obsidian-deep/90 px-4 py-3.5 sm:px-6"
+            className="border-t border-black/10 bg-obsidian-deep/90 px-4 py-3.5 sm:px-6"
             onClick={(e) => e.stopPropagation()}
           >
             {current.caption && (
@@ -389,7 +389,7 @@ export function WatchGallery({
                     className={`h-12 w-12 overflow-hidden border p-0.5 transition-all ${
                       idx === activeIdx
                         ? "border-gold opacity-100"
-                        : "border-white/15 opacity-55 hover:opacity-100"
+                        : "border-black/15 opacity-55 hover:opacity-100"
                     }`}
                   >
                     <img src={img.url} alt="" className="h-full w-full object-cover" />

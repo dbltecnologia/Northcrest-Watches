@@ -113,7 +113,7 @@ export function HeroShowcase({
       {/* Seamless studio vignette blending photography into obsidian */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-obsidian via-obsidian/15 to-obsidian/25 lg:bg-gradient-to-r lg:from-[#0c161c] lg:via-[#0c161c]/15 lg:to-transparent"
+        className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-obsidian via-obsidian/15 to-obsidian/25 lg:bg-gradient-to-r lg:from-[#f5f3ee] lg:via-[#f5f3ee]/15 lg:to-transparent"
       />
 
       {/* Studio vignette + analogue grain for a photographed-in-salon finish */}
@@ -133,7 +133,7 @@ export function HeroShowcase({
             type="button"
             onClick={goPrev}
             aria-label={t.home.showcase.prev}
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
+            className="inline-flex h-9 w-9 items-center justify-center border border-black/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -141,7 +141,7 @@ export function HeroShowcase({
             type="button"
             onClick={goNext}
             aria-label={t.home.showcase.next}
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
+            className="inline-flex h-9 w-9 items-center justify-center border border-black/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -149,7 +149,7 @@ export function HeroShowcase({
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? t.home.showcase.play : t.home.showcase.pause}
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 bg-obsidian/70 text-gold backdrop-blur-md transition-colors hover:border-gold hover:bg-obsidian/90"
+            className="inline-flex h-9 w-9 items-center justify-center border border-black/20 bg-obsidian/70 text-gold backdrop-blur-md transition-colors hover:border-gold hover:bg-obsidian/90"
           >
             {paused ? (
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -205,7 +205,7 @@ export function HeroShowcase({
                   onClick={() => setActive(idx)}
                   className="group py-1.5 text-left"
                 >
-                  <span className="relative block h-[2px] w-full overflow-hidden bg-white/15">
+                  <span className="relative block h-[2px] w-full overflow-hidden bg-black/15">
                     {isPast && <span className="absolute inset-0 bg-gold/75" />}
                     {isCurrent && (
                       <span

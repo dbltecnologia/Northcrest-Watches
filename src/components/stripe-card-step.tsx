@@ -74,7 +74,7 @@ export function StripeCardStep({
         const stripe = window.Stripe(publishableKey);
         const elements = stripe.elements({
           clientSecret,
-          appearance: { theme: "night", variables: { colorPrimary: "#dfba83", borderRadius: "0px" } },
+          appearance: { theme: "stripe", variables: { colorPrimary: "#8a682c", borderRadius: "0px" } },
         });
         element = elements.create("payment");
         element.mount(mountRef.current);
@@ -127,7 +127,7 @@ export function StripeCardStep({
       </p>
       <div ref={mountRef} className="mt-4 min-h-[120px]" />
       {error && (
-        <p role="alert" className="mt-3 border border-red-400/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="mt-3 border border-red-500/50 bg-red-50 px-3 py-2 text-sm text-red-800">
           {error}
         </p>
       )}

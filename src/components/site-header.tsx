@@ -39,9 +39,9 @@ export function SiteHeader() {
   const t = useMessages();
   return (
     // On sm+ the header sticks at -1.75rem: the assurance strip scrolls away and only the nav stays pinned.
-    <header className="sticky top-0 z-40 border-b border-white/10 sm:-top-7 bg-obsidian/95 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-black/10 sm:-top-7 bg-obsidian/95 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.16)] backdrop-blur-md">
       {/* Discreet top boutique assurance bar (Wrist Aficionado / 1916 Co. standard) */}
-      <div className="hidden h-7 border-b border-white/[0.07] bg-obsidian-deep/95 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-ivory-soft/80 sm:block">
+      <div className="hidden h-7 border-b border-black/[0.07] bg-obsidian-deep/95 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-ivory-soft/80 sm:block">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-center gap-5 px-6">
           <span>{t.chrome.assurance.fullSets}</span>
           <span className="text-gold/50" aria-hidden="true">·</span>

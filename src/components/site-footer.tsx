@@ -20,7 +20,7 @@ export async function SiteFooter({ settings }: { settings: StoreSettings }) {
   ].filter((c): c is { label: string; icon: typeof Mail; href: string; text: string; external: boolean } => Boolean(c));
 
   return (
-    <footer className="relative border-t border-white/10 bg-obsidian-deep text-ivory-soft">
+    <footer className="relative border-t border-black/10 bg-obsidian-deep text-ivory-soft">
       <div className="boutique-hairline h-px w-full" aria-hidden="true" />
 
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-16">
@@ -62,7 +62,7 @@ export async function SiteFooter({ settings }: { settings: StoreSettings }) {
                     key={label}
                     href={href}
                     {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="group border border-white/10 bg-obsidian-light/80 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45 hover:shadow-gold-soft"
+                    className="group border border-black/10 bg-obsidian-light/80 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45 hover:shadow-gold-soft"
                   >
                     <span className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.16em] text-gold">
                       <span className="inline-flex items-center gap-2">
@@ -83,7 +83,7 @@ export async function SiteFooter({ settings }: { settings: StoreSettings }) {
             ) : (
               <Link
                 href="/contact"
-                className="group mt-5 flex flex-col gap-4 border border-white/10 bg-obsidian-light/80 p-6 transition-all duration-300 hover:border-gold/45 hover:shadow-gold-soft sm:flex-row sm:items-center sm:justify-between"
+                className="group mt-5 flex flex-col gap-4 border border-black/10 bg-obsidian-light/80 p-6 transition-all duration-300 hover:border-gold/45 hover:shadow-gold-soft sm:flex-row sm:items-center sm:justify-between"
               >
                 <span>
                   <span className="block font-serif text-2xl text-ivory">
@@ -105,7 +105,7 @@ export async function SiteFooter({ settings }: { settings: StoreSettings }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-ivory-soft/70">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-6 text-xs text-ivory-soft/70">
           <span>
             {fmt(t.chrome.footer.rights, { year: new Date().getFullYear(), entity: settings.legalEntity })}
           </span>

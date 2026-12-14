@@ -39,9 +39,9 @@ export function MobileMenu() {
             role="dialog"
             aria-modal="true"
             aria-label={t.chrome.mobile.dialogLabel}
-            className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col bg-[#070e11] lg:hidden"
+            className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col bg-obsidian lg:hidden"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-black/10 px-5 py-4">
               <span className="font-serif text-base font-medium tracking-[0.18em] text-ivory">
                 NORTHCREST <span className="text-gold">WATCHES</span>
               </span>
@@ -49,7 +49,7 @@ export function MobileMenu() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t.chrome.mobile.close}
-                className="inline-flex h-10 w-10 items-center justify-center border border-white/20 text-ivory transition-colors hover:border-gold hover:text-gold"
+                className="inline-flex h-10 w-10 items-center justify-center border border-black/20 text-ivory transition-colors hover:border-gold hover:text-gold"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -62,7 +62,7 @@ export function MobileMenu() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
                 {t.chrome.mobile.eyebrow}
               </p>
-              <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+              <ul className="mt-5 divide-y divide-black/10 border-y border-black/10">
                 {MOBILE_LINKS.map((item) => (
                   <li key={item.href}>
                     <Link
@@ -86,7 +86,7 @@ export function MobileMenu() {
               </ul>
             </nav>
 
-            <div className="border-t border-white/10 bg-obsidian px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="border-t border-black/10 bg-obsidian px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <div className="flex items-center gap-2.5 text-xs text-ivory-soft">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
                 <span>
@@ -107,7 +107,7 @@ export function MobileMenu() {
         aria-label={t.chrome.mobile.open}
         aria-expanded={open}
         aria-controls="mobile-boutique-drawer"
-        className="inline-flex h-10 w-10 items-center justify-center border border-white/15 text-ivory transition-colors hover:border-gold hover:text-gold lg:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center border border-black/15 text-ivory transition-colors hover:border-gold hover:text-gold lg:hidden"
       >
         <Menu className="h-4 w-4" aria-hidden="true" />
       </button>
