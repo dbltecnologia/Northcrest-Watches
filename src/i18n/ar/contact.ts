@@ -36,6 +36,14 @@ export const contact: typeof En = {
     sentTitle: "تم استلام استفسارك",
     sentBody:
       "شكرًا لك، {name}. استلم فريق الكونسيرج في Northcrest Watches رسالتك وسيردّ عليك قريبًا.",
+    type: "نوع الاستفسار",
+    types: {
+      general: "استفسار عام",
+      buy: "شراء ساعة",
+      sell: "بيع ساعة",
+      consignment: "البيع بالأمانة",
+      source: "البحث عن ساعة",
+    },
     sendAnother: "إرسال رسالة أخرى",
   },
 };

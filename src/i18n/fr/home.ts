@@ -150,6 +150,30 @@ export const home: typeof En = {
       },
     ],
   },
+  services: {
+    eyebrow: "Services clients privés",
+    title: "Acheter, vendre, rechercher, confier",
+    buySell: {
+      title: "Achat et vente",
+      body: "Vous envisagez une prochaine acquisition ou la vente d'une pièce ? Commencez par un échange confidentiel.",
+      link: "Faire une demande",
+    },
+    sourcing: {
+      title: "Recherche de montres",
+      body: "Indiquez-nous la référence recherchée. Nous étudierons la disponibilité et les pistes de recherche.",
+      link: "Rechercher une montre",
+    },
+    consignment: {
+      title: "Dépôt-vente",
+      body: "Un accompagnement personnel pour les propriétaires souhaitant présenter une montre à notre réseau de collectionneurs.",
+      link: "Parler du dépôt-vente",
+    },
+    care: {
+      title: "Authenticité et soin",
+      body: "L'état, la provenance et les documents sont examinés et consignés pour chaque montre.",
+      link: "Poser une question",
+    },
+  },
   viewing: {
     eyebrow: "Sur rendez-vous",
     titleBefore: "Organisez une ",

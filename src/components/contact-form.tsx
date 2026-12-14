@@ -5,12 +5,15 @@ import { CheckCircle2 } from "lucide-react";
 import { HoneypotField, resetTurnstile, TurnstileWidget } from "./form-guards";
 import { fmt } from "@/i18n/config";
 import { useMessages } from "@/i18n/provider";
+import { INQUIRY_TYPES, type InquiryType } from "@/lib/types";
 
 export function ContactForm({
   defaultWatchTitle,
   defaultWatchReference,
+  defaultType,
   turnstileSiteKey,
 }: {
+  defaultType?: InquiryType;
   defaultWatchTitle?: string;
   defaultWatchReference?: string;
   turnstileSiteKey?: string;
@@ -19,6 +22,14 @@ export function ContactForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [type, setType] = useState<InquiryType>(defaultType ?? (defaultWatchTitle ? "BUY" : "GENERAL"));
+  const typeLabel: Record<InquiryType, string> = {
+    GENERAL: t.types.general,
+    BUY: t.types.buy,
+    SELL: t.types.sell,
+    CONSIGNMENT: t.types.consignment,
+    SOURCE: t.types.source,
+  };
   const [message, setMessage] = useState(
     defaultWatchTitle
       ? defaultWatchReference
@@ -48,6 +59,7 @@ export function ContactForm({
           name,
           email,
           phone,
+          type,
           watchTitle: defaultWatchTitle,
           watchReference: defaultWatchReference,
           message,
@@ -180,6 +192,25 @@ export function ContactForm({
             placeholder="+1 (305) 555-0199"
           />
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="inq-type" className="mb-1.5 block text-xs uppercase tracking-wider text-ivory-soft">
+          {t.type}
+        </label>
+        <select
+          id="inq-type"
+          name="type"
+          value={type}
+          onChange={(e) => setType(e.target.value as InquiryType)}
+          className="w-full border border-black/20 bg-obsidian px-3.5 py-2.5 text-sm text-ivory focus:border-gold focus:outline-none"
+        >
+          {INQUIRY_TYPES.map((value) => (
+            <option key={value} value={value}>
+              {typeLabel[value]}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>

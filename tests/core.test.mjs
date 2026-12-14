@@ -287,3 +287,21 @@ test("isStripeCheckoutEnabled requires both secret and publishable keys", () => 
     else process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = prevPub;
   }
 });
+
+test("consignment record is stored apart from the public watch data", async () => {
+  await store.setConsignment(WATCH_ID, {
+    ownerName: "Private Owner",
+    ownerContact: "owner@example.com",
+    ownerPayoutUsd: 15000,
+    commissionPercent: 20,
+    receivedDate: "2026-12-01",
+    agreementRef: "CA-001",
+  });
+  const data = await store.readStore();
+  assert.equal(data.consignments[WATCH_ID].ownerPayoutUsd, 15000);
+  // Watch objects go to the storefront; the owner's data must not travel with them.
+  assert.ok(!JSON.stringify(data.watches).includes("Private Owner"));
+
+  await store.setConsignment(WATCH_ID, null);
+  assert.equal((await store.readStore()).consignments[WATCH_ID], undefined);
+});

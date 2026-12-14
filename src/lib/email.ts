@@ -1,4 +1,4 @@
-import type { EmailLogEntry, Inquiry, Order, OrderStatus, StoreSettings } from "./types";
+import type { EmailLogEntry, Inquiry, InquiryType, Order, OrderStatus, StoreSettings } from "./types";
 import { formatUsd } from "./format";
 import { signedInvoicePath } from "./auth";
 import { generateInvoicePdf, invoiceFileName } from "./invoice-pdf";
@@ -342,6 +342,14 @@ export async function resendOrderEmail(
 }
 
 /** Owner alert for a new Contact Us message. */
+const INQUIRY_TYPE_LABEL: Record<InquiryType, string> = {
+  GENERAL: "General inquiry",
+  BUY: "Purchase a watch",
+  SELL: "Sell a watch",
+  CONSIGNMENT: "Consignment",
+  SOURCE: "Source a watch",
+};
+
 export async function sendNewInquiryEmail(inquiry: Inquiry, settings: StoreSettings): Promise<void> {
   const admin = adminRecipient(settings);
   if (!admin) {
@@ -359,6 +367,7 @@ export async function sendNewInquiryEmail(inquiry: Inquiry, settings: StoreSetti
     replyTo: inquiry.email,
     html: layout(`
 <p>New message from the Contact Us form.</p>
+<p style="font-size:14px">Type: ${INQUIRY_TYPE_LABEL[inquiry.type ?? "GENERAL"]}</p>
 <p style="font-size:14px">${escapeHtml(inquiry.name)} · ${escapeHtml(inquiry.email)}${
       inquiry.phone ? ` · ${escapeHtml(inquiry.phone)}` : ""
     }</p>

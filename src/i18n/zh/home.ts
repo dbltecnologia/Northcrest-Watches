@@ -147,6 +147,30 @@ export const home: typeof En = {
       },
     ],
   },
+  services: {
+    eyebrow: "私人客户服务",
+    title: "购买、出售、寻表、寄售",
+    buySell: {
+      title: "购买与出售",
+      body: "正在考虑下一次购藏，或出售您的腕表？从一次保密的沟通开始。",
+      link: "开始咨询",
+    },
+    sourcing: {
+      title: "寻表服务",
+      body: "告诉我们您想要的型号，我们将与您讨论货源与寻表方案。",
+      link: "寻找腕表",
+    },
+    consignment: {
+      title: "寄售",
+      body: "为希望向我们的藏家网络展示腕表的表主提供专属流程。",
+      link: "咨询寄售",
+    },
+    care: {
+      title: "真伪与养护",
+      body: "每一枚腕表的品相、来源与文件均经审核并记录在案。",
+      link: "提出问题",
+    },
+  },
   viewing: {
     eyebrow: "仅限预约",
     titleBefore: "预约",

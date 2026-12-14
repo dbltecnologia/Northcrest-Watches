@@ -19,7 +19,9 @@ import {
   Mail,
 } from "lucide-react";
 import type {
+  Consignment,
   Inquiry,
+  InquiryType,
   Order,
   OrderStatus,
   StoreData,
@@ -53,6 +55,22 @@ const EMPTY_WATCH = {
   status: "AVAILABLE" as WatchStatus,
   featured: false,
   images: [] as WatchImage[],
+  // Consignment (private; never shown on the storefront)
+  consigned: false,
+  ownerName: "",
+  ownerContact: "",
+  ownerPayoutUsd: "",
+  commissionPercent: "",
+  receivedDate: "",
+  agreementRef: "",
+};
+
+const INQUIRY_TYPE_LABEL: Record<InquiryType, string> = {
+  GENERAL: "General",
+  BUY: "Purchase",
+  SELL: "Sell",
+  CONSIGNMENT: "Consignment",
+  SOURCE: "Sourcing",
 };
 
 const INPUT =
@@ -130,6 +148,9 @@ export function AdminDashboard({
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("watches");
   const [watches, setWatches] = useState<Watch[]>(initialData.watches);
+  const [consignments, setConsignments] = useState<Record<string, Consignment>>(
+    initialData.consignments ?? {}
+  );
   const [orders, setOrders] = useState<Order[]>(initialData.orders);
   const [inquiries, setInquiries] = useState<Inquiry[]>(initialData.inquiries);
   const [settings, setSettings] = useState<StoreSettings>(initialData.settings);
@@ -175,7 +196,15 @@ export function AdminDashboard({
   }
 
   function startEditWatch(w: Watch) {
+    const c = consignments[w.id];
     setEditingWatch({
+      consigned: !!c,
+      ownerName: c?.ownerName ?? "",
+      ownerContact: c?.ownerContact ?? "",
+      ownerPayoutUsd: c ? String(c.ownerPayoutUsd) : "",
+      commissionPercent: c ? String(c.commissionPercent) : "",
+      receivedDate: c?.receivedDate ?? "",
+      agreementRef: c?.agreementRef ?? "",
       id: w.id,
       slug: w.slug,
       brand: w.brand,
@@ -243,6 +272,16 @@ export function AdminDashboard({
         body: JSON.stringify({
           ...editingWatch,
           priceUsd: Number(editingWatch.priceUsd),
+          consignment: editingWatch.consigned
+            ? {
+                ownerName: editingWatch.ownerName,
+                ownerContact: editingWatch.ownerContact,
+                ownerPayoutUsd: Number(editingWatch.ownerPayoutUsd),
+                commissionPercent: Number(editingWatch.commissionPercent),
+                receivedDate: editingWatch.receivedDate,
+                agreementRef: editingWatch.agreementRef,
+              }
+            : null,
         }),
       });
       const data = (await res.json()) as { watch?: Watch; error?: string };
@@ -251,8 +290,12 @@ export function AdminDashboard({
         return;
       }
       const listRes = await fetch("/api/admin/watches");
-      const listData = (await listRes.json()) as { watches: Watch[] };
+      const listData = (await listRes.json()) as {
+        watches: Watch[];
+        consignments: Record<string, Consignment>;
+      };
       setWatches(listData.watches);
+      setConsignments(listData.consignments);
       setEditingWatch(null);
       flash("Timepiece saved.");
     } catch {
@@ -810,6 +853,79 @@ export function AdminDashboard({
                   Feature this timepiece on the homepage hero
                 </label>
 
+                <label className="flex min-h-[44px] items-center gap-3 border border-black/10 bg-obsidian-deep/50 px-3.5 text-sm text-ivory">
+                  <input
+                    type="checkbox"
+                    checked={editingWatch.consigned}
+                    onChange={(e) =>
+                      setEditingWatch({ ...editingWatch, consigned: e.target.checked })
+                    }
+                    className="h-4 w-4 accent-[#141414]"
+                  />
+                  Held on consignment (owner details stay private, never on the storefront)
+                </label>
+
+                {editingWatch.consigned && (
+                  <div className="grid gap-4 border border-black/10 bg-obsidian-deep/50 p-4 sm:grid-cols-2">
+                    <div>
+                      <label className={LABEL}>Owner Name</label>
+                      <input
+                        value={editingWatch.ownerName}
+                        onChange={(e) => setEditingWatch({ ...editingWatch, ownerName: e.target.value })}
+                        className={INPUT}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL}>Owner Contact</label>
+                      <input
+                        value={editingWatch.ownerContact}
+                        onChange={(e) => setEditingWatch({ ...editingWatch, ownerContact: e.target.value })}
+                        className={INPUT}
+                        placeholder="Phone or email"
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL}>Amount Payable to Owner (USD)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={editingWatch.ownerPayoutUsd}
+                        onChange={(e) => setEditingWatch({ ...editingWatch, ownerPayoutUsd: e.target.value })}
+                        className={INPUT}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL}>Northcrest Commission (%)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value={editingWatch.commissionPercent}
+                        onChange={(e) => setEditingWatch({ ...editingWatch, commissionPercent: e.target.value })}
+                        className={INPUT}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL}>Received Date</label>
+                      <input
+                        type="date"
+                        value={editingWatch.receivedDate}
+                        onChange={(e) => setEditingWatch({ ...editingWatch, receivedDate: e.target.value })}
+                        className={INPUT}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL}>Agreement Reference</label>
+                      <input
+                        value={editingWatch.agreementRef}
+                        onChange={(e) => setEditingWatch({ ...editingWatch, agreementRef: e.target.value })}
+                        className={INPUT}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 {/* Photos */}
                 <div className="border-t border-black/10 pt-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
@@ -930,6 +1046,11 @@ export function AdminDashboard({
                             Featured
                           </span>
                         )}
+                        {consignments[w.id] && (
+                          <span className="border border-black/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory">
+                            Consignment
+                          </span>
+                        )}
                       </div>
                       <h3 className="mt-2 break-words font-serif text-lg text-ivory sm:text-xl">
                         {watchDisplayName(w)}
@@ -937,6 +1058,13 @@ export function AdminDashboard({
                       <p className="mt-0.5 text-xs text-ivory-soft">
                         Ref. {w.reference} · {w.images.length} photos
                       </p>
+                      {consignments[w.id] && (
+                        <p className="mt-0.5 break-words text-xs text-ivory-soft">
+                          Owner: {consignments[w.id].ownerName || "—"} · Payable:{" "}
+                          {formatUsd(consignments[w.id].ownerPayoutUsd)} · Commission:{" "}
+                          {consignments[w.id].commissionPercent}%
+                        </p>
+                      )}
                       <p className="[font-variant-numeric:lining-nums_tabular-nums] mt-1.5 font-serif text-lg text-gold">
                         {formatUsd(w.priceUsd)} <span className="font-sans text-[10px] tracking-[0.14em] text-ivory-soft">USD</span>
                       </p>
@@ -1226,6 +1354,9 @@ export function AdminDashboard({
                               New
                             </span>
                           )}
+                          <span className="mr-2 inline-block border border-black/20 px-1.5 py-0.5 align-middle text-[9px] font-semibold uppercase tracking-[0.14em] text-ivory-soft">
+                            {INQUIRY_TYPE_LABEL[inq.type ?? "GENERAL"]}
+                          </span>
                           {inq.name}{" "}
                           <span className="font-normal text-ivory-soft">
                             · {inq.email}

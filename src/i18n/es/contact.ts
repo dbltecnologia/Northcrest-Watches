@@ -36,6 +36,14 @@ export const contact: typeof En = {
     sentTitle: "Consulta recibida",
     sentBody:
       "Gracias, {name}. El equipo de concierge de Northcrest Watches recibió su mensaje y le responderá en breve.",
+    type: "Tipo de consulta",
+    types: {
+      general: "Consulta general",
+      buy: "Comprar un reloj",
+      sell: "Vender un reloj",
+      consignment: "Consignación",
+      source: "Buscar un reloj",
+    },
     sendAnother: "Enviar otro mensaje",
   },
 };

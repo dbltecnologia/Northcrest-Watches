@@ -4,6 +4,7 @@ import { buildInstagramUrl, buildWhatsappUrl, formatUsd, watchDisplayName } from
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactForm } from "@/components/contact-form";
+import { INQUIRY_TYPES } from "@/lib/types";
 import { SpotlightCard } from "@/components/spotlight-card";
 import { fmt } from "@/i18n/config";
 import { getMessages } from "@/i18n/server";
@@ -13,9 +14,10 @@ export const dynamic = "force-dynamic";
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ watch?: string }>;
+  searchParams: Promise<{ watch?: string; type?: string }>;
 }) {
-  const { watch: watchSlug } = await searchParams;
+  const { watch: watchSlug, type: typeParam } = await searchParams;
+  const defaultType = INQUIRY_TYPES.find((v) => v === typeParam?.toUpperCase());
   const [settings, watch, messages] = await Promise.all([
     getSettings(),
     watchSlug ? getWatchBySlug(watchSlug) : Promise.resolve(null),
@@ -162,6 +164,7 @@ export default async function ContactPage({
 
           <div className="lg:col-span-7">
             <ContactForm
+              defaultType={defaultType}
               defaultWatchTitle={watch ? watchDisplayName(watch) : undefined}
               defaultWatchReference={watch?.reference}
               turnstileSiteKey={process.env.TURNSTILE_SITE_KEY}

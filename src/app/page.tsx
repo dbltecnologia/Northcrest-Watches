@@ -1,6 +1,10 @@
 import Link from "next/link";
 import {
+  ArrowLeftRight,
   ArrowRight,
+  Handshake,
+  Search,
+  ShieldCheck,
   ChevronDown,
   Check,
 } from "lucide-react";
@@ -365,6 +369,48 @@ export default async function HomePage() {
             </Reveal>
           </section>
         )}
+
+        {/* Private client services: the house also buys, sources and takes watches on consignment */}
+        <section id="services" aria-labelledby="services-heading" className="border-t border-black/10 bg-obsidian-deep">
+          <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+            <Reveal>
+              <div className="text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-ivory-soft">
+                  {t.home.services.eyebrow}
+                </p>
+                <h2 id="services-heading" className="mt-3 font-serif text-3xl text-ivory sm:text-4xl">
+                  {t.home.services.title}
+                </h2>
+                <span className="mx-auto mt-4 block h-px w-12 bg-ivory" aria-hidden="true" />
+              </div>
+            </Reveal>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {(
+                [
+                  [ArrowLeftRight, t.home.services.buySell, "sell"],
+                  [Search, t.home.services.sourcing, "source"],
+                  [Handshake, t.home.services.consignment, "consignment"],
+                  [ShieldCheck, t.home.services.care, "general"],
+                ] as const
+              ).map(([Icon, item, type], index) => (
+                <Reveal key={type} delayMs={index * 60} className="h-full">
+                  <Link
+                    href={`/contact?type=${type}`}
+                    className="group flex h-full flex-col rounded-lg border border-black/10 bg-obsidian p-6 transition-shadow duration-300 hover:shadow-boutique"
+                  >
+                    <Icon className="h-6 w-6 text-gold" strokeWidth={1.5} aria-hidden="true" />
+                    <h3 className="mt-4 font-serif text-xl text-ivory">{item.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-ivory-soft">{item.body}</p>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-ivory">
+                      {item.link}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                    </span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* The Private Acquisition Process — editorial timeline */}
         <section id="process" aria-labelledby="process-heading" className="border-t border-black/10">
