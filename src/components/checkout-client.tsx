@@ -376,16 +376,18 @@ export function CheckoutClient({
     );
   }
 
-  if (watch.status !== "AVAILABLE") {
+  if (watch.status !== "AVAILABLE" || watch.priceUsd <= 0) {
     return (
       <div className="mx-auto max-w-xl border border-amber-600/35 bg-obsidian-light p-8 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
           {c.unavailable.eyebrow}
         </p>
         <h2 className="mt-2 font-serif text-3xl text-ivory">
-          {fmt(watch.status === "RESERVED" ? c.unavailable.titleReserved : c.unavailable.titleSold, {
-            name: watchDisplayName(watch),
-          })}
+          {watch.status === "AVAILABLE"
+            ? `${watchDisplayName(watch)} — ${t.chrome.priceOnRequest}`
+            : fmt(watch.status === "RESERVED" ? c.unavailable.titleReserved : c.unavailable.titleSold, {
+                name: watchDisplayName(watch),
+              })}
         </h2>
         <p className="mt-3 text-sm text-ivory-soft">
           {c.unavailable.text}

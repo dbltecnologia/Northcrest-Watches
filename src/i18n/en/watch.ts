@@ -2,7 +2,7 @@ export const watch = {
   meta: {
     notFoundTitle: "Timepiece Not Found | Northcrest Watches",
     description:
-      "{name}, Ref. {reference} — {price} USD. {availability}. {condition}. {accessories}. Insured U.S. delivery by Northcrest Trading LLC.",
+      "{name}, Ref. {reference} — {price}. {availability}. {condition}. {accessories}. Insured U.S. delivery by Northcrest Trading LLC.",
   },
   status: {
     available: "Available",
@@ -31,7 +31,7 @@ export const watch = {
     inquire: "Inquire",
     whatsapp: "WhatsApp Concierge About This Watch",
     whatsappMessage:
-      "Hello Northcrest Watches, I am interested in the {watch} (Ref. {reference}) listed at {price} USD.",
+      "Hello Northcrest Watches, I am interested in the {watch} (Ref. {reference}) listed at {price}.",
   },
   trust: {
     authenticTitle: "100% Authentic",

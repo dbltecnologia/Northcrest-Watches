@@ -4,7 +4,7 @@ export const watch: typeof En = {
   meta: {
     notFoundTitle: "Montre introuvable | Northcrest Watches",
     description:
-      "{name}, Réf. {reference} — {price} USD. {availability}. {condition}. {accessories}. Livraison assurée aux États-Unis par Northcrest Trading LLC.",
+      "{name}, Réf. {reference} — {price}. {availability}. {condition}. {accessories}. Livraison assurée aux États-Unis par Northcrest Trading LLC.",
   },
   status: {
     available: "Disponible",
@@ -33,7 +33,7 @@ export const watch: typeof En = {
     inquire: "Se renseigner",
     whatsapp: "Écrire au concierge sur WhatsApp",
     whatsappMessage:
-      "Bonjour Northcrest Watches, je suis intéressé(e) par la {watch} (Réf. {reference}), proposée à {price} USD.",
+      "Bonjour Northcrest Watches, je suis intéressé(e) par la {watch} (Réf. {reference}), proposée à {price}.",
   },
   trust: {
     authenticTitle: "100 % authentique",

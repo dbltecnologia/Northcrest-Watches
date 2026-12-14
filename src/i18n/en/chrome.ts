@@ -6,6 +6,7 @@ export const chrome = {
       "Curated luxury timepieces in the United States. Authenticated watches, insured delivery, and high-value concierge checkout by Northcrest Trading LLC.",
     ogLocale: "en_US",
   },
+  priceOnRequest: "Price on request",
   construction: {
     title: "Website under construction",
     note: "This store is not taking orders yet.",

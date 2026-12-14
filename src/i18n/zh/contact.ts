@@ -11,7 +11,7 @@ export const contact: typeof En = {
     openWhatsapp: "打开 WhatsApp 对话",
     whatsappMessage: "您好，Northcrest Watches，我想咨询贵店的高级腕表系列。",
     whatsappMessageWatch:
-      "您好，Northcrest Watches，我对标价 {price} USD 的 {watch}（型号 {reference}）感兴趣。",
+      "您好，Northcrest Watches，我对标价 {price} 的 {watch}（型号 {reference}）感兴趣。",
     hoursTitle: "礼宾服务时间（EST）",
     hoursBody: "私人咨询与高额订单审核均由 {entity} 在佛罗里达直接处理。",
   },
