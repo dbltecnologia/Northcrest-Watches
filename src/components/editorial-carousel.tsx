@@ -109,7 +109,7 @@ export function EditorialCarousel({
         role="region"
         aria-label={t.home.editorial.carouselLabel}
         tabIndex={0}
-        className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2"
+        className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-2"
       >
         {images.map((frame, i) => (
           <article

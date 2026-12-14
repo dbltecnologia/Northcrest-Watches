@@ -2,11 +2,75 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Globe } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { LOCALES, LOCALE_COOKIE, LOCALE_LABELS, type Locale } from "@/i18n/config";
 import { useLocale, useMessages } from "@/i18n/provider";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+
+/** Simplified flags (viewBox 36x24), one per language. */
+const FLAGS: Record<Locale, React.ReactNode> = {
+  en: (
+    <>
+      <rect width="36" height="24" fill="#fff" />
+      <path fill="#b22234" d="M0 0h36v2H0zm0 4h36v2H0zm0 4h36v2H0zm0 4h36v2H0zm0 4h36v2H0zm0 4h36v2H0z" />
+      <rect width="16" height="12" fill="#3c3b6e" />
+    </>
+  ),
+  pt: (
+    <>
+      <rect width="36" height="24" fill="#229e45" />
+      <path fill="#ffdf00" d="m18 3 14 9-14 9L4 12z" />
+      <circle cx="18" cy="12" r="5" fill="#2453a4" />
+    </>
+  ),
+  es: (
+    <>
+      <rect width="36" height="24" fill="#c60b1e" />
+      <rect y="6" width="36" height="12" fill="#ffc400" />
+    </>
+  ),
+  fr: (
+    <>
+      <rect width="36" height="24" fill="#fff" />
+      <rect width="12" height="24" fill="#0055a4" />
+      <rect x="24" width="12" height="24" fill="#ef4135" />
+    </>
+  ),
+  it: (
+    <>
+      <rect width="36" height="24" fill="#fff" />
+      <rect width="12" height="24" fill="#009246" />
+      <rect x="24" width="12" height="24" fill="#ce2b37" />
+    </>
+  ),
+  ar: (
+    <>
+      <rect width="36" height="8" fill="#00732f" />
+      <rect y="8" width="36" height="8" fill="#fff" />
+      <rect y="16" width="36" height="8" fill="#000" />
+      <rect width="9" height="24" fill="#ff0000" />
+    </>
+  ),
+  zh: (
+    <>
+      <rect width="36" height="24" fill="#de2910" />
+      <path fill="#ffde00" d="m7 3.5 1.2 3.6H12L8.9 9.3l1.2 3.6L7 10.7l-3.1 2.2 1.2-3.6L2 7.1h3.8z" />
+    </>
+  ),
+};
+
+function Flag({ locale }: { locale: Locale }) {
+  return (
+    <svg
+      viewBox="0 0 36 24"
+      className="h-3.5 w-[21px] shrink-0 rounded-[2px] ring-1 ring-black/15"
+      aria-hidden="true"
+    >
+      {FLAGS[locale]}
+    </svg>
+  );
+}
 
 /**
  * The language is detected from the browser on the first visit; this menu lets the
@@ -55,7 +119,7 @@ export function LanguagePicker({ fullWidth = false }: { fullWidth?: boolean }) {
         } ${open ? "border-gold/70 text-ivory" : ""}`}
       >
         <span className="inline-flex items-center gap-2">
-          <Globe className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+          <Flag locale={locale} />
           <span lang={locale}>{LOCALE_LABELS[locale]}</span>
         </span>
         <ChevronDown
@@ -86,7 +150,10 @@ export function LanguagePicker({ fullWidth = false }: { fullWidth?: boolean }) {
                   selected ? "text-gold" : "text-ivory"
                 }`}
               >
-                {LOCALE_LABELS[code]}
+                <span className="inline-flex items-center gap-2.5">
+                  <Flag locale={code} />
+                  {LOCALE_LABELS[code]}
+                </span>
                 {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
               </button>
             );
