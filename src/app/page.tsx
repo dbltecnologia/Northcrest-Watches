@@ -2,9 +2,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChevronDown,
-  Lock,
-  ShieldCheck,
-  Truck,
   Check,
 } from "lucide-react";
 import { readStore } from "@/lib/store";
@@ -13,7 +10,6 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WatchGallery } from "@/components/watch-gallery";
 import { Reveal } from "@/components/reveal";
-import { SpotlightCard } from "@/components/spotlight-card";
 import { CollectionGrid } from "@/components/collection-grid";
 import { BackToTop } from "@/components/back-to-top";
 import { HeroShowcase } from "@/components/hero-showcase";
@@ -52,44 +48,34 @@ function StatusBadge({ status }: { status: WatchStatus }) {
 const ACQUISITION_STEPS = [
   {
     roman: "I",
-    icon: Lock,
     title: "Exclusive Allocation",
     body: "Submitting checkout immediately locks your single-piece reference and issues a numbered Pro Forma invoice from Northcrest Trading LLC.",
   },
   {
     roman: "II",
-    icon: ShieldCheck,
     title: "Verification & Settlement",
     body: "Every high-value order undergoes personal concierge review — via Bank Wire or 3D Secure card authorization — before funds are finalized.",
   },
   {
     roman: "III",
-    icon: Truck,
     title: "Insured U.S. Dispatch",
     body: "Once verified, your timepiece ships fully insured overnight across the United States with signature release and official LLC documentation.",
   },
 ];
 
+/** What documents each acquisition (single-piece lock and insured delivery live in the manifesto and the process above). */
 const TRUST_PILLARS = [
   {
-    num: "01",
-    title: "In-Hand Provenance",
-    body: "Every reference is photographed and inspected in-hand with transparent condition notes, dated warranty card, and complete accessories.",
-  },
-  {
-    num: "02",
-    title: "Single-Piece Lock",
-    body: "Each timepiece is individually reserved at checkout so no reference can ever be allocated twice while high-value verification completes.",
-  },
-  {
-    num: "03",
     title: "Official LLC Invoice",
-    body: "Numbered PDF sales invoice issued by Northcrest Trading LLC detailing reference, serial accessories, tax calculation, and payment record.",
+    body: "A numbered PDF sales invoice issued by Northcrest Trading LLC, detailing the reference, serial accessories, tax calculation, and payment record.",
   },
   {
-    num: "04",
-    title: "Insured U.S. Delivery",
-    body: "Complimentary insured domestic shipping with adult signature required and immediate concierge tracking updates.",
+    title: "In-Hand Condition Notes",
+    body: "Every reference is photographed and inspected in-hand, with transparent condition notes.",
+  },
+  {
+    title: "Warranty Card & Accessories",
+    body: "A dated warranty card and complete accessories accompany the piece.",
   },
 ];
 
@@ -396,12 +382,12 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* The Private Acquisition Process */}
+        {/* The Private Acquisition Process — editorial timeline */}
         <section id="process" aria-labelledby="process-heading" className="border-t border-white/10">
-          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:px-12 lg:py-32">
             <Reveal>
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="max-w-xl">
+              <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+                <div className="lg:col-span-7">
                   <div className="flex items-center gap-3">
                     <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
                     <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
@@ -410,88 +396,96 @@ export default async function HomePage() {
                   </div>
                   <h2
                     id="process-heading"
-                    className="mt-2 font-serif text-4xl font-normal text-ivory sm:text-5xl"
+                    className="mt-3 font-serif text-4xl font-normal leading-[1.05] text-ivory sm:text-5xl"
                   >
                     How Private Acquisition Works
                   </h2>
                 </div>
-                <p className="max-w-sm text-xs leading-relaxed text-ivory-soft">
+                <p className="max-w-[44ch] text-sm leading-relaxed text-ivory-soft lg:col-span-5 lg:justify-self-end">
                   Designed specifically for five-figure horological transactions — combining
                   immediate online allocation with personal human verification.
                 </p>
               </div>
             </Reveal>
 
-            <div className="relative mt-12 grid gap-6 lg:grid-cols-3">
-              <div
+            <div className="relative mt-14 lg:mt-20">
+              <span
                 aria-hidden="true"
-                className="boutique-hairline pointer-events-none absolute left-10 right-10 top-12 hidden h-px lg:block"
+                className="pointer-events-none absolute left-7 right-0 top-7 hidden h-px bg-gradient-to-r from-gold/50 via-gold/25 to-transparent lg:block"
               />
-              {ACQUISITION_STEPS.map((step, index) => {
-                const Icon = step.icon;
-                return (
-                  <Reveal key={step.roman} delayMs={index * 100} className="h-full">
-                    <SpotlightCard className="group h-full border border-white/15 bg-obsidian-light/85 p-7 transition-all duration-300 hover:border-gold/50">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex h-11 w-11 items-center justify-center border border-gold/45 bg-obsidian text-gold transition-colors group-hover:border-gold group-hover:bg-gold/10">
-                          <Icon className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                        <span className="font-serif text-3xl italic text-gold/65 transition-colors group-hover:text-gold">
-                          {step.roman}
-                        </span>
-                      </div>
-                      <h3 className="mt-6 font-serif text-2xl font-normal text-ivory">
+              <ol className="relative lg:grid lg:grid-cols-3 lg:gap-12">
+              {ACQUISITION_STEPS.map((step, index) => (
+                <li key={step.roman} className="relative pb-12 last:pb-0 lg:pb-0">
+                  {index < ACQUISITION_STEPS.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-7 top-14 w-px bg-gradient-to-b from-gold/45 to-gold/10 lg:hidden"
+                    />
+                  )}
+                  <Reveal delayMs={index * 120} className="flex gap-6 lg:block">
+                    <span
+                      aria-hidden="true"
+                      className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-obsidian font-serif text-xl italic text-gold"
+                    >
+                      {step.roman}
+                    </span>
+                    <div className="pt-2.5 lg:mt-8 lg:pt-0">
+                      <h3 className="font-serif text-2xl font-normal leading-tight text-ivory sm:text-[1.7rem]">
                         {step.title}
                       </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-ivory-soft">{step.body}</p>
-                    </SpotlightCard>
+                      <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-ivory-soft">
+                        {step.body}
+                      </p>
+                    </div>
                   </Reveal>
-                );
-              })}
+                </li>
+              ))}
+              </ol>
             </div>
           </div>
         </section>
 
-        {/* The Northcrest Standard */}
+        {/* The Northcrest Standard — documentation statement */}
         <section
           aria-labelledby="standard-heading"
           className="border-t border-white/10 bg-obsidian-deep/65"
         >
-          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
-            <Reveal>
-              <div className="max-w-xl">
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                    The Northcrest Standard
-                  </p>
-                </div>
-                <h2
-                  id="standard-heading"
-                  className="mt-2 font-serif text-4xl font-normal text-ivory sm:text-5xl"
-                >
-                  Built for High-Value Confidence
-                </h2>
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:py-32">
+            <Reveal className="lg:col-span-5">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
+                  The Northcrest Standard
+                </p>
               </div>
+              <h2
+                id="standard-heading"
+                className="mt-3 font-serif text-4xl font-normal leading-[1.05] text-ivory sm:text-5xl"
+              >
+                Provenance, <em className="italic text-gold">on paper</em>.
+              </h2>
+              <p className="mt-6 max-w-[42ch] text-sm leading-relaxed text-ivory-soft sm:text-base">
+                Every reference is inspected in-hand before it is offered, and every acquisition is
+                recorded in writing by Northcrest Trading LLC — so the piece arrives with its
+                documentation, not merely a description.
+              </p>
             </Reveal>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {TRUST_PILLARS.map((pillar, index) => (
-                <Reveal key={pillar.num} delayMs={index * 75} className="h-full">
-                  <SpotlightCard className="group h-full border border-white/10 bg-obsidian-light/85 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/45">
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-[1.5px] origin-center scale-x-0 bg-gradient-to-r from-transparent via-gold to-transparent transition-transform duration-500 group-hover:scale-x-100"
-                    />
-                    <span className="font-serif text-3xl italic text-gold/85">{pillar.num}</span>
-                    <h3 className="mt-4 font-serif text-2xl font-normal text-ivory">
+            <Reveal delayMs={120} className="lg:col-span-7 lg:pt-10">
+              <ul className="border-t border-white/10">
+                {TRUST_PILLARS.map((pillar) => (
+                  <li
+                    key={pillar.title}
+                    className="grid gap-2 border-b border-white/10 py-6 sm:grid-cols-[minmax(0,14rem)_1fr] sm:gap-8 sm:py-7"
+                  >
+                    <h3 className="font-serif text-xl font-normal leading-snug text-ivory sm:text-2xl">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-ivory-soft">{pillar.body}</p>
-                  </SpotlightCard>
-                </Reveal>
-              ))}
-            </div>
+                    <p className="text-sm leading-relaxed text-ivory-soft sm:pt-1">{pillar.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
         </section>
 
