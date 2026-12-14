@@ -556,9 +556,9 @@ export function CheckoutClient({
                   autoComplete="address-level1"
                   value={shippingState}
                   onChange={(e) => setShippingState(e.target.value)}
-                  className={`${FIELD} px-3`}
+                  className={`${FIELD} select-field pl-3`}
                 >
-                  <option value="">Select state…</option>
+                  <option value="">State…</option>
                   {US_STATES.map(([code, name]) => (
                     <option key={code} value={code}>
                       {code} — {name}

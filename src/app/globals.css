@@ -33,6 +33,8 @@ body {
   color: #f4f0e8;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Cormorant defaults to old-style figures ("1" reads as "I"): use lining figures site-wide */
+  font-variant-numeric: lining-nums;
 }
 
 /* Subtle architectural grid texture for editorial hero backgrounds */
@@ -46,7 +48,24 @@ body {
 }
 
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Native selects: custom gold chevron instead of the browser arrow */
+.select-field {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23dfba83' stroke-width='1.5'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.9rem;
+  text-overflow: ellipsis;
+}
+
+.select-field option {
+  background-color: #0b1418;
+  color: #f4f0e8;
 }
 
 .boutique-hairline {
