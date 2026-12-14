@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { WatchImage } from "@/lib/types";
+import { fmt } from "@/i18n/config";
+import { useMessages } from "@/i18n/provider";
 
 const SLIDE_DURATION_MS = 6500;
 const SWIPE_THRESHOLD_PX = 40;
@@ -24,6 +26,7 @@ export function HeroShowcase({
   condition: string;
   cardDate: string;
 }) {
+  const t = useMessages();
   const slides =
     images.length > 0
       ? images
@@ -110,7 +113,7 @@ export function HeroShowcase({
       {/* Seamless studio vignette blending photography into obsidian */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-obsidian via-obsidian/15 to-obsidian/25 lg:bg-gradient-to-r lg:from-[#0c161c] lg:via-[#0c161c]/15 lg:to-transparent"
+        className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-obsidian via-obsidian/15 to-obsidian/25 lg:bg-gradient-to-r lg:from-[#f5f3ee] lg:via-[#f5f3ee]/15 lg:to-transparent"
       />
 
       {/* Studio vignette + analogue grain for a photographed-in-salon finish */}
@@ -129,24 +132,24 @@ export function HeroShowcase({
           <button
             type="button"
             onClick={goPrev}
-            aria-label="Previous featured angle"
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
+            aria-label={t.home.showcase.prev}
+            className="inline-flex h-9 w-9 items-center justify-center border border-black/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={goNext}
-            aria-label="Next featured angle"
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
+            aria-label={t.home.showcase.next}
+            className="inline-flex h-9 w-9 items-center justify-center border border-black/20 bg-obsidian/70 text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 bg-obsidian/70 text-gold backdrop-blur-md transition-colors hover:border-gold hover:bg-obsidian/90"
+            aria-label={paused ? t.home.showcase.play : t.home.showcase.pause}
+            className="inline-flex h-9 w-9 items-center justify-center border border-black/20 bg-obsidian/70 text-gold backdrop-blur-md transition-colors hover:border-gold hover:bg-obsidian/90"
           >
             {paused ? (
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -162,7 +165,7 @@ export function HeroShowcase({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
-              Ref. {reference}
+              {fmt(t.home.showcase.ref, { reference })}
               {current.caption ? (
                 <span className="font-normal text-ivory-soft/80"> · {current.caption}</span>
               ) : null}
@@ -176,7 +179,7 @@ export function HeroShowcase({
               {condition}
             </span>
             <span className="block text-[10px] uppercase tracking-[0.16em] text-ivory-soft/75">
-              Card Dated {cardDate}
+              {fmt(t.home.showcase.cardDated, { date: cardDate })}
             </span>
           </div>
         </div>
@@ -187,7 +190,7 @@ export function HeroShowcase({
             className="mt-3.5 grid gap-2"
             style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
             role="tablist"
-            aria-label="Featured watch gallery slides"
+            aria-label={t.home.showcase.slidesLabel}
           >
             {slides.map((slide, idx) => {
               const isCurrent = idx === active;
@@ -198,11 +201,11 @@ export function HeroShowcase({
                   type="button"
                   role="tab"
                   aria-selected={isCurrent}
-                  aria-label={`View angle ${idx + 1}: ${slide.caption || title}`}
+                  aria-label={fmt(t.home.showcase.viewAngle, { n: idx + 1, caption: slide.caption || title })}
                   onClick={() => setActive(idx)}
                   className="group py-1.5 text-left"
                 >
-                  <span className="relative block h-[2px] w-full overflow-hidden bg-white/15">
+                  <span className="relative block h-[2px] w-full overflow-hidden bg-black/15">
                     {isPast && <span className="absolute inset-0 bg-gold/75" />}
                     {isCurrent && (
                       <span

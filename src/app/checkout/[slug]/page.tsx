@@ -7,13 +7,17 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CheckoutClient } from "@/components/checkout-client";
 import { isStripeCheckoutEnabled } from "@/lib/stripe";
+import { getMessages } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Secure Checkout | Northcrest Watches",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getMessages();
+  return {
+    title: t.checkout.meta.title,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function CheckoutPage({
   params,
@@ -23,6 +27,7 @@ export default async function CheckoutPage({
   const { slug } = await params;
   const [watch, settings] = await Promise.all([getWatchBySlug(slug), getSettings()]);
   if (!watch) notFound();
+  const t = await getMessages();
   // Bracket access keeps Next from inlining the value at build time (read at runtime instead).
   const stripePublishableKey = isStripeCheckoutEnabled()
     ? process.env["NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"]?.trim()
@@ -42,21 +47,21 @@ export default async function CheckoutPage({
               className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-0.5"
               aria-hidden="true"
             />
-            Back to Timepiece
+            {t.checkout.page.backToWatch}
           </Link>
 
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-medium uppercase tracking-[0.2em] text-ivory-soft/75">
             <li className="inline-flex items-center gap-2">
               <Lock className="h-3 w-3 text-gold/90" aria-hidden="true" />
-              Single-Piece Lock
+              {t.checkout.page.badgeLock}
             </li>
             <li className="inline-flex items-center gap-2">
               <ShieldCheck className="h-3 w-3 text-gold/90" aria-hidden="true" />
-              High-Value Review
+              {t.checkout.page.badgeReview}
             </li>
             <li className="inline-flex items-center gap-2">
               <FileText className="h-3 w-3 text-gold/90" aria-hidden="true" />
-              Official LLC Invoice
+              {t.checkout.page.badgeInvoice}
             </li>
           </ul>
         </div>
@@ -67,11 +72,13 @@ export default async function CheckoutPage({
           <div className="flex items-center gap-3">
             <span className="h-px w-8 bg-gold/70" aria-hidden="true" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">
-              Private Acquisition
+              {t.checkout.page.eyebrow}
             </p>
           </div>
           <h1 className="mt-4 font-serif text-4xl font-normal leading-[1.05] text-ivory sm:text-5xl">
-            Secure <em className="italic text-gold">Checkout</em>
+            {t.checkout.page.titleBefore}
+            <em className="italic text-gold">{t.checkout.page.titleEm}</em>
+            {t.checkout.page.titleAfter}
           </h1>
         </header>
 

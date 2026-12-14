@@ -10,15 +10,15 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
-  background-color: #0b1418;
-  color: #f4f0e8;
-  scrollbar-color: rgba(223, 186, 131, 0.35) #070e11;
+  background-color: #ffffff;
+  color: #1a1a1a;
+  scrollbar-color: rgba(138, 104, 44, 0.35) #faf9f6;
   scrollbar-width: thin;
 }
 
@@ -29,8 +29,8 @@ html {
 }
 
 body {
-  background-color: #0b1418;
-  color: #f4f0e8;
+  background-color: #ffffff;
+  color: #1a1a1a;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* Cormorant defaults to old-style figures ("1" reads as "I"): use lining figures site-wide */
@@ -40,8 +40,8 @@ body {
 /* Subtle architectural grid texture for editorial hero backgrounds */
 .horology-grid {
   background-image:
-    linear-gradient(to right, rgba(223, 186, 131, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(223, 186, 131, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(138, 104, 44, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(138, 104, 44, 0.04) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 80% 70% at 30% 45%, black 15%, transparent 80%);
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 30% 45%, black 15%, transparent 80%);
@@ -64,16 +64,16 @@ body {
 }
 
 .select-field option {
-  background-color: #0b1418;
-  color: #f4f0e8;
+  background-color: #ffffff;
+  color: #1a1a1a;
 }
 
 .boutique-hairline {
   background: linear-gradient(
     90deg,
-    rgba(223, 186, 131, 0) 0%,
-    rgba(223, 186, 131, 0.5) 50%,
-    rgba(223, 186, 131, 0) 100%
+    rgba(138, 104, 44, 0) 0%,
+    rgba(138, 104, 44, 0.5) 50%,
+    rgba(138, 104, 44, 0) 100%
   );
 }
 
@@ -86,6 +86,17 @@ body {
     background-color 220ms ease,
     box-shadow 260ms ease,
     transform 150ms ease;
+}
+
+.btn-gold-sheen,
+.btn-gold-sheen:hover {
+  background-color: #141414;
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+.btn-gold-sheen:hover {
+  background-color: #333333;
 }
 
 .btn-gold-sheen:active {
@@ -134,8 +145,8 @@ body {
   transition: --spot-opacity 320ms ease, opacity 320ms ease;
   background: radial-gradient(
     420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(223, 186, 131, 0.13),
-    rgba(223, 186, 131, 0.03) 42%,
+    rgba(138, 104, 44, 0.13),
+    rgba(138, 104, 44, 0.03) 42%,
     transparent 72%
   );
 }
@@ -278,7 +289,7 @@ body {
 
 /* Accessible focus ring with >3:1 contrast on obsidian */
 :focus-visible {
-  outline: 2px solid #dfba83;
+  outline: 2px solid #8a682c;
   outline-offset: 3px;
 }
 
@@ -299,7 +310,7 @@ details.boutique-accordion summary::-webkit-details-marker {
 
 details.boutique-accordion[open] .accordion-plus {
   transform: rotate(45deg);
-  color: #dfba83;
+  color: #8a682c;
 }
 
 /* Hide scrollbars cleanly on horizontal lookbook scrollers while preserving keyboard/swipe */
@@ -415,7 +426,7 @@ details.boutique-accordion[open] .accordion-plus {
     125deg,
     transparent 20%,
     rgba(255, 252, 244, 0.16) 46%,
-    rgba(223, 186, 131, 0.14) 54%,
+    rgba(138, 104, 44, 0.14) 54%,
     transparent 78%
   );
   transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
@@ -446,7 +457,7 @@ p {
 
 /* Studio vignette that darkens the edges of hero photography */
 .studio-vignette {
-  background: radial-gradient(ellipse 75% 70% at 55% 45%, transparent 45%, rgba(7, 14, 17, 0.7) 100%);
+  background: radial-gradient(ellipse 75% 70% at 55% 45%, transparent 45%, rgba(26, 26, 26, 0.08) 100%);
 }
 
 /* Scroll-driven manifesto: each word brightens as the paragraph crosses the viewport */

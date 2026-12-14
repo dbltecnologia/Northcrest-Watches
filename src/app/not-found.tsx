@@ -3,13 +3,18 @@ import Link from "next/link";
 import { readStore } from "@/lib/store";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { getMessages } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Page Not Found | Northcrest Watches",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getMessages();
+  return {
+    title: t.chrome.notFound.metaTitle,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function NotFound() {
+  const t = await getMessages();
   const { settings, watches } = await readStore();
   const featured = watches.find((w) => w.featured) ?? watches[0];
   const backdrop = featured?.images[2]?.url ?? featured?.images[0]?.url;
@@ -33,27 +38,26 @@ export default async function NotFound() {
         />
         <div aria-hidden="true" className="film-grain pointer-events-none absolute inset-0 -z-10" />
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-24 text-center sm:px-8 lg:py-32">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">Error 404</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">{t.chrome.notFound.eyebrow}</p>
         <h1 className="mt-4 font-serif text-4xl leading-tight text-ivory sm:text-5xl">
-          This timepiece could not be found
+          {t.chrome.notFound.title}
         </h1>
         <div className="mx-auto mt-6 h-px w-16 bg-gold/60" aria-hidden="true" />
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-ivory-soft sm:text-base">
-          The page you are looking for may have moved, or the piece is no longer listed in our
-          collection. Our concierge can help you source a similar reference.
+          {t.chrome.notFound.body}
         </p>
         <div className="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link
             href="/#collection"
             className="btn-gold-sheen inline-flex min-h-[48px] items-center justify-center bg-gold px-7 text-xs font-bold uppercase tracking-[0.18em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow"
           >
-            View the Collection
+            {t.chrome.notFound.viewCollection}
           </Link>
           <Link
             href="/contact"
-            className="inline-flex min-h-[48px] items-center justify-center border border-white/25 px-7 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:border-gold hover:text-gold"
+            className="inline-flex min-h-[48px] items-center justify-center border border-black/25 px-7 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-colors hover:border-gold hover:text-gold"
           >
-            Contact Concierge
+            {t.chrome.notFound.contactConcierge}
           </Link>
         </div>
         </div>

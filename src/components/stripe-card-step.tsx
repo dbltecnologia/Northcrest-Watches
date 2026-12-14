@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
+import { useMessages } from "@/i18n/provider";
 
 // Minimal typing for Stripe.js v3, loaded from js.stripe.com (Stripe requires loading it from there).
 interface StripeElement {
@@ -56,6 +57,8 @@ export function StripeCardStep({
   clientSecret: string;
   onAuthorized: () => void;
 }) {
+  const t = useMessages();
+  const c = t.checkout.card;
   const mountRef = useRef<HTMLDivElement>(null);
   const stripeRef = useRef<{ stripe: StripeJs; elements: StripeElements } | null>(null);
   const [ready, setReady] = useState(false);
@@ -71,14 +74,14 @@ export function StripeCardStep({
         const stripe = window.Stripe(publishableKey);
         const elements = stripe.elements({
           clientSecret,
-          appearance: { theme: "night", variables: { colorPrimary: "#dfba83", borderRadius: "0px" } },
+          appearance: { theme: "stripe", variables: { colorPrimary: "#8a682c", borderRadius: "0px" } },
         });
         element = elements.create("payment");
         element.mount(mountRef.current);
         stripeRef.current = { stripe, elements };
         setReady(true);
       })
-      .catch(() => setError("Secure card form could not load. Please refresh or contact us."));
+      .catch(() => setError(c.loadError));
     return () => {
       cancelled = true;
       element?.destroy();
@@ -97,7 +100,7 @@ export function StripeCardStep({
         redirect: "if_required",
       });
       if (result.error) {
-        setError(result.error.message || "Your card could not be authorized.");
+        setError(result.error.message || c.declined);
       } else if (
         result.paymentIntent?.status === "requires_capture" ||
         result.paymentIntent?.status === "succeeded" ||
@@ -105,7 +108,7 @@ export function StripeCardStep({
       ) {
         onAuthorized();
       } else {
-        setError("Your card could not be authorized. Please try another card or a bank wire.");
+        setError(c.declinedTryOther);
       }
     } finally {
       setSubmitting(false);
@@ -115,15 +118,16 @@ export function StripeCardStep({
   return (
     <div className="mt-6 border border-gold/40 bg-obsidian p-4 sm:p-5">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
-        Card Authorization
+        {c.eyebrow}
       </p>
       <p className="mt-2 text-xs leading-relaxed text-ivory-soft">
-        Your card is authorized now but <strong className="text-ivory">not charged</strong> until
-        our team completes the high-value review. Your bank may ask you to confirm (3D Secure).
+        {c.introBefore}
+        <strong className="text-ivory">{c.introStrong}</strong>
+        {c.introAfter}
       </p>
       <div ref={mountRef} className="mt-4 min-h-[120px]" />
       {error && (
-        <p role="alert" className="mt-3 border border-red-400/50 bg-red-950/40 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="mt-3 border border-red-500/50 bg-red-50 px-3 py-2 text-sm text-red-800">
           {error}
         </p>
       )}
@@ -134,7 +138,7 @@ export function StripeCardStep({
         className="mt-4 inline-flex w-full items-center justify-center gap-2 bg-gold px-6 py-4 text-sm font-bold uppercase tracking-[0.16em] text-obsidian transition-colors hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Lock className="h-4 w-4" aria-hidden="true" />
-        {submitting ? "Authorizing..." : "Authorize Card"}
+        {submitting ? c.authorizing : c.authorize}
       </button>
     </div>
   );

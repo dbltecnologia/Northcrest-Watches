@@ -4,20 +4,18 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X, ArrowRight, ShieldCheck } from "lucide-react";
-
-const MOBILE_LINKS = [
-  { href: "/#spotlight", label: "Featured Dossier", sub: "In-hand inspection & specs" },
-  { href: "/#collection", label: "The Collection", sub: "Available luxury timepieces" },
-  { href: "/#process", label: "Acquisition Protocol", sub: "Reservation, wire & insured shipping" },
-  {
-    href: "/contact",
-    label: "Private Sourcing & Concierge",
-    sub: "Speak directly with our Florida team",
-  },
-];
+import { LanguagePicker } from "./language-picker";
+import { useMessages } from "@/i18n/provider";
 
 export function MobileMenu() {
+  const t = useMessages();
   const [open, setOpen] = useState(false);
+  const MOBILE_LINKS = [
+    { href: "/#spotlight", ...t.chrome.mobile.dossier },
+    { href: "/#collection", ...t.chrome.mobile.collection },
+    { href: "/#process", ...t.chrome.mobile.process },
+    { href: "/contact", ...t.chrome.mobile.concierge },
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -40,30 +38,33 @@ export function MobileMenu() {
             id="mobile-boutique-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Boutique navigation"
-            className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col bg-[#070e11] lg:hidden"
+            aria-label={t.chrome.mobile.dialogLabel}
+            className="fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col bg-obsidian lg:hidden"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-black/10 px-5 py-4">
               <span className="font-serif text-base font-medium tracking-[0.18em] text-ivory">
                 NORTHCREST <span className="text-gold">WATCHES</span>
               </span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close menu"
-                className="inline-flex h-10 w-10 items-center justify-center border border-white/20 text-ivory transition-colors hover:border-gold hover:text-gold"
+                aria-label={t.chrome.mobile.close}
+                className="inline-flex h-10 w-10 items-center justify-center border border-black/20 text-ivory transition-colors hover:border-gold hover:text-gold"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto px-5 py-8">
+            <nav aria-label={t.chrome.mobile.navLabel} className="flex-1 overflow-y-auto px-5 py-8">
+              <div className="mb-8">
+                <LanguagePicker fullWidth />
+              </div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
-                Private Boutique
+                {t.chrome.mobile.eyebrow}
               </p>
-              <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+              <ul className="mt-5 divide-y divide-black/10 border-y border-black/10">
                 {MOBILE_LINKS.map((item) => (
-                  <li key={item.label}>
+                  <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
@@ -85,10 +86,12 @@ export function MobileMenu() {
               </ul>
             </nav>
 
-            <div className="border-t border-white/10 bg-obsidian px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="border-t border-black/10 bg-obsidian px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <div className="flex items-center gap-2.5 text-xs text-ivory-soft">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                <span>Authenticated Full Sets · Insured U.S. Delivery · Northcrest Trading LLC</span>
+                <span>
+                  {t.chrome.assurance.fullSets} · {t.chrome.assurance.insuredDelivery} · Northcrest Trading LLC
+                </span>
               </div>
             </div>
           </div>,
@@ -101,10 +104,10 @@ export function MobileMenu() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open menu"
+        aria-label={t.chrome.mobile.open}
         aria-expanded={open}
         aria-controls="mobile-boutique-drawer"
-        className="inline-flex h-10 w-10 items-center justify-center border border-white/15 text-ivory transition-colors hover:border-gold hover:text-gold lg:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center border border-black/15 text-ivory transition-colors hover:border-gold hover:text-gold lg:hidden"
       >
         <Menu className="h-4 w-4" aria-hidden="true" />
       </button>

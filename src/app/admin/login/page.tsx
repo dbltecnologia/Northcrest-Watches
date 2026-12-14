@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
     <div
       className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 py-12"
       style={{
-        background: "radial-gradient(ellipse at 50% 25%, #1a2d37 0%, #0b1418 60%, #070e11 100%)",
+        background: "radial-gradient(ellipse at 50% 25%, #ffffff 0%, #f7f4ee 60%, #efeae0 100%)",
       }}
     >
       <div aria-hidden="true" className="horology-grid pointer-events-none absolute inset-0" />
@@ -71,7 +71,7 @@ export default function AdminLoginPage() {
             <div
               role="alert"
               aria-live="polite"
-              className="border border-red-400/50 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+              className="border border-red-500/50 bg-red-50 px-4 py-3 text-sm text-red-800"
             >
               {error}
             </div>
@@ -95,7 +95,7 @@ export default function AdminLoginPage() {
               spellCheck={false}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-white/20 bg-obsidian px-3.5 py-3 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
+              className="w-full border border-black/20 bg-obsidian px-3.5 py-3 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
               placeholder="admin@northcrestwatches.com"
             />
           </div>
@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-white/20 bg-obsidian py-3 pl-3.5 pr-11 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
+                className="w-full border border-black/20 bg-obsidian py-3 pl-3.5 pr-11 text-sm text-ivory placeholder:text-ivory-soft/40 focus:border-gold focus:outline-none"
                 placeholder="••••••••••••"
               />
               <button
@@ -144,7 +144,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 border-t border-white/10 pt-5 text-center">
+        <div className="mt-6 border-t border-black/10 pt-5 text-center">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-ivory-soft transition-colors hover:text-gold"

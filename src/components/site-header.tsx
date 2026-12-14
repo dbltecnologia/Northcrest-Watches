@@ -1,4 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { Compass, MessageCircle, Watch } from "lucide-react";
+import { useMessages } from "@/i18n/provider";
+import { LanguagePicker } from "./language-picker";
 import { MobileMenu } from "./mobile-menu";
 
 export function BrandMark({ className = "h-5 w-5 sm:h-[22px] sm:w-[22px]" }: { className?: string }) {
@@ -31,93 +36,83 @@ export function BrandMark({ className = "h-5 w-5 sm:h-[22px] sm:w-[22px]" }: { c
   );
 }
 
-export function SiteHeader() {
+const NAV_LINK =
+  "inline-flex min-h-[44px] items-center border-b border-transparent transition-colors hover:border-ivory hover:text-ivory";
+const ICON_LINK =
+  "hidden min-w-[52px] flex-col items-center gap-1 text-[10px] text-ivory-soft transition-colors hover:text-ivory sm:inline-flex";
+
+/**
+ * Storefront header: black announcement bar, white row with the centred wordmark, and a nav row.
+ * `announcement` replaces the default assurance messages in the black bar (the home page puts the watch ticker there).
+ */
+export function SiteHeader({ announcement }: { announcement?: React.ReactNode }) {
+  const t = useMessages();
   return (
-    // On sm+ the header sticks at -1.75rem: the assurance strip scrolls away and only the nav stays pinned.
-    <header className="sticky top-0 z-40 border-b border-white/10 sm:-top-7 bg-obsidian/95 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md">
-      {/* Discreet top boutique assurance bar (Wrist Aficionado / 1916 Co. standard) */}
-      <div className="hidden h-7 border-b border-white/[0.07] bg-obsidian-deep/95 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-ivory-soft/80 sm:block">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-center gap-5 px-6">
-          <span>Authenticated Full Sets</span>
-          <span className="text-gold/50" aria-hidden="true">·</span>
-          <span>Insured U.S. Delivery</span>
-          <span className="text-gold/50" aria-hidden="true">·</span>
-          <span>USD Bank Wire &amp; Concierge Review</span>
-          <span className="hidden text-gold/50 md:inline" aria-hidden="true">·</span>
-          <span className="hidden md:inline text-gold/90">Florida Private Boutique</span>
+    <>
+      {announcement ?? (
+        <div className="bg-[#141414] text-[11px] tracking-[0.08em] text-white/80">
+          <div className="mx-auto flex min-h-[34px] max-w-7xl items-center justify-center gap-4 px-4 text-center">
+            <span>{t.chrome.assurance.fullSets}</span>
+            <span className="text-white/35" aria-hidden="true">·</span>
+            <span>{t.chrome.assurance.insuredDelivery}</span>
+            <span className="hidden text-white/35 md:inline" aria-hidden="true">·</span>
+            <span className="hidden md:inline">{t.chrome.assurance.wireReview}</span>
+            <span className="hidden text-white/35 lg:inline" aria-hidden="true">·</span>
+            <span className="hidden lg:inline">{t.chrome.assurance.boutique}</span>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Main navigation bar — centered Maison wordmark on desktop, crisp single-row on mobile */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-10 xl:px-12">
-        {/* Left desktop links */}
+      <header className="sticky top-0 z-40 border-b border-black/10 bg-obsidian/95 backdrop-blur-md">
+        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 sm:px-8 lg:px-10">
+          <div className="flex items-center">
+            <div className="hidden sm:block">
+              <LanguagePicker />
+            </div>
+          </div>
+
+          <Link
+            href="/"
+            className="flex min-h-[44px] flex-col items-center justify-center whitespace-nowrap text-center transition-opacity hover:opacity-80"
+          >
+            <span className="text-[15px] font-medium leading-none tracking-[0.3em] text-ivory min-[400px]:text-lg sm:text-2xl">
+              NORTHCREST
+            </span>
+            <span className="mt-1.5 text-[9px] font-medium leading-none tracking-[0.42em] text-ivory-soft sm:text-[10px]">
+              — WATCHES —
+            </span>
+          </Link>
+
+          <nav aria-label={t.chrome.nav.conciergeLabel} className="flex items-center justify-end gap-1 sm:gap-3">
+            <Link href="/#collection" className={ICON_LINK}>
+              <Watch className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              {t.chrome.nav.collection}
+            </Link>
+            <Link href="/contact" className={ICON_LINK}>
+              <Compass className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              {t.chrome.nav.privateSourcing}
+            </Link>
+            <Link href="/contact" className={ICON_LINK}>
+              <MessageCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              {t.chrome.nav.concierge}
+            </Link>
+            <MobileMenu />
+          </nav>
+        </div>
+
         <nav
-          aria-label="Primary sections"
-          className="hidden items-center gap-5 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft lg:flex xl:gap-7 xl:tracking-[0.2em]"
+          aria-label={t.chrome.nav.primaryLabel}
+          className="hidden border-t border-black/[0.07] bg-obsidian-deep lg:block"
         >
-          <Link
-            href="/#collection"
-            className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
-          >
-            Collection
-          </Link>
-          <Link
-            href="/#spotlight"
-            className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
-          >
-            Dossier
-          </Link>
-          <Link
-            href="/#process"
-            className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
-          >
-            Acquisition
-          </Link>
+          <div className="mx-auto flex max-w-7xl items-center justify-center gap-10 px-6 text-[13px] tracking-[0.08em] text-ivory-soft">
+            <Link href="/#collection" className={NAV_LINK}>{t.chrome.nav.collection}</Link>
+            <Link href="/#spotlight" className={NAV_LINK}>{t.chrome.nav.dossier}</Link>
+            <Link href="/#process" className={NAV_LINK}>{t.chrome.nav.acquisition}</Link>
+            <Link href="/contact" className={NAV_LINK}>{t.chrome.nav.privateSourcing}</Link>
+            <Link href="/contact" className={`${NAV_LINK} font-semibold text-gold`}>{t.chrome.nav.concierge}</Link>
+          </div>
         </nav>
-
-        {/* Centered Maison Wordmark (left-aligned on mobile/tablet) */}
-        <Link
-          href="/"
-          className="group flex min-h-[40px] shrink-0 items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-95 lg:justify-center"
-        >
-          <BrandMark />
-          <span className="font-serif text-[14px] font-medium leading-none tracking-[0.14em] text-ivory min-[400px]:text-base sm:text-xl sm:tracking-[0.22em] lg:text-lg lg:tracking-[0.16em] xl:text-xl xl:tracking-[0.22em]">
-            NORTHCREST&nbsp;<span className="text-gold">WATCHES</span>
-          </span>
-        </Link>
-
-        {/* Right links (desktop: Private Sourcing + Concierge; tablet: Collection + Concierge + Menu; mobile <640px: Menu only so 0px overflow) */}
-        <nav
-          aria-label="Concierge navigation"
-          className="flex shrink-0 items-center justify-end gap-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-5 sm:text-[11px] sm:tracking-[0.2em] lg:gap-5 lg:tracking-[0.16em] xl:gap-7 xl:tracking-[0.2em]"
-        >
-          <Link
-            href="/#collection"
-            className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/80 hover:text-ivory sm:inline-flex lg:hidden"
-          >
-            Collection
-          </Link>
-          <Link
-            href="/contact"
-            className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory xl:inline-flex"
-          >
-            Private Sourcing
-          </Link>
-          <Link
-            href="/contact"
-            className="hidden min-h-[40px] items-center whitespace-nowrap border border-gold/45 px-4 py-2 text-[11px] text-gold transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold-bright sm:inline-flex"
-          >
-            Concierge
-          </Link>
-          <MobileMenu />
-        </nav>
-      </div>
-
-      {/* Scroll-driven gold progress hairline (progressive enhancement, compositor-only) */}
-      <div
-        aria-hidden="true"
-        className="scroll-progress-bar pointer-events-none h-[1.5px] w-full bg-gradient-to-r from-gold/40 via-gold to-gold-bright"
-      />
-    </header>
+      </header>
+    </>
   );
 }
