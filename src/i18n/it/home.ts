@@ -150,6 +150,30 @@ export const home: typeof En = {
       },
     ],
   },
+  services: {
+    eyebrow: "Servizi per clienti privati",
+    title: "Acquistare, vendere, cercare, affidare",
+    buySell: {
+      title: "Acquisto e vendita",
+      body: "Sta pensando alla prossima acquisizione o alla vendita di un suo pezzo? Inizi con una conversazione riservata.",
+      link: "Invia una richiesta",
+    },
+    sourcing: {
+      title: "Ricerca di orologi",
+      body: "Ci indichi la referenza che cerca. Valuteremo disponibilità e possibilità di ricerca.",
+      link: "Cercare un orologio",
+    },
+    consignment: {
+      title: "Conto vendita",
+      body: "Un percorso personale per i proprietari che desiderano presentare un orologio alla nostra rete di collezionisti.",
+      link: "Parlare del conto vendita",
+    },
+    care: {
+      title: "Autenticità e cura",
+      body: "Condizioni, provenienza e documentazione sono verificate e registrate per ogni orologio.",
+      link: "Fare una domanda",
+    },
+  },
   viewing: {
     eyebrow: "Su appuntamento",
     titleBefore: "Organizza una ",

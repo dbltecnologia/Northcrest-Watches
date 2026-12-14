@@ -150,6 +150,30 @@ export const home: typeof En = {
       },
     ],
   },
+  services: {
+    eyebrow: "Serviços para clientes",
+    title: "Comprar, vender, encontrar, consignar",
+    buySell: {
+      title: "Comprar e vender",
+      body: "Pensando na próxima aquisição ou na venda de uma peça sua? Comece com uma conversa confidencial.",
+      link: "Iniciar consulta",
+    },
+    sourcing: {
+      title: "Busca sob encomenda",
+      body: "Diga a referência que você procura. Conversamos sobre disponibilidade e opções de busca.",
+      link: "Encontrar um relógio",
+    },
+    consignment: {
+      title: "Consignação",
+      body: "Um processo pessoal para proprietários que desejam apresentar um relógio à nossa rede de colecionadores.",
+      link: "Falar sobre consignação",
+    },
+    care: {
+      title: "Autenticidade e cuidado",
+      body: "Condição, procedência e documentação são avaliadas e registradas para cada relógio.",
+      link: "Tirar uma dúvida",
+    },
+  },
   viewing: {
     eyebrow: "Com hora marcada",
     titleBefore: "Agende uma ",

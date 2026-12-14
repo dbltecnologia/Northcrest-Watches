@@ -146,6 +146,30 @@ export const home = {
       },
     ],
   },
+  services: {
+    eyebrow: "Private Client Services",
+    title: "Buy, Sell, Source, Consign",
+    buySell: {
+      title: "Buy & Sell",
+      body: "Considering your next acquisition or the sale of a piece you own? Start with a confidential conversation.",
+      link: "Start an inquiry",
+    },
+    sourcing: {
+      title: "Watch Sourcing",
+      body: "Tell us the reference you are looking for. We will discuss availability and sourcing options.",
+      link: "Source a watch",
+    },
+    consignment: {
+      title: "Consignment",
+      body: "A personal process for owners who wish to present a timepiece to our collector network.",
+      link: "Discuss consignment",
+    },
+    care: {
+      title: "Authenticity & Care",
+      body: "Condition, provenance and documentation are reviewed and documented for every individual watch.",
+      link: "Ask a question",
+    },
+  },
   viewing: {
     eyebrow: "By Appointment",
     titleBefore: "Arrange a ",

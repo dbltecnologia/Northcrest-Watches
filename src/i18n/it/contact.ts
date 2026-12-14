@@ -36,6 +36,14 @@ export const contact: typeof En = {
     sentTitle: "Richiesta ricevuta",
     sentBody:
       "Grazie, {name}. Il team concierge di Northcrest Watches ha ricevuto il Suo messaggio e Le risponderà a breve.",
+    type: "Tipo di richiesta",
+    types: {
+      general: "Richiesta generale",
+      buy: "Acquistare un orologio",
+      sell: "Vendere un orologio",
+      consignment: "Conto vendita",
+      source: "Cercare un orologio",
+    },
     sendAnother: "Invia un altro messaggio",
   },
 };

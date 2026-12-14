@@ -3,6 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { calculateOrderTax } from "./tax";
 import type {
+  Consignment,
   EmailLogEntry,
   Inquiry,
   Order,
@@ -343,6 +344,19 @@ export async function deleteWatch(id: string): Promise<void> {
   return withStoreLock(async () => {
     const store = await ensureStoreFile();
     store.watches = store.watches.filter((w) => w.id !== id);
+    if (store.consignments) delete store.consignments[id];
+    await atomicWrite(store);
+  });
+}
+
+/** Sets the consignment record of a watch, or clears it (owned stock) when null. */
+export async function setConsignment(watchId: string, consignment: Consignment | null): Promise<void> {
+  return withStoreLock(async () => {
+    const store = await ensureStoreFile();
+    const all = { ...(store.consignments ?? {}) };
+    if (consignment) all[watchId] = consignment;
+    else delete all[watchId];
+    store.consignments = all;
     await atomicWrite(store);
   });
 }

@@ -3,6 +3,7 @@ import { createInquiry, getSettings } from "@/lib/store";
 import { consumeRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { sendNewInquiryEmail } from "@/lib/email";
+import { INQUIRY_TYPES, type InquiryType } from "@/lib/types";
 
 const MAX_INQUIRIES_PER_HOUR = 10;
 
@@ -36,6 +37,7 @@ export async function POST(req: NextRequest) {
     const watchReference =
       typeof body.watchReference === "string" ? body.watchReference.trim() : "";
     const message = String(body.message || "").trim();
+    const type = INQUIRY_TYPES.includes(body.type as InquiryType) ? (body.type as InquiryType) : "GENERAL";
 
     if (!name || !email.includes("@") || !message) {
       return NextResponse.json(
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
     }
 
     const inquiry = await createInquiry({
+      type,
       name,
       email: email.toLowerCase(),
       phone: phone || undefined,

@@ -98,8 +98,27 @@ export interface Order {
   updatedAt: string;
 }
 
+export type InquiryType = "GENERAL" | "BUY" | "SELL" | "CONSIGNMENT" | "SOURCE";
+
+export const INQUIRY_TYPES: InquiryType[] = ["GENERAL", "BUY", "SELL", "CONSIGNMENT", "SOURCE"];
+
+/**
+ * Private record of a watch held on consignment. Stored apart from Watch (StoreData.consignments)
+ * because Watch objects are sent to the public pages and the owner's data must never be.
+ */
+export interface Consignment {
+  ownerName: string;
+  ownerContact: string;
+  /** Amount due to the owner when the watch sells. */
+  ownerPayoutUsd: number;
+  commissionPercent: number;
+  receivedDate: string;
+  agreementRef: string;
+}
+
 export interface Inquiry {
   id: string;
+  type?: InquiryType;
   name: string;
   email: string;
   phone?: string;
@@ -136,6 +155,8 @@ export interface StoreData {
   watches: Watch[];
   orders: Order[];
   inquiries: Inquiry[];
+  /** Consignment records keyed by watch id; admin only. */
+  consignments?: Record<string, Consignment>;
   settings: StoreSettings;
   lastOrderSeq: number;
   lastInvoiceSeq: number;

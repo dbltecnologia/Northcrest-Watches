@@ -13,12 +13,7 @@ export async function MaisonManifesto() {
       aria-labelledby="manifesto-heading"
       className="relative overflow-clip bg-[#f5f3ee] text-ivory"
     >
-      {/* Light "printed catalogue" page breaking the dark run of the site */}
       <div aria-hidden="true" className="film-grain pointer-events-none absolute inset-0 opacity-[0.05]" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-black/60 blur-3xl"
-      />
 
       <div className="relative mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:px-12 lg:py-32">
         <div className="flex items-center justify-center gap-3">

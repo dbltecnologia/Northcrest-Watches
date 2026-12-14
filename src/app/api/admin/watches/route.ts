@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { getWatchById, getWatches, hasOpenOrderForWatch, upsertWatch } from "@/lib/store";
+import { getWatchById, hasOpenOrderForWatch, readStore, setConsignment, upsertWatch } from "@/lib/store";
 import { slugify } from "@/lib/format";
-import type { WatchImage, WatchStatus } from "@/lib/types";
+import type { Consignment, WatchImage, WatchStatus } from "@/lib/types";
 
 export async function GET() {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const watches = await getWatches();
-  return NextResponse.json({ watches });
+  const store = await readStore();
+  return NextResponse.json({ watches: store.watches, consignments: store.consignments ?? {} });
 }
 
 export async function POST(req: NextRequest) {
@@ -83,6 +83,20 @@ export async function POST(req: NextRequest) {
       featured: Boolean(body.featured),
       images,
     });
+
+    // Consignment record: absent or null means owned stock.
+    const c = body.consignment as Record<string, unknown> | null | undefined;
+    const consignment: Consignment | null = c
+      ? {
+          ownerName: String(c.ownerName || "").trim(),
+          ownerContact: String(c.ownerContact || "").trim(),
+          ownerPayoutUsd: Math.max(0, Math.round(Number(c.ownerPayoutUsd) || 0)),
+          commissionPercent: Math.min(100, Math.max(0, Number(c.commissionPercent) || 0)),
+          receivedDate: String(c.receivedDate || "").trim(),
+          agreementRef: String(c.agreementRef || "").trim(),
+        }
+      : null;
+    await setConsignment(watch.id, consignment);
 
     return NextResponse.json({ ok: true, watch });
   } catch (err) {

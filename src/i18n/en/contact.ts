@@ -35,6 +35,14 @@ export const contact = {
     sentTitle: "Inquiry Received",
     sentBody:
       "Thank you, {name}. Our concierge team at Northcrest Watches has received your message and will respond shortly.",
+    type: "Inquiry Type",
+    types: {
+      general: "General inquiry",
+      buy: "Purchase a watch",
+      sell: "Sell a watch",
+      consignment: "Consignment",
+      source: "Source a watch",
+    },
     sendAnother: "Send Another Message",
   },
 };

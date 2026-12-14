@@ -32,6 +32,14 @@ export const contact: typeof En = {
     errorConnection: "网络连接出错，请稍后重试。",
     sentTitle: "已收到您的咨询",
     sentBody: "{name}，感谢您的来信。Northcrest Watches 礼宾团队已收到您的留言，将尽快回复。",
+    type: "咨询类型",
+    types: {
+      general: "一般咨询",
+      buy: "购买腕表",
+      sell: "出售腕表",
+      consignment: "寄售",
+      source: "寻找腕表",
+    },
     sendAnother: "再发一条留言",
   },
 };
