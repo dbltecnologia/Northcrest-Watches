@@ -27,6 +27,11 @@ export const home: typeof En = {
     slidesLabel: "Foto del pezzo in primo piano",
     viewAngle: "Vedi la vista {n}: {caption}",
   },
+  ticker: {
+    label: "Orologi della collezione",
+    pause: "Metti in pausa il nastro degli orologi",
+    resume: "Riprendi il nastro degli orologi",
+  },
   marquee: {
     label: "Le manifatture che ricerchiamo",
     sourcing: "Ricerca privata · Florida",

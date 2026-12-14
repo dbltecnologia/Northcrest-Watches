@@ -27,6 +27,11 @@ export const home: typeof En = {
     slidesLabel: "Photos de la pièce à l’honneur",
     viewAngle: "Voir la vue {n} : {caption}",
   },
+  ticker: {
+    label: "Montres de la collection",
+    pause: "Mettre en pause le bandeau des montres",
+    resume: "Relancer le bandeau des montres",
+  },
   marquee: {
     label: "Les manufactures que nous recherchons",
     sourcing: "Recherche privée · Floride",

@@ -26,6 +26,11 @@ export const home: typeof En = {
     slidesLabel: "صور القطعة المختارة",
     viewAngle: "عرض الزاوية {n}: {caption}",
   },
+  ticker: {
+    label: "ساعات المجموعة",
+    pause: "إيقاف شريط الساعات مؤقتًا",
+    resume: "متابعة شريط الساعات",
+  },
   marquee: {
     label: "دور الساعات التي نوفّر قطعها",
     sourcing: "بحث خاص · فلوريدا",

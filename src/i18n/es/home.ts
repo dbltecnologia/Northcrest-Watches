@@ -27,6 +27,11 @@ export const home: typeof En = {
     slidesLabel: "Fotos de la pieza destacada",
     viewAngle: "Ver el ángulo {n}: {caption}",
   },
+  ticker: {
+    label: "Relojes de la colección",
+    pause: "Pausar la cinta de relojes",
+    resume: "Reanudar la cinta de relojes",
+  },
   marquee: {
     label: "Manufacturas con las que trabajamos",
     sourcing: "Búsqueda privada · Florida",

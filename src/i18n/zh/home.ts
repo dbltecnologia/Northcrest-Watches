@@ -26,6 +26,11 @@ export const home: typeof En = {
     slidesLabel: "臻选腕表图片",
     viewAngle: "查看第 {n} 个角度：{caption}",
   },
+  ticker: {
+    label: "系列腕表",
+    pause: "暂停腕表滚动条",
+    resume: "继续腕表滚动条",
+  },
   marquee: {
     label: "我们寻购的制表品牌",
     sourcing: "私人寻表 · 佛罗里达",

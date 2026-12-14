@@ -24,6 +24,11 @@ export const home = {
     slidesLabel: "Featured watch gallery slides",
     viewAngle: "View angle {n}: {caption}",
   },
+  ticker: {
+    label: "Watches in the collection",
+    pause: "Pause the watch ticker",
+    resume: "Resume the watch ticker",
+  },
   marquee: {
     label: "Sourced horology maisons",
     sourcing: "Private Sourcing · Florida",

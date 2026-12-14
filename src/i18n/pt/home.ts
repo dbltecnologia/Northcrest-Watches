@@ -27,6 +27,11 @@ export const home: typeof En = {
     slidesLabel: "Fotos da peça em destaque",
     viewAngle: "Ver o ângulo {n}: {caption}",
   },
+  ticker: {
+    label: "Relógios da coleção",
+    pause: "Pausar a faixa de relógios",
+    resume: "Retomar a faixa de relógios",
+  },
   marquee: {
     label: "Manufaturas com que trabalhamos",
     sourcing: "Busca sob encomenda · Flórida",

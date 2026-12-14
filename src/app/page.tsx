@@ -15,6 +15,7 @@ import { BackToTop } from "@/components/back-to-top";
 import { HeroShowcase } from "@/components/hero-showcase";
 import { EditorialCarousel } from "@/components/editorial-carousel";
 import { HorologyMarquee } from "@/components/horology-marquee";
+import { WatchTicker } from "@/components/watch-ticker";
 import { MaisonManifesto } from "@/components/maison-manifesto";
 import { PrivateViewingCta } from "@/components/private-viewing-cta";
 import type { WatchStatus } from "@/lib/types";
@@ -67,6 +68,7 @@ export default async function HomePage() {
       <SiteHeader />
 
       <main className="flex-1">
+        <WatchTicker watches={watches} />
         {/* Hero Section — Editorial Salon (A Collected Man / Audemars Piguet cadence) */}
         {featured ? (
           <section
@@ -156,7 +158,7 @@ export default async function HomePage() {
 
               {/* Subtle scroll cue (Patek / AP editorial touch) */}
               <a
-                href={watches.length > 1 ? "#editorial-set" : "#spotlight"}
+                href="#collection"
                 className="mt-10 hidden w-fit items-center gap-2 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory-soft/65 transition-colors hover:text-gold lg:inline-flex"
               >
                 <ChevronDown className="h-3.5 w-3.5 text-gold/80" aria-hidden="true" />
@@ -185,6 +187,44 @@ export default async function HomePage() {
             </p>
           </section>
         )}
+
+        {/* Shop-first home: the collection with prices sits right under the hero.
+            The Collection Grid (4:5 Editorial Portrait Cards — A Collected Man / 1916 Co. standard) */}
+        <section
+          id="collection"
+          aria-labelledby="collection-heading"
+          className="relative border-t border-white/10 bg-obsidian-deep/75"
+        >
+          <div className="boutique-hairline h-px w-full" aria-hidden="true" />
+          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+            <Reveal>
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
+                      {t.home.collection.eyebrow}
+                    </p>
+                  </div>
+                  <h2
+                    id="collection-heading"
+                    className="mt-2 font-serif text-4xl font-normal text-ivory sm:text-5xl"
+                  >
+                    {t.home.collection.title}
+                  </h2>
+                </div>
+                <p className="text-xs uppercase tracking-[0.2em] text-ivory-soft tabular-nums">
+                  {fmt(
+                    watches.length === 1 ? t.home.collection.countOne : t.home.collection.countOther,
+                    { n: watches.length },
+                  )}
+                </p>
+              </div>
+            </Reveal>
+
+            <CollectionGrid watches={watches} />
+          </div>
+        </section>
 
         {/* Sourced Maisons Editorial Marquee */}
         <HorologyMarquee />
@@ -331,43 +371,6 @@ export default async function HomePage() {
             </Reveal>
           </section>
         )}
-
-        {/* The Collection Grid (4:5 Editorial Portrait Cards — A Collected Man / 1916 Co. standard) */}
-        <section
-          id="collection"
-          aria-labelledby="collection-heading"
-          className="relative border-t border-white/10 bg-obsidian-deep/75"
-        >
-          <div className="boutique-hairline h-px w-full" aria-hidden="true" />
-          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
-            <Reveal>
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                      {t.home.collection.eyebrow}
-                    </p>
-                  </div>
-                  <h2
-                    id="collection-heading"
-                    className="mt-2 font-serif text-4xl font-normal text-ivory sm:text-5xl"
-                  >
-                    {t.home.collection.title}
-                  </h2>
-                </div>
-                <p className="text-xs uppercase tracking-[0.2em] text-ivory-soft tabular-nums">
-                  {fmt(
-                    watches.length === 1 ? t.home.collection.countOne : t.home.collection.countOther,
-                    { n: watches.length },
-                  )}
-                </p>
-              </div>
-            </Reveal>
-
-            <CollectionGrid watches={watches} />
-          </div>
-        </section>
 
         {/* The Private Acquisition Process — editorial timeline */}
         <section id="process" aria-labelledby="process-heading" className="border-t border-white/10">
