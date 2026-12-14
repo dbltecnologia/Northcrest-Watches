@@ -41,8 +41,11 @@ async function readRaw() {
 }
 
 beforeEach(async () => {
-  // Removing the file makes the store reseed with the demo watch (AVAILABLE).
+  // Removing the file makes the store reseed; the demo watch is seeded as SOLD, so put it back on sale for the tests.
   await fs.rm(storePath, { force: true });
+  const raw = await store.readStore();
+  raw.watches.find((w) => w.id === WATCH_ID).status = "AVAILABLE";
+  await fs.writeFile(storePath, JSON.stringify(raw));
 });
 
 after(async () => {

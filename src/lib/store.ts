@@ -40,6 +40,43 @@ export class StoreError extends Error {
   }
 }
 
+// Sample listings that fill the storefront grid until the real inventory is registered.
+// They have no photos and are seeded as RESERVED so nobody can check out a piece that does not exist.
+const SAMPLE_WATCHES: [brand: string, model: string, reference: string, caseMaterial: string, bezel: string, bracelet: string, priceUsd: number][] = [
+  ["Rolex", "Submariner Date", "126610LN", "41 mm Oystersteel", "Black ceramic", "Oyster", 14500],
+  ["Rolex", "Daytona", "126500LN", "40 mm Oystersteel", "Black ceramic tachymeter", "Oyster", 32000],
+  ["Rolex", "Datejust 41", "126334", "41 mm Oystersteel and white gold", "Fluted white gold", "Jubilee", 15800],
+  ["Audemars Piguet", "Royal Oak Selfwinding", "15510ST.OO.1320ST.06", "41 mm stainless steel", "Octagonal steel", "Integrated steel", 46000],
+  ["Patek Philippe", "Aquanaut", "5167A-001", "40.8 mm stainless steel", "Polished steel", "Composite strap", 62000],
+  ["Omega", "Speedmaster Moonwatch Professional", "310.30.42.50.01.002", "42 mm stainless steel", "Black tachymeter", "Steel", 7400],
+  ["Cartier", "Santos de Cartier Large", "WSSA0018", "39.8 mm stainless steel", "Polished steel", "Steel with QuickSwitch", 8200],
+];
+
+function sampleWatch([brand, model, reference, caseMaterial, bezel, bracelet, priceUsd]: (typeof SAMPLE_WATCHES)[number], now: string): Watch {
+  const slug = `${brand}-${model}-${reference}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return {
+    id: `watch-sample-${slug}`,
+    slug,
+    brand,
+    model,
+    reference,
+    caseMaterial,
+    bezel,
+    bracelet,
+    condition: "Unworn / Full Set",
+    cardDate: "2025",
+    accessories: "Box, card and hang tag",
+    shortDescription: `${brand} ${model}, reference ${reference}. Complete set.`,
+    description: `${brand} ${model} reference ${reference} in ${caseMaterial}. Presented as a complete set with box, warranty card, and hang tag.`,
+    priceUsd,
+    status: "RESERVED",
+    featured: false,
+    images: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 function createSeedData(): StoreData {
   const now = new Date().toISOString();
   return {
@@ -83,7 +120,7 @@ function createSeedData(): StoreData {
         description:
           "The Rolex GMT-Master II reference 126710BLNR pairs a black and blue Cerachrom bezel and blue GMT hand with a five-link Jubilee bracelet. Presented as a complete set with box, dated warranty card, and hang tag.",
         priceUsd: 19000,
-        status: "AVAILABLE",
+        status: "SOLD",
         featured: true,
         images: [
           {
@@ -106,6 +143,7 @@ function createSeedData(): StoreData {
         createdAt: now,
         updatedAt: now,
       },
+      ...SAMPLE_WATCHES.map((w) => sampleWatch(w, now)),
     ],
     orders: [],
     inquiries: [],

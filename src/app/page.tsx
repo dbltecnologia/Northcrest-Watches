@@ -66,8 +66,7 @@ export default async function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
       {/* Storefront layout: announcement ticker, header, maisons, hero, then the collection with prices */}
-      <WatchTicker watches={watches} />
-      <SiteHeader />
+      <SiteHeader announcement={<WatchTicker watches={watches} />} />
 
       <main className="flex-1">
         <HorologyMarquee />

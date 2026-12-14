@@ -88,6 +88,17 @@ body {
     transform 150ms ease;
 }
 
+.btn-gold-sheen,
+.btn-gold-sheen:hover {
+  background-color: #141414;
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+.btn-gold-sheen:hover {
+  background-color: #333333;
+}
+
 .btn-gold-sheen:active {
   transform: scale(0.985);
 }

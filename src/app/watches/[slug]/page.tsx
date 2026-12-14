@@ -172,30 +172,33 @@ export default async function WatchDetailPage({
               </span>
             </div>
 
-            <h1 className="mt-3 break-words font-serif text-4xl font-normal leading-[1.02] text-ivory sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="mt-3 break-words text-xl font-bold leading-snug text-ivory sm:text-2xl">
               {watch.brand} {watch.model}
               {watch.nickname ? (
                 <>
                   {" "}
-                  <em className="italic text-gold">“{watch.nickname}”</em>
+                  “{watch.nickname}”
                 </>
               ) : null}
             </h1>
 
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs uppercase tracking-[0.18em] text-ivory-soft">
-                {refLabel} · {watch.condition}
+              <p className="flex flex-wrap items-center gap-2 text-xs text-ivory-soft">
+                <span className="rounded border border-black/25 px-2 py-1 font-mono text-[11px] font-semibold text-ivory">
+                  {refLabel}
+                </span>
+                {watch.condition}
               </p>
               <WatchQuickActions reference={watch.reference} title={title} />
             </div>
 
             {/* Price & Wire Transparency Block (Bob's Watches / Wrist Aficionado standard) */}
-            <div className="mt-6 border-y border-black/10 py-5">
+            <div className="mt-5 rounded-lg border border-black/10 bg-obsidian-light px-5 py-4">
               <div className="flex items-baseline gap-2.5">
-                <span className="font-serif text-4xl font-medium text-ivory tabular-nums sm:text-[2.85rem]">
+                <span className="text-3xl font-bold text-ivory tabular-nums sm:text-4xl">
                   {formatUsd(watch.priceUsd)}
                 </span>
-                <span className="text-xs font-medium uppercase tracking-[0.22em] text-gold/90">
+                <span className="text-xs font-medium uppercase tracking-[0.22em] text-ivory-soft">
                   USD
                 </span>
               </div>
@@ -203,6 +206,49 @@ export default async function WatchDetailPage({
                 {t.watch.priceNote}
               </p>
             </div>
+
+            {/* Primary Actions */}
+            <div id="primary-actions" className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {watch.status === "AVAILABLE" ? (
+                <Link
+                  href={`/checkout/${watch.slug}`}
+                  className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center whitespace-nowrap px-6 py-3.5 text-sm font-bold"
+                >
+                  {t.watch.actions.buyNow}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex min-h-[50px] w-full cursor-not-allowed items-center justify-center rounded-md border border-black/15 bg-black/5 px-6 py-3.5 text-sm font-bold uppercase text-ivory-soft"
+                >
+                  {watch.status === "RESERVED" ? t.watch.status.currentlyReserved : t.watch.status.sold}
+                </button>
+              )}
+
+              <Link
+                href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-[#d9cfb8] bg-[#f3eedc] px-6 py-3.5 text-sm font-bold text-ivory transition-colors hover:bg-[#ebe4cc] active:scale-[0.985]"
+              >
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t.watch.actions.inquireViewing}
+              </Link>
+            </div>
+
+            {waUrl && (
+              <div className="mt-3">
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-800 transition-colors hover:border-emerald-600"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {t.watch.actions.whatsapp}
+                </a>
+              </div>
+            )}
+
 
             {/* Included in This Acquisition Checklist */}
             <div className="mt-6">
@@ -231,48 +277,6 @@ export default async function WatchDetailPage({
               {watch.description}
             </p>
 
-            {/* Primary Actions */}
-            <div id="primary-actions" className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {watch.status === "AVAILABLE" ? (
-                <Link
-                  href={`/checkout/${watch.slug}`}
-                  className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center whitespace-nowrap bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow sm:w-auto"
-                >
-                  {t.watch.actions.buyNow}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-[50px] w-full cursor-not-allowed items-center justify-center border border-black/15 bg-black/5 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory-soft sm:w-auto"
-                >
-                  {watch.status === "RESERVED" ? t.watch.status.currentlyReserved : t.watch.status.sold}
-                </button>
-              )}
-
-              <Link
-                href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
-                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 whitespace-nowrap border border-black/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
-              >
-                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {t.watch.actions.inquireViewing}
-              </Link>
-            </div>
-
-            {waUrl && (
-              <div className="mt-3">
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-emerald-600/30 bg-emerald-50 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800 transition-colors hover:border-emerald-600 sm:w-auto"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  {t.watch.actions.whatsapp}
-                </a>
-              </div>
-            )}
-
             {/* Trust Badge Cluster directly beneath CTAs (Wrist Aficionado / Bob's Watches standard) */}
             <div className="mt-6 grid grid-cols-3 gap-2.5 border border-gold/25 bg-obsidian-light/80 p-4 text-center">
               <div className="flex flex-col items-center gap-1.5 px-1">
@@ -300,24 +304,17 @@ export default async function WatchDetailPage({
 
             {/* Specifications Table */}
             <div className="mt-10">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                  {t.watch.specs.title}
-                </h2>
-              </div>
+              <h2 className="font-serif text-2xl text-ivory">{t.watch.specs.title}</h2>
 
-              <dl className="mt-4 divide-y divide-black/10 border-y border-black/15 text-sm">
+              <dl className="mt-4 divide-y divide-black/10 overflow-hidden rounded-lg border border-black/15 text-sm">
                 {specs.map(([label, value, highlight]) => (
                   <div
                     key={label}
-                    className="flex items-baseline justify-between gap-4 py-3.5 transition-all duration-200 hover:bg-black/[0.02] hover:px-2"
+                    className="grid grid-cols-[38%_1fr]"
                   >
-                    <dt className="text-xs uppercase tracking-[0.15em] text-ivory-soft">{label}</dt>
+                    <dt className="bg-obsidian-light px-4 py-3 text-xs text-ivory-soft">{label}</dt>
                     <dd
-                      className={`text-right ${
-                        highlight ? "font-semibold text-gold" : "text-ivory"
-                      }`}
+                      className={`px-4 py-3 ${highlight ? "font-semibold text-ivory" : "text-ivory"}`}
                     >
                       {value}
                     </dd>
