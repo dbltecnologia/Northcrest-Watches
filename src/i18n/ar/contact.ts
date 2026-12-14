@@ -11,7 +11,7 @@ export const contact: typeof En = {
     openWhatsapp: "افتح محادثة واتساب",
     whatsappMessage: "مرحبًا Northcrest Watches، أودّ الاستفسار عن مجموعتكم من الساعات الفاخرة.",
     whatsappMessageWatch:
-      "مرحبًا Northcrest Watches، أنا مهتم بساعة {watch} (المرجع {reference}) المعروضة بسعر {price} USD.",
+      "مرحبًا Northcrest Watches، أنا مهتم بساعة {watch} (المرجع {reference}) المعروضة بسعر {price}.",
     hoursTitle: "ساعات عمل الكونسيرج (EST)",
     hoursBody:
       "تُدار الاستشارات الخاصة ومراجعة الطلبات المرتفعة القيمة مباشرةً من فلوريدا لدى {entity}.",

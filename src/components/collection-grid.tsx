@@ -169,8 +169,14 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                     {fmt(t.home.collection.ref, { reference: watch.reference })}
                   </p>
                   <p className="mt-auto pt-3 text-base font-bold text-ivory tabular-nums sm:text-lg">
-                    {formatUsd(watch.priceUsd)}{" "}
-                    <span className="text-[10px] font-normal text-ivory-soft">USD</span>
+                    {watch.priceUsd > 0 ? (
+                      <>
+                        {formatUsd(watch.priceUsd)}{" "}
+                        <span className="text-[10px] font-normal text-ivory-soft">USD</span>
+                      </>
+                    ) : (
+                      <span className="text-sm">{t.chrome.priceOnRequest}</span>
+                    )}
                   </p>
                 </div>
               </Link>

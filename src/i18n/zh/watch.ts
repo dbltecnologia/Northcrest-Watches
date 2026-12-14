@@ -4,7 +4,7 @@ export const watch: typeof En = {
   meta: {
     notFoundTitle: "未找到该腕表 | Northcrest Watches",
     description:
-      "{name}，型号 {reference} — {price} USD。{availability}。{condition}。{accessories}。由 Northcrest Trading LLC 提供美国境内保价配送。",
+      "{name}，型号 {reference} — {price}。{availability}。{condition}。{accessories}。由 Northcrest Trading LLC 提供美国境内保价配送。",
   },
   status: {
     available: "在售",
@@ -32,7 +32,7 @@ export const watch: typeof En = {
     inquire: "咨询",
     whatsapp: "通过 WhatsApp 咨询礼宾顾问",
     whatsappMessage:
-      "您好，Northcrest Watches，我对标价 {price} USD 的 {watch}（型号 {reference}）感兴趣。",
+      "您好，Northcrest Watches，我对标价 {price} 的 {watch}（型号 {reference}）感兴趣。",
   },
   trust: {
     authenticTitle: "100% 正品",

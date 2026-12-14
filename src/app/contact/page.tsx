@@ -1,6 +1,6 @@
 import { Mail, Phone, MessageCircle, Instagram, ArrowUpRight, Clock } from "lucide-react";
 import { getSettings, getWatchBySlug } from "@/lib/store";
-import { buildInstagramUrl, buildWhatsappUrl, formatUsd, watchDisplayName } from "@/lib/format";
+import { buildInstagramUrl, buildWhatsappUrl, priceText, watchDisplayName } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactForm } from "@/components/contact-form";
@@ -30,11 +30,11 @@ export default async function ContactPage({
   const waUrl =
     waBase &&
     `${waBase.split("?")[0]}?text=${encodeURIComponent(
-      watch
+      watch && watch.priceUsd > 0
         ? fmt(t.cards.whatsappMessageWatch, {
             watch: watchDisplayName(watch),
             reference: watch.reference,
-            price: formatUsd(watch.priceUsd),
+            price: priceText(watch.priceUsd, ""),
           })
         : t.cards.whatsappMessage
     )}`;

@@ -10,7 +10,7 @@ export const contact = {
     whatsappMessage:
       "Hello Northcrest Watches, I would like to inquire about your luxury watch collection.",
     whatsappMessageWatch:
-      "Hello Northcrest Watches, I am interested in the {watch} (Ref. {reference}) listed at {price} USD.",
+      "Hello Northcrest Watches, I am interested in the {watch} (Ref. {reference}) listed at {price}.",
     hoursTitle: "Concierge Hours (EST)",
     hoursBody:
       "Private consultations and high-value order reviews are handled directly from Florida by {entity}.",

@@ -11,7 +11,7 @@ import {
   Plus,
 } from "lucide-react";
 import { getSettings, getWatchBySlug } from "@/lib/store";
-import { buildWhatsappUrl, formatUsd, watchDisplayName } from "@/lib/format";
+import { buildWhatsappUrl, formatUsd, priceText, watchDisplayName } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WatchGallery } from "@/components/watch-gallery";
@@ -46,7 +46,7 @@ export async function generateMetadata({
   const description = fmt(t.watch.meta.description, {
     name,
     reference: watch.reference,
-    price: formatUsd(watch.priceUsd),
+    price: priceText(watch.priceUsd, t.chrome.priceOnRequest),
     availability,
     condition: watch.condition,
     accessories: watch.accessories,
@@ -90,15 +90,19 @@ export default async function WatchDetailPage({
   const cardImage = watch.images.find((img) => /\bcard\b/i.test(img.caption ?? ""));
   // Same wa.me link as buildWhatsappUrl, with the prefilled message in the visitor's language.
   const waBase = buildWhatsappUrl(settings.whatsapp);
+  const hasPrice = watch.priceUsd > 0;
+  const canBuy = watch.status === "AVAILABLE" && hasPrice;
+  // Without a price the message cannot quote one, so the generic greeting is kept.
   const waUrl =
-    waBase &&
-    `${waBase.split("?")[0]}?text=${encodeURIComponent(
-      fmt(t.watch.actions.whatsappMessage, {
-        watch: title,
-        reference: watch.reference,
-        price: formatUsd(watch.priceUsd),
-      })
-    )}`;
+    waBase && hasPrice
+      ? `${waBase.split("?")[0]}?text=${encodeURIComponent(
+          fmt(t.watch.actions.whatsappMessage, {
+            watch: title,
+            reference: watch.reference,
+            price: priceText(watch.priceUsd, ""),
+          })
+        )}`
+      : waBase;
   const refLabel = fmt(t.watch.ref, { reference: watch.reference });
 
   const specs: Array<[string, string, boolean?]> = [
@@ -196,11 +200,13 @@ export default async function WatchDetailPage({
             <div className="mt-5 rounded-lg border border-black/10 bg-obsidian-light px-5 py-4">
               <div className="flex items-baseline gap-2.5">
                 <span className="text-3xl font-bold text-ivory tabular-nums sm:text-4xl">
-                  {formatUsd(watch.priceUsd)}
+                  {hasPrice ? formatUsd(watch.priceUsd) : t.chrome.priceOnRequest}
                 </span>
-                <span className="text-xs font-medium uppercase tracking-[0.22em] text-ivory-soft">
-                  USD
-                </span>
+                {hasPrice && (
+                  <span className="text-xs font-medium uppercase tracking-[0.22em] text-ivory-soft">
+                    USD
+                  </span>
+                )}
               </div>
               <p className="mt-1.5 text-xs text-ivory-soft/85">
                 {t.watch.priceNote}
@@ -209,14 +215,14 @@ export default async function WatchDetailPage({
 
             {/* Primary Actions */}
             <div id="primary-actions" className="mt-3 grid gap-2.5 sm:grid-cols-2">
-              {watch.status === "AVAILABLE" ? (
+              {canBuy ? (
                 <Link
                   href={`/checkout/${watch.slug}`}
                   className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center whitespace-nowrap px-6 py-3.5 text-sm font-bold"
                 >
                   {t.watch.actions.buyNow}
                 </Link>
-              ) : (
+              ) : watch.status === "AVAILABLE" ? null : (
                 <button
                   type="button"
                   disabled
@@ -228,7 +234,7 @@ export default async function WatchDetailPage({
 
               <Link
                 href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
-                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-[#d9cfb8] bg-[#f3eedc] px-6 py-3.5 text-sm font-bold text-ivory transition-colors hover:bg-[#ebe4cc] active:scale-[0.985]"
+                className={`${watch.status === "AVAILABLE" && !hasPrice ? "sm:col-span-2 " : ""}inline-flex min-h-[50px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-md border border-[#d9cfb8] bg-[#f3eedc] px-6 py-3.5 text-sm font-bold text-ivory transition-colors hover:bg-[#ebe4cc] active:scale-[0.985]`}
               >
                 <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {t.watch.actions.inquireViewing}
@@ -422,13 +428,19 @@ export default async function WatchDetailPage({
                 : t.watch.status.sold}
             </p>
             <p className="font-serif text-2xl leading-tight text-ivory tabular-nums">
-              {formatUsd(watch.priceUsd)}{" "}
-              <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-ivory-soft">
-                USD
-              </span>
+              {hasPrice ? (
+                <>
+                  {formatUsd(watch.priceUsd)}{" "}
+                  <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-ivory-soft">
+                    USD
+                  </span>
+                </>
+              ) : (
+                <span className="text-lg">{t.chrome.priceOnRequest}</span>
+              )}
             </p>
           </div>
-          {watch.status === "AVAILABLE" ? (
+          {canBuy ? (
             <Link
               href={`/checkout/${watch.slug}`}
               className="btn-gold-sheen inline-flex min-h-[46px] shrink-0 items-center justify-center bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-obsidian hover:bg-gold-bright"

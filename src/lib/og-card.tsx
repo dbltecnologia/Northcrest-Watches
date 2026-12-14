@@ -105,7 +105,7 @@ export async function renderWatchCard(watch: Watch | null, eyebrow: string) {
           >
             {watch ? (
               <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-                <div style={{ fontFamily: "Jakarta", fontWeight: 500, fontSize: 44 }}>{formatUsd(watch.priceUsd)}</div>
+                <div style={{ fontFamily: "Jakarta", fontWeight: 500, fontSize: 44 }}>{watch.priceUsd > 0 ? formatUsd(watch.priceUsd) : "Price on request"}</div>
                 <div style={{ fontFamily: "Jakarta", fontWeight: 700, fontSize: 16, letterSpacing: 3, color: gold }}>
                   USD
                 </div>

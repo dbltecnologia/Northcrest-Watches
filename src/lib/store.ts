@@ -41,38 +41,55 @@ export class StoreError extends Error {
   }
 }
 
-// Sample listings that fill the storefront grid until the real inventory is registered.
-// They have no photos and are seeded as RESERVED so nobody can check out a piece that does not exist.
-const SAMPLE_WATCHES: [brand: string, model: string, reference: string, caseMaterial: string, bezel: string, bracelet: string, priceUsd: number][] = [
-  ["Rolex", "Submariner Date", "126610LN", "41 mm Oystersteel", "Black ceramic", "Oyster", 14500],
-  ["Rolex", "Daytona", "126500LN", "40 mm Oystersteel", "Black ceramic tachymeter", "Oyster", 32000],
-  ["Rolex", "Datejust 41", "126334", "41 mm Oystersteel and white gold", "Fluted white gold", "Jubilee", 15800],
-  ["Audemars Piguet", "Royal Oak Selfwinding", "15510ST.OO.1320ST.06", "41 mm stainless steel", "Octagonal steel", "Integrated steel", 46000],
-  ["Patek Philippe", "Aquanaut", "5167A-001", "40.8 mm stainless steel", "Polished steel", "Composite strap", 62000],
-  ["Omega", "Speedmaster Moonwatch Professional", "310.30.42.50.01.002", "42 mm stainless steel", "Black tachymeter", "Steel", 7400],
-  ["Cartier", "Santos de Cartier Large", "WSSA0018", "39.8 mm stainless steel", "Polished steel", "Steel with QuickSwitch", 8200],
+// The 22 pieces the client photographed and sent on 2026-12-14. He sent photos only: no prices,
+// conditions or papers. So each is listed with price on request (priceUsd 0, which also keeps it out of
+// checkout), and whatever could not be read in the photo is "To be confirmed".
+const TBC = "To be confirmed";
+const STOCK_WATCHES: [photo: string, brand: string, model: string, nickname: string, reference: string, caseMaterial: string, bezel: string, bracelet: string, dial: string, cardDate: string][] = [
+  ["patek-aquanaut-5167a", "Patek Philippe", "Aquanaut", "", "5167A-001", "40.8 mm stainless steel", "Stainless steel", "Black composite strap", "Black embossed dial", TBC],
+  ["rolex-datejust-41-mint-green", "Rolex", "Datejust 41", "", "126300", "41 mm Oystersteel", "Smooth Oystersteel", "Oyster", "Mint green dial", "2026"],
+  ["ap-offshore-chronograph-grey-blue", "Audemars Piguet", "Royal Oak Offshore Chronograph", "", TBC, TBC, "Octagonal, brushed", "Rubber strap with a spare blue strap", "Grey dial with blue counters", TBC],
+  ["rolex-datejust-wimbledon-two-tone", "Rolex", "Datejust", "Wimbledon", TBC, "Oystersteel and gold", "Fluted gold", "Jubilee", "Slate dial with green Roman numerals", "2025"],
+  ["rolex-gmt-master-ii-126710grnr", "Rolex", "GMT-Master II", "Bruce Wayne", "126710GRNR", "40 mm Oystersteel", "Grey and black ceramic", "Oyster", "Black dial", "November 2026"],
+  ["rolex-yacht-master-42-titanium", "Rolex", "Yacht-Master 42", "", "226627", "42 mm RLX titanium", "Matte black ceramic", "Oyster", "Black dial", "April 3, 2026"],
+  ["ap-royal-oak-chronograph-black", "Audemars Piguet", "Royal Oak Chronograph", "", TBC, "Stainless steel", "Octagonal steel", "Integrated steel", "Black dial with black counters", TBC],
+  ["rolex-datejust-chocolate-jubilee", "Rolex", "Datejust", "", TBC, "Oystersteel and Everose gold", "Fluted Everose gold", "Jubilee", "Chocolate dial", TBC],
+  ["rolex-submariner-date-126610ln", "Rolex", "Submariner Date", "", "126610LN", "41 mm Oystersteel", "Black ceramic", "Oyster", "Black dial", "March 4, 2025"],
+  ["rolex-datejust-chocolate-oyster", "Rolex", "Datejust", "", TBC, "Oystersteel and Everose gold", "Fluted Everose gold", "Oyster", "Chocolate dial", TBC],
+  ["ap-offshore-chronograph-ceramic-bezel", "Audemars Piguet", "Royal Oak Offshore Chronograph", "", TBC, "Stainless steel", "Black ceramic", "Black rubber strap", "Black dial with silver counters", TBC],
+  ["ap-code-11-59-chronograph", "Audemars Piguet", "Code 11.59 Chronograph", "", "26393CR.OO.A002KB.01", TBC, "Round, polished", "Green textile strap", "Smoked grey dial", "May 26, 2022"],
+  ["rolex-daytona-126500ln-black", "Rolex", "Daytona", "", "126500LN", "40 mm Oystersteel", "Black ceramic tachymeter", "Oyster", "Black dial", "October 23, 2024"],
+  ["ap-offshore-chronograph-rubber-bezel", "Audemars Piguet", "Royal Oak Offshore Chronograph", "", TBC, "Stainless steel", "Black rubber-clad", "Black rubber strap", "Black dial with silver counters and Arabic numerals", TBC],
+  ["rolex-gmt-master-ii-batman", "Rolex", "GMT-Master II", "Batman", "126710BLNR", "40 mm Oystersteel", "Black and blue ceramic", "Oyster", "Black dial", "2022"],
+  ["rolex-daytona-126500ln-white-2025", "Rolex", "Daytona", "", "126500LN", "40 mm Oystersteel", "Black ceramic tachymeter", "Oyster", "White dial", "October 2025"],
+  ["rolex-yacht-master-37-268622", "Rolex", "Yacht-Master 37", "", "268622", "37 mm Oystersteel and platinum", "Platinum", "Oyster", "Slate dial", TBC],
+  ["rolex-gmt-master-ii-pepsi", "Rolex", "GMT-Master II", "Pepsi", "126710BLRO", "40 mm Oystersteel", "Red and blue ceramic", "Jubilee", "Black dial", TBC],
+  ["ap-offshore-diver-yellow", "Audemars Piguet", "Royal Oak Offshore Diver", "", TBC, "Stainless steel", "Octagonal steel", "Yellow rubber strap", "Blue dial with yellow accents", TBC],
+  ["rolex-daytona-everose-oysterflex", "Rolex", "Daytona", "", TBC, "Everose gold", "Black ceramic tachymeter", "Oysterflex", "Sundust dial with baguette diamond markers", TBC],
+  ["rolex-daytona-126500ln-white-2023", "Rolex", "Daytona", "", "126500LN", "40 mm Oystersteel", "Black ceramic tachymeter", "Oyster", "White dial", "December 21, 2023"],
+  ["ap-royal-oak-green-dial", "Audemars Piguet", "Royal Oak Selfwinding", "", TBC, "Stainless steel", "Octagonal steel", "Integrated steel", "Green dial", TBC],
 ];
 
-function sampleWatch([brand, model, reference, caseMaterial, bezel, bracelet, priceUsd]: (typeof SAMPLE_WATCHES)[number], now: string): Watch {
-  const slug = `${brand}-${model}-${reference}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+function stockWatch([photo, brand, model, nickname, reference, caseMaterial, bezel, bracelet, dial, cardDate]: (typeof STOCK_WATCHES)[number], now: string): Watch {
   return {
-    id: `watch-sample-${slug}`,
-    slug,
+    id: `watch-stock-${photo}`,
+    slug: photo,
     brand,
     model,
+    nickname: nickname || undefined,
     reference,
     caseMaterial,
     bezel,
     bracelet,
-    condition: "Unworn / Full Set",
-    cardDate: "2025",
-    accessories: "Box, card and hang tag",
-    shortDescription: `${brand} ${model}, reference ${reference}. Complete set.`,
-    description: `${brand} ${model} reference ${reference} in ${caseMaterial}. Presented as a complete set with box, warranty card, and hang tag.`,
-    priceUsd,
-    status: "RESERVED",
+    condition: "Details on request",
+    cardDate,
+    accessories: TBC,
+    shortDescription: `${dial}. ${bracelet}.`,
+    description: `${brand} ${model}${reference === TBC ? "" : ` reference ${reference}`}. ${dial}. Price, condition and included accessories on request.`,
+    priceUsd: 0,
+    status: "AVAILABLE",
     featured: false,
-    images: [],
+    images: [{ url: `/images/watches/stock/${photo}.webp`, caption: "Dial and bracelet" }],
     createdAt: now,
     updatedAt: now,
   };
@@ -144,7 +161,7 @@ function createSeedData(): StoreData {
         createdAt: now,
         updatedAt: now,
       },
-      ...SAMPLE_WATCHES.map((w) => sampleWatch(w, now)),
+      ...STOCK_WATCHES.map((w) => stockWatch(w, now)),
     ],
     orders: [],
     inquiries: [],
@@ -391,6 +408,10 @@ export async function createOrderAndReserveWatch(input: CreateOrderInput): Promi
           : "This timepiece has already been sold.",
         409
       );
+    }
+
+    if (watch.priceUsd <= 0) {
+      throw new StoreError("This timepiece is priced on request. Please contact us.", 409);
     }
 
     const isCard = input.paymentMethod !== "BANK_WIRE";

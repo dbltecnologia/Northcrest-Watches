@@ -58,7 +58,7 @@ export function WatchTicker({ watches }: { watches: Watch[] }) {
                 <span className="font-serif text-[15px] tracking-[0.04em] text-white group-hover:text-[#e3c391]">
                   {watchDisplayName(watch)}
                 </span>
-                <span className="font-medium tabular-nums text-[#e3c391]">{formatUsd(watch.priceUsd)}</span>
+                <span className="font-medium tabular-nums text-[#e3c391]">{watch.priceUsd > 0 ? formatUsd(watch.priceUsd) : t.chrome.priceOnRequest}</span>
                 <span className="ms-3 h-1 w-1 rotate-45 bg-[#e3c391]/70" aria-hidden="true" />
               </Link>
             ))}

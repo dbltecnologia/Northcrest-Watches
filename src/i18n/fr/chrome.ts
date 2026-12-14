@@ -8,6 +8,7 @@ export const chrome: typeof En = {
       "Montres de luxe sélectionnées aux États-Unis. Pièces authentifiées, livraison assurée et achat de grande valeur accompagné par la conciergerie de Northcrest Trading LLC.",
     ogLocale: "fr_FR",
   },
+  priceOnRequest: "Prix sur demande",
   construction: {
     title: "Site en construction",
     note: "Cette boutique ne prend pas encore de commandes.",

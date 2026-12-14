@@ -9,6 +9,11 @@ export function formatUsd(amount: number, showCents = false): string {
   }).format(amount);
 }
 
+/** A watch with priceUsd 0 is "price on request": no figure is shown and it cannot be checked out. */
+export function priceText(priceUsd: number, onRequest: string): string {
+  return priceUsd > 0 ? `${formatUsd(priceUsd)} USD` : onRequest;
+}
+
 export function watchDisplayName(watch: Pick<Watch, "brand" | "model" | "nickname">): string {
   return watch.nickname
     ? `${watch.brand} ${watch.model} “${watch.nickname}”`

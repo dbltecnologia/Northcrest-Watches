@@ -8,6 +8,7 @@ export const chrome: typeof En = {
       "Relógios de luxo selecionados nos Estados Unidos. Peças autenticadas, entrega com seguro e compra de alto valor acompanhada pelo concierge da Northcrest Trading LLC.",
     ogLocale: "pt_BR",
   },
+  priceOnRequest: "Preço sob consulta",
   construction: {
     title: "Site em construção",
     note: "Esta loja ainda não está recebendo pedidos.",
