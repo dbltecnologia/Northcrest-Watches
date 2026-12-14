@@ -49,6 +49,13 @@ export function SiteHeader({ announcement }: { announcement?: React.ReactNode })
   const t = useMessages();
   return (
     <>
+      {/* Requested by the client: nobody should take the site for an open shop yet */}
+      <div role="status" className="bg-[#f5c400] px-4 py-3 text-center text-[#141414]">
+        <p className="text-lg font-extrabold uppercase leading-tight tracking-[0.12em] sm:text-2xl">
+          {t.chrome.construction.title}
+        </p>
+        <p className="mt-0.5 text-xs font-medium sm:text-sm">{t.chrome.construction.note}</p>
+      </div>
       {announcement ?? (
         <div className="bg-[#141414] text-[11px] tracking-[0.08em] text-white/80">
           <div className="mx-auto flex min-h-[34px] max-w-7xl items-center justify-center gap-4 px-4 text-center">

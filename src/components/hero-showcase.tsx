@@ -80,7 +80,7 @@ export function HeroShowcase({
 
   return (
     <div
-      className="relative min-h-[430px] overflow-clip bg-obsidian-deep lg:col-span-6 lg:min-h-full"
+      className="relative order-first min-h-[380px] overflow-clip bg-obsidian-deep lg:order-none lg:col-span-6 lg:min-h-full"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >

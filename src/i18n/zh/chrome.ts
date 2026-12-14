@@ -8,6 +8,10 @@ export const chrome: typeof En = {
       "美国精选奢华腕表。每一枚均经鉴定，全程保价配送，高价值订单由 Northcrest Trading LLC 礼宾团队专人协助完成。",
     ogLocale: "zh_CN",
   },
+  construction: {
+    title: "网站建设中",
+    note: "本店暂未开始接受订单。",
+  },
   assurance: {
     fullSets: "全套附件 · 鉴定保真",
     insuredDelivery: "美国境内保价配送",
