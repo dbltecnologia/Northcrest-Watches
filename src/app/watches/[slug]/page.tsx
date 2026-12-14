@@ -69,6 +69,8 @@ export default async function WatchDetailPage({
   if (!watch) notFound();
 
   const title = watchDisplayName(watch);
+  // The photo whose caption mentions the card (e.g. "Watch and dated card"), shown as a provenance document.
+  const cardImage = watch.images.find((img) => /\bcard\b/i.test(img.caption ?? ""));
   const waUrl = buildWhatsappUrl(settings.whatsapp, watch);
 
   const specs: Array<[string, string, boolean?]> = [
@@ -295,6 +297,38 @@ export default async function WatchDetailPage({
                 ))}
               </dl>
             </div>
+
+            {/* Provenance document: the photo showing the dated warranty card, framed like an archive print */}
+            {cardImage && (
+              <figure className="mt-10 border border-white/10 bg-obsidian-light/60 p-4 sm:p-5">
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
+                    Provenance on File
+                  </p>
+                </div>
+                <div className="relative mt-4 border border-gold/25 bg-[#efe9de] p-2 shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] sm:p-3">
+                  <img
+                    src={cardImage.url}
+                    alt={cardImage.caption || `${title} with its dated warranty card`}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover object-left"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-4 top-4 border border-obsidian/30 bg-[#efe9de]/90 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-obsidian sm:right-5 sm:top-5"
+                  >
+                    Card · {watch.cardDate}
+                  </span>
+                </div>
+                <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <span className="font-serif text-xl text-ivory">Dated warranty card</span>
+                  <span className="text-[11px] uppercase tracking-[0.16em] text-ivory-soft">
+                    Ref. {watch.reference} · {watch.cardDate}
+                  </span>
+                </figcaption>
+              </figure>
+            )}
 
             {/* Editorial Details Accordions (A Collected Man / EWC pattern, zero JS) */}
             <div className="mt-8 divide-y divide-white/10 border-b border-white/15">
