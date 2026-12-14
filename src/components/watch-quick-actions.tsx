@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
+import { fmt } from "@/i18n/config";
+import { useMessages } from "@/i18n/provider";
 
 export function WatchQuickActions({
   reference,
@@ -10,6 +12,7 @@ export function WatchQuickActions({
   reference: string;
   title: string;
 }) {
+  const t = useMessages().watch;
   const [copiedRef, setCopiedRef] = useState(false);
   const [sharedLink, setSharedLink] = useState(false);
 
@@ -29,7 +32,7 @@ export function WatchQuickActions({
       try {
         await navigator.share({
           title: `${title} — Northcrest Watches`,
-          text: `${title} (Ref. ${reference})`,
+          text: `${title} (${fmt(t.ref, { reference })})`,
           url,
         });
         return;
@@ -57,12 +60,12 @@ export function WatchQuickActions({
         {copiedRef ? (
           <>
             <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
-            Ref. Copied
+            {t.quick.refCopied}
           </>
         ) : (
           <>
             <Copy className="h-3 w-3" aria-hidden="true" />
-            Copy Ref.
+            {t.quick.copyRef}
           </>
         )}
       </button>
@@ -75,12 +78,12 @@ export function WatchQuickActions({
         {sharedLink ? (
           <>
             <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
-            Link Copied
+            {t.quick.linkCopied}
           </>
         ) : (
           <>
             <Share2 className="h-3 w-3" aria-hidden="true" />
-            Share Piece
+            {t.quick.share}
           </>
         )}
       </button>

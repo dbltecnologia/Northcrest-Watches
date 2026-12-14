@@ -4,13 +4,8 @@ import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import type { WatchImage } from "@/lib/types";
-
-const EDITORIAL_SUBTITLES = [
-  "Oystersteel 40 mm case with bidirectional black & blue Cerachrom bezel and five-link Jubilee bracelet.",
-  "Authenticated warranty card dated and matched in-hand prior to boutique allocation.",
-  "Complete collector presentation box, sleeve, booklets, and green chronometer hang tag.",
-  "Every photograph depicts the exact timepiece and full set held by Northcrest Trading LLC.",
-];
+import { fmt } from "@/i18n/config";
+import { useMessages } from "@/i18n/provider";
 
 export function EditorialCarousel({
   images,
@@ -21,6 +16,7 @@ export function EditorialCarousel({
   watchSlug: string;
   watchName: string;
 }) {
+  const t = useMessages();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
@@ -70,14 +66,14 @@ export function EditorialCarousel({
           <div className="flex items-center gap-3">
             <span className="h-px w-6 bg-gold/75" aria-hidden="true" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-              Photographed In-Hand
+              {t.home.editorial.eyebrow}
             </p>
           </div>
           <h2
             id="editorial-set-heading"
             className="mt-2 font-serif text-3xl font-normal text-ivory sm:text-4xl lg:text-[2.6rem]"
           >
-            Inside the Complete Collector’s Set
+            {t.home.editorial.title}
           </h2>
         </div>
 
@@ -89,7 +85,7 @@ export function EditorialCarousel({
             <button
               type="button"
               onClick={() => scrollToIndex(activeIdx - 1)}
-              aria-label="Previous lookbook frame"
+              aria-label={t.home.editorial.prev}
               className="inline-flex h-10 w-10 items-center justify-center border border-white/15 bg-obsidian-light text-ivory transition-colors hover:border-gold hover:text-gold active:scale-95"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -97,7 +93,7 @@ export function EditorialCarousel({
             <button
               type="button"
               onClick={() => scrollToIndex(activeIdx + 1)}
-              aria-label="Next lookbook frame"
+              aria-label={t.home.editorial.next}
               className="inline-flex h-10 w-10 items-center justify-center border border-white/15 bg-obsidian-light text-ivory transition-colors hover:border-gold hover:text-gold active:scale-95"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -111,7 +107,7 @@ export function EditorialCarousel({
         ref={scrollerRef}
         onScroll={onScroll}
         role="region"
-        aria-label="Collector set lookbook carousel"
+        aria-label={t.home.editorial.carouselLabel}
         tabIndex={0}
         className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2"
       >
@@ -136,18 +132,17 @@ export function EditorialCarousel({
                   0{i + 1}
                 </span>
                 <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1 border border-white/20 bg-obsidian/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory backdrop-blur-sm transition-colors group-hover:border-gold group-hover:text-gold">
-                  Inspect
+                  {t.home.editorial.inspect}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </div>
 
               <div className="border-t border-white/10 p-5">
                 <p className="font-serif text-xl font-normal text-ivory transition-colors group-hover:text-gold">
-                  {frame.caption || `Detail 0${i + 1}`}
+                  {frame.caption || fmt(t.home.editorial.detail, { n: `0${i + 1}` })}
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-ivory-soft/85">
-                  {EDITORIAL_SUBTITLES[i] ??
-                    "Individually verified in-hand by Northcrest Trading LLC."}
+                  {t.home.editorial.subtitles[i] ?? t.home.editorial.subtitleFallback}
                 </p>
               </div>
             </Link>

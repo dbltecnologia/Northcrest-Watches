@@ -15,6 +15,8 @@ import {
 import type { Order, PaymentMethod, StoreSettings, Watch } from "@/lib/types";
 import { formatUsd, watchDisplayName } from "@/lib/format";
 import { calculateOrderTax } from "@/lib/tax";
+import { fmt } from "@/i18n/config";
+import { useLocale, useMessages } from "@/i18n/provider";
 import { HoneypotField, resetTurnstile, TurnstileWidget } from "./form-guards";
 import { StripeCardStep } from "./stripe-card-step";
 
@@ -66,6 +68,9 @@ export function CheckoutClient({
   /** Set only when Stripe is configured on the server: card checkout becomes a real authorization. */
   stripePublishableKey?: string;
 }) {
+  const t = useMessages();
+  const c = t.checkout;
+  const locale = useLocale();
   const wireOnly = settings.checkoutMode === "WIRE_ONLY";
   const maxCardOrderUsd = settings.maxCardOrderUsd ?? 25000;
   const overCardLimit = watch.priceUsd > maxCardOrderUsd;
@@ -153,7 +158,7 @@ export function CheckoutClient({
         error?: string;
       };
       if (!res.ok || !data.order) {
-        setError(data.error || "Unable to reserve this watch. Please try again.");
+        setError(data.error || c.form.errorGeneric);
         resetTurnstile();
         return;
       }
@@ -162,7 +167,7 @@ export function CheckoutClient({
       setInvoiceUrl(data.invoiceDownloadUrl ?? null);
       setStripeClientSecret(data.stripeClientSecret ?? null);
     } catch {
-      setError("Network error while creating your reservation. Please try again.");
+      setError(c.form.errorNetwork);
       resetTurnstile();
     } finally {
       setSubmitting(false);
@@ -184,11 +189,11 @@ export function CheckoutClient({
           <CheckCircle2 className="mt-1 h-7 w-7 shrink-0 text-gold" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-              Piece Reserved · Invoice Ready
+              {c.confirmation.eyebrow}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <h2 className={`font-serif text-3xl text-ivory ${NUMS}`}>
-                Order {createdOrder.orderNumber}
+                {fmt(c.confirmation.orderTitle, { number: createdOrder.orderNumber })}
               </h2>
               <button
                 type="button"
@@ -206,44 +211,46 @@ export function CheckoutClient({
                 {copiedOrder ? (
                   <>
                     <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
-                    Copied
+                    {c.confirmation.copied}
                   </>
                 ) : (
                   <>
                     <Copy className="h-3 w-3" aria-hidden="true" />
-                    Copy
+                    {c.confirmation.copy}
                   </>
                 )}
               </button>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
-              Thank you, <strong className="text-ivory">{createdOrder.buyerName}</strong>.
-              The <strong className="text-ivory">{createdOrder.watchTitle}</strong> (Ref.{" "}
-              {createdOrder.watchReference}) has been{" "}
-              <strong className="text-gold">reserved in our inventory</strong> so it cannot be
-              sold twice while your high-value order is reviewed.
+              {c.confirmation.thanksBefore}
+              <strong className="text-ivory">{createdOrder.buyerName}</strong>
+              {c.confirmation.thanksAfterName}
+              <strong className="text-ivory">{createdOrder.watchTitle}</strong>
+              {fmt(c.confirmation.thanksAfterWatch, { reference: createdOrder.watchReference })}
+              <strong className="text-gold">{c.confirmation.thanksStrong}</strong>
+              {c.confirmation.thanksAfter}
             </p>
           </div>
         </div>
 
         <dl className="mt-6 divide-y divide-white/10 border-y border-white/15 text-sm">
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-ivory-soft">Status</dt>
+            <dt className="text-ivory-soft">{c.confirmation.status}</dt>
             <dd className="text-right font-semibold text-gold">
               {createdOrder.paymentMethod === "CARD_STRIPE"
                 ? cardAuthorized
-                  ? "Card Authorized · Under Review"
-                  : "Awaiting Card Authorization"
+                  ? c.confirmation.statusCardAuthorized
+                  : c.confirmation.statusAwaitingCard
                 : createdOrder.status === "UNDER_REVIEW"
-                ? "Under High-Value Review (Preview)"
-                : "Awaiting Wire Transfer"}
+                ? c.confirmation.statusPreview
+                : c.confirmation.statusAwaitingWire}
             </dd>
           </div>
           {createdOrder.reservedUntil && (
             <div className="flex justify-between gap-4 py-2.5">
-              <dt className="text-ivory-soft">Reserved Until</dt>
+              <dt className="text-ivory-soft">{c.confirmation.reservedUntil}</dt>
               <dd className="text-right text-ivory">
-                {new Date(createdOrder.reservedUntil).toLocaleString("en-US", {
+                {new Date(createdOrder.reservedUntil).toLocaleString(locale === "en" ? "en-US" : locale, {
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}
@@ -251,23 +258,23 @@ export function CheckoutClient({
             </div>
           )}
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-ivory-soft">Payment Method</dt>
+            <dt className="text-ivory-soft">{c.confirmation.paymentMethod}</dt>
             <dd className="text-right text-ivory">
               {createdOrder.paymentMethod === "BANK_WIRE"
-                ? "Bank Wire Transfer (ACH / Wire)"
+                ? c.confirmation.methodWire
                 : createdOrder.paymentMethod === "CARD_STRIPE"
-                ? "Credit Card (authorized, not yet charged)"
-                : "Credit Card (Preview — $0.00 collected)"}
+                ? c.confirmation.methodStripe
+                : c.confirmation.methodPreview}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-ivory-soft">Total USD</dt>
+            <dt className="text-ivory-soft">{c.common.totalUsd}</dt>
             <dd className={`font-serif text-lg text-ivory ${NUMS}`}>
               {formatUsd(createdOrder.totalUsd, true)} USD
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-ivory-soft">Issued By</dt>
+            <dt className="text-ivory-soft">{c.confirmation.issuedBy}</dt>
             <dd className="text-right text-ivory">{settings.legalEntity}</dd>
           </div>
         </dl>
@@ -291,8 +298,7 @@ export function CheckoutClient({
 
         {cardAuthorized && (
           <p className="mt-4 border border-gold/30 bg-obsidian p-4 text-xs leading-relaxed text-ivory-soft">
-            Your card has been authorized. The amount is on hold and will only be charged after
-            our high-value review; you will receive your official invoice by email.
+            {c.confirmation.cardAuthorizedNote}
           </p>
         )}
 
@@ -304,8 +310,8 @@ export function CheckoutClient({
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               {createdOrder.status === "PAID" || createdOrder.status === "SHIPPED"
-                ? "Download Invoice (PDF)"
-                : "Download Pro Forma (PDF)"}
+                ? c.confirmation.downloadInvoice
+                : c.confirmation.downloadProForma}
             </a>
           )}
 
@@ -313,7 +319,7 @@ export function CheckoutClient({
             href="/"
             className="inline-flex items-center justify-center border border-white/25 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-ivory hover:border-gold hover:text-gold"
           >
-            Return to Boutique
+            {c.common.returnToBoutique}
           </Link>
         </div>
       </div>
@@ -325,18 +331,18 @@ export function CheckoutClient({
       <div role="status" className="mx-auto max-w-xl border border-gold/40 bg-obsidian-light p-8 text-center">
         <CheckCircle2 className="mx-auto h-7 w-7 text-gold" aria-hidden="true" />
         <h2 className="mt-3 font-serif text-3xl text-ivory">
-          {bankRedirectStatus === "processing" ? "Authorization Processing" : "Card Authorized"}
+          {bankRedirectStatus === "processing" ? c.bankReturn.processingTitle : c.bankReturn.authorizedTitle}
         </h2>
         <p className="mt-3 text-sm text-ivory-soft">
           {bankRedirectStatus === "processing"
-            ? "Your bank is still confirming the 3D Secure authorization. We will email you as soon as verification completes and your order moves to high-value review."
-            : "Thank you. Your bank confirmed the authorization. The amount is on hold and will only be charged after our high-value review. Your order confirmation was sent by email."}
+            ? c.bankReturn.processingText
+            : c.bankReturn.authorizedText}
         </p>
         <Link
           href="/"
           className="mt-6 inline-flex border border-white/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
         >
-          Return to Boutique
+          {c.common.returnToBoutique}
         </Link>
       </div>
     );
@@ -346,26 +352,24 @@ export function CheckoutClient({
     return (
       <div role="alert" className="mx-auto max-w-xl border border-red-400/40 bg-obsidian-light p-8 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-300">
-          3D Secure Verification Failed
+          {c.bankReturn.failedEyebrow}
         </p>
-        <h2 className="mt-2 font-serif text-3xl text-ivory">Card Authorization Not Completed</h2>
+        <h2 className="mt-2 font-serif text-3xl text-ivory">{c.bankReturn.failedTitle}</h2>
         <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
-          Your bank did not complete the card authorization and no payment was collected. Because
-          this reference was temporarily reserved during checkout, please contact our concierge to
-          retry or switch your order to Bank Wire Transfer.
+          {c.bankReturn.failedText}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
             className="bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright"
           >
-            Contact Concierge
+            {c.common.contactConcierge}
           </Link>
           <Link
             href="/"
             className="border border-white/25 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
           >
-            Return to Boutique
+            {c.common.returnToBoutique}
           </Link>
         </div>
       </div>
@@ -376,27 +380,28 @@ export function CheckoutClient({
     return (
       <div className="mx-auto max-w-xl border border-amber-400/35 bg-obsidian-light p-8 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
-          Unavailable for Checkout
+          {c.unavailable.eyebrow}
         </p>
         <h2 className="mt-2 font-serif text-3xl text-ivory">
-          {watchDisplayName(watch)} is {watch.status === "RESERVED" ? "Reserved" : "Sold"}
+          {fmt(watch.status === "RESERVED" ? c.unavailable.titleReserved : c.unavailable.titleSold, {
+            name: watchDisplayName(watch),
+          })}
         </h2>
         <p className="mt-3 text-sm text-ivory-soft">
-          This piece is no longer open for online checkout. Contact our concierge to be notified
-          if it becomes available or to source a similar reference.
+          {c.unavailable.text}
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link
             href={`/contact?watch=${encodeURIComponent(watch.slug)}`}
             className="bg-gold px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright"
           >
-            Contact Concierge
+            {c.common.contactConcierge}
           </Link>
           <Link
             href="/"
             className="border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold"
           >
-            Back to Collection
+            {c.unavailable.backToCollection}
           </Link>
         </div>
       </div>
@@ -417,16 +422,16 @@ export function CheckoutClient({
           <div className="flex items-center gap-3">
             <span className="h-px w-6 bg-gold/70" aria-hidden="true" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-              High-Value Reservation &amp; Checkout
+              {c.form.eyebrow}
             </p>
           </div>
           <h2 id="checkout-form-title" className="mt-4 font-serif text-3xl font-normal leading-tight text-ivory sm:text-4xl">
-            Buyer &amp; Shipping Details
+            {c.form.title}
           </h2>
           <p className="mt-4 max-w-[60ch] text-[13px] leading-relaxed text-ivory-soft/90">
             {stripePublishableKey
-              ? `Submitting reserves this watch immediately and issues a Pro Forma from ${settings.legalEntity}. Card payments are authorized now and only charged after our high-value review.`
-              : `Phase 1 Preview & Wire Reservation: submitting reserves this watch immediately and generates an official PDF invoice from ${settings.legalEntity}. Live card capture will be enabled once U.S. payment gateway onboarding and Florida CPA tax review are complete.`}
+              ? fmt(c.form.introStripe, { entity: settings.legalEntity })
+              : fmt(c.form.introPreview, { entity: settings.legalEntity })}
           </p>
         </div>
 
@@ -443,12 +448,12 @@ export function CheckoutClient({
         <fieldset className="border-t border-white/10 pt-8">
           <legend className={LEGEND}>
             <span className={STEP_NUMBER}>1</span>
-            Contact
+            {c.form.stepContact}
           </legend>
         <div className="clear-both grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor="buyer-name" className={LABEL}>
-              Full Legal Name <span aria-hidden="true" className="text-gold">*</span>
+              {c.form.fullName} <span aria-hidden="true" className="text-gold">*</span>
             </label>
             <input
               id="buyer-name"
@@ -465,7 +470,7 @@ export function CheckoutClient({
 
           <div>
             <label htmlFor="buyer-email" className={LABEL}>
-              Email <span aria-hidden="true" className="text-gold">*</span>
+              {c.form.email} <span aria-hidden="true" className="text-gold">*</span>
             </label>
             <input
               id="buyer-email"
@@ -485,7 +490,7 @@ export function CheckoutClient({
 
           <div>
             <label htmlFor="buyer-phone" className={LABEL}>
-              Phone (U.S. / WhatsApp) <span aria-hidden="true" className="text-gold">*</span>
+              {c.form.phone} <span aria-hidden="true" className="text-gold">*</span>
             </label>
             <input
               id="buyer-phone"
@@ -506,12 +511,12 @@ export function CheckoutClient({
         <fieldset className="border-t border-white/10 pt-8">
           <legend className={LEGEND}>
             <span className={STEP_NUMBER}>2</span>
-            Shipping Address
+            {c.form.stepShipping}
           </legend>
         <div className="clear-both grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor="ship-address" className={LABEL}>
-              Street Address <span aria-hidden="true" className="text-gold">*</span>
+              {c.form.street} <span aria-hidden="true" className="text-gold">*</span>
             </label>
             <input
               id="ship-address"
@@ -528,7 +533,7 @@ export function CheckoutClient({
 
           <div>
             <label htmlFor="ship-city" className={LABEL}>
-              City <span aria-hidden="true" className="text-gold">*</span>
+              {c.form.city} <span aria-hidden="true" className="text-gold">*</span>
             </label>
             <input
               id="ship-city"
@@ -546,7 +551,7 @@ export function CheckoutClient({
           <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0">
               <label htmlFor="ship-state" className={LABEL}>
-                State <span aria-hidden="true" className="text-gold">*</span>
+                {c.form.state} <span aria-hidden="true" className="text-gold">*</span>
               </label>
               {isUnitedStates ? (
                 <select
@@ -558,7 +563,7 @@ export function CheckoutClient({
                   onChange={(e) => setShippingState(e.target.value)}
                   className={`${FIELD} select-field pl-3`}
                 >
-                  <option value="">State…</option>
+                  <option value="">{c.form.statePlaceholder}</option>
                   {US_STATES.map(([code, name]) => (
                     <option key={code} value={code}>
                       {code} — {name}
@@ -582,7 +587,7 @@ export function CheckoutClient({
 
             <div className="min-w-0">
               <label htmlFor="ship-zip" className={LABEL}>
-                ZIP Code <span aria-hidden="true" className="text-gold">*</span>
+                {c.form.zip} <span aria-hidden="true" className="text-gold">*</span>
               </label>
               <input
                 id="ship-zip"
@@ -601,7 +606,7 @@ export function CheckoutClient({
 
           <div className="sm:col-span-2">
             <label htmlFor="ship-country" className={LABEL}>
-              Country
+              {c.form.country}
             </label>
             <input
               id="ship-country"
@@ -616,7 +621,7 @@ export function CheckoutClient({
 
           <div className="sm:col-span-2">
             <label htmlFor="resale-certificate" className={LABEL}>
-              Resale Certificate # (Dealers Only)
+              {c.form.resaleLabel}
             </label>
             <input
               id="resale-certificate"
@@ -628,10 +633,10 @@ export function CheckoutClient({
               onChange={(e) => setResaleCertificate(e.target.value)}
               aria-describedby="resale-certificate-help"
               className={FIELD}
-              placeholder="Optional"
+              placeholder={c.form.resalePlaceholder}
             />
             <p id="resale-certificate-help" className="mt-2 text-[11px] leading-relaxed text-ivory-soft/75">
-              Tax-exempt resale purchases are verified before shipping.
+              {c.form.resaleHelp}
             </p>
           </div>
         </div>
@@ -640,13 +645,14 @@ export function CheckoutClient({
         <fieldset className="border-t border-white/10 pt-8">
           <legend className={LEGEND}>
             <span className={STEP_NUMBER}>3</span>
-            Payment Method
+            {c.form.stepPayment}
           </legend>
           <div className="clear-both space-y-3">
             {!wireOnly && overCardLimit && (
               <p role="note" className="border-l-2 border-amber-300/60 bg-amber-950/25 px-4 py-3 text-xs leading-relaxed text-amber-100">
-                For purchases above <span className={NUMS}>{formatUsd(maxCardOrderUsd)}</span> we accept Bank Wire Transfer only,
-                for your security and ours.
+                {c.payment.cardLimitBefore}
+                <span className={NUMS}>{formatUsd(maxCardOrderUsd)}</span>
+                {c.payment.cardLimitAfter}
               </p>
             )}
             {cardAllowed && (
@@ -662,20 +668,19 @@ export function CheckoutClient({
                 {cardMethod === "CARD_STRIPE" ? (
                   <div className="min-w-0 flex-1">
                     <span className={PAYMENT_TITLE}>
-                      Credit Card (Authorization &amp; High-Value Review)
+                      {c.payment.stripeTitle}
                     </span>
                     <span className={PAYMENT_TEXT}>
-                      Your card is authorized after you reserve, with 3D Secure. It is only charged
-                      once our team approves the order.
+                      {c.payment.stripeText}
                     </span>
                   </div>
                 ) : (
                   <div className="min-w-0 flex-1">
                     <span className={PAYMENT_TITLE}>
-                      Credit Card (Preview / High-Value Review)
+                      {c.payment.previewTitle}
                     </span>
                     <span className={PAYMENT_TEXT}>
-                      Simulates checkout, reserves the watch, and generates an instant PDF invoice ($0.00 charged now).
+                      {c.payment.previewText}
                     </span>
                   </div>
                 )}
@@ -700,11 +705,10 @@ export function CheckoutClient({
               />
               <div className="min-w-0 flex-1">
                 <span className={PAYMENT_TITLE}>
-                  Bank Wire Transfer (ACH / Wire)
+                  {c.payment.wireTitle}
                 </span>
                 <span className={PAYMENT_TEXT}>
-                  48-hour exclusive inventory hold for Northcrest Trading LLC wire verification.
-                  Numbered Pro Forma PDF issued immediately.
+                  {c.payment.wireText}
                 </span>
               </div>
               <Landmark
@@ -720,7 +724,7 @@ export function CheckoutClient({
 
         <div className="border-t border-white/10 pt-8">
           <label htmlFor="order-notes" className={LABEL}>
-            Order Notes (Optional)
+            {c.form.notesLabel}
           </label>
           <textarea
             id="order-notes"
@@ -729,7 +733,7 @@ export function CheckoutClient({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className={`${FIELD} resize-y leading-relaxed`}
-            placeholder="Preferred delivery window or concierge instructions..."
+            placeholder={c.form.notesPlaceholder}
           />
         </div>
 
@@ -740,7 +744,7 @@ export function CheckoutClient({
           {/* On small screens the summary sits above the form: repeat the total next to the action. */}
           <div className="flex items-baseline justify-between gap-4 border-y border-white/10 py-4 lg:hidden">
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
-              Total USD
+              {c.common.totalUsd}
             </span>
             <span className={`font-serif text-2xl text-ivory ${NUMS}`}>
               {formatUsd(total, true)} <span className="font-sans text-xs text-gold/90">USD</span>
@@ -754,19 +758,19 @@ export function CheckoutClient({
           >
             <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
             {submitting
-              ? "Reserving Timepiece..."
+              ? c.form.submitting
               : paymentMethod === "BANK_WIRE"
-              ? "Reserve Watch & Generate Invoice"
+              ? c.form.submitWire
               : paymentMethod === "CARD_STRIPE"
-              ? "Reserve Watch & Continue to Card"
-              : "Complete Preview Checkout & Generate Invoice"}
+              ? c.form.submitCard
+              : c.form.submitPreview}
           </button>
         </div>
       </form>
 
       {/* Order Summary */}
       <aside
-        aria-label="Order summary"
+        aria-label={c.summary.ariaLabel}
         className="relative order-first overflow-hidden border border-gold/25 bg-obsidian-light/95 p-5 shadow-boutique sm:p-8 lg:sticky lg:top-24 lg:order-last lg:col-span-5"
       >
         <div className="boutique-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
@@ -775,7 +779,7 @@ export function CheckoutClient({
         <div className="flex items-center gap-3">
           <span className="h-px w-6 bg-gold/70" aria-hidden="true" />
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-            Order Summary
+            {c.summary.eyebrow}
           </p>
         </div>
         <div className="mt-5 flex gap-4 lg:mt-6 lg:flex-col lg:gap-5">
@@ -792,35 +796,35 @@ export function CheckoutClient({
               aria-hidden="true"
               className="flex h-24 w-24 shrink-0 items-center justify-center border border-white/10 bg-obsidian-deep text-center text-[10px] uppercase tracking-[0.12em] text-ivory-soft sm:h-28 sm:w-28 lg:aspect-[4/3] lg:h-auto lg:w-full"
             >
-              Photo soon
+              {c.summary.photoSoon}
             </div>
           )}
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">{watch.brand}</p>
             <h3 className="mt-1 break-words font-serif text-xl leading-snug text-ivory sm:text-2xl">{watchDisplayName(watch)}</h3>
-            <p className={`mt-2 text-xs text-ivory-soft ${NUMS}`}>Ref. {watch.reference}</p>
+            <p className={`mt-2 text-xs text-ivory-soft ${NUMS}`}>{fmt(c.summary.reference, { reference: watch.reference })}</p>
             <p className="mt-1 text-xs leading-relaxed text-ivory-soft/80">{watch.accessories}</p>
           </div>
         </div>
 
         <dl className={`mt-7 space-y-3 border-y border-white/10 py-5 text-sm ${NUMS}`}>
           <div className="flex justify-between gap-4">
-            <dt className="text-ivory-soft">Timepiece Subtotal</dt>
+            <dt className="text-ivory-soft">{c.summary.subtotal}</dt>
             <dd className="text-ivory">{formatUsd(subtotal, true)}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-ivory-soft">Insured Shipping</dt>
+            <dt className="text-ivory-soft">{c.summary.shipping}</dt>
             <dd className="text-ivory">
-              {shipping === 0 ? "Complimentary" : formatUsd(shipping, true)}
+              {shipping === 0 ? c.summary.complimentary : formatUsd(shipping, true)}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="min-w-0 text-ivory-soft">
-              Sales Tax ({taxResult.taxRatePercent}%)
+              {fmt(c.summary.salesTax, { rate: taxResult.taxRatePercent })}
               <span className="mt-0.5 block break-words text-[11px] leading-relaxed text-ivory-soft/65">
                 {shippingState.trim() || resaleCertificate.trim()
                   ? taxResult.rule
-                  : "Enter shipping state to calculate"}
+                  : c.summary.taxPending}
               </span>
             </dt>
             <dd className="shrink-0 text-ivory">{formatUsd(tax, true)}</dd>
@@ -829,7 +833,7 @@ export function CheckoutClient({
 
         <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
-            Total USD
+            {c.common.totalUsd}
           </span>
           <span className={`font-serif text-3xl text-ivory sm:text-4xl ${NUMS}`}>
             {formatUsd(total, true)} <span className="font-sans text-xs text-gold/90">USD</span>
@@ -839,8 +843,7 @@ export function CheckoutClient({
         <div className="mt-7 flex items-start gap-3 border-t border-white/10 pt-5 text-xs leading-relaxed text-ivory-soft/80">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={1.5} aria-hidden="true" />
           <span>
-            {settings.salesTaxNote} Inventory is automatically locked upon submission so this
-            piece cannot be double-sold.
+            {settings.salesTaxNote} {c.summary.lockNote}
           </span>
         </div>
       </aside>

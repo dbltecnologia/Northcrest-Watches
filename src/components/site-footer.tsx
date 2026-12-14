@@ -2,17 +2,20 @@ import Link from "next/link";
 import { Mail, Phone, MessageCircle, Instagram, ArrowUpRight } from "lucide-react";
 import type { StoreSettings } from "@/lib/types";
 import { buildInstagramUrl, buildWhatsappUrl } from "@/lib/format";
+import { fmt } from "@/i18n/config";
+import { getMessages } from "@/i18n/server";
 import { BrandMark } from "./site-header";
 
-export function SiteFooter({ settings }: { settings: StoreSettings }) {
+export async function SiteFooter({ settings }: { settings: StoreSettings }) {
+  const t = await getMessages();
   const waUrl = buildWhatsappUrl(settings.whatsapp);
   const igUrl = buildInstagramUrl(settings.instagramHandle);
 
   // Only channels the store has configured in /admin are shown publicly.
   const channels = [
-    settings.email && { label: "Email", icon: Mail, href: `mailto:${settings.email}`, text: settings.email, external: false },
-    settings.phone && { label: "Phone", icon: Phone, href: `tel:${settings.phone.replace(/[^\d+]/g, "")}`, text: settings.phone, external: false },
-    waUrl && { label: "WhatsApp", icon: MessageCircle, href: waUrl, text: "Message Concierge", external: true },
+    settings.email && { label: t.chrome.footer.email, icon: Mail, href: `mailto:${settings.email}`, text: settings.email, external: false },
+    settings.phone && { label: t.chrome.footer.phone, icon: Phone, href: `tel:${settings.phone.replace(/[^\d+]/g, "")}`, text: settings.phone, external: false },
+    waUrl && { label: "WhatsApp", icon: MessageCircle, href: waUrl, text: t.chrome.footer.messageConcierge, external: true },
     igUrl && { label: "Instagram", icon: Instagram, href: igUrl, text: `@${settings.instagramHandle.replace(/^@/, "")}`, external: true },
   ].filter((c): c is { label: string; icon: typeof Mail; href: string; text: string; external: boolean } => Boolean(c));
 
@@ -33,8 +36,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
               </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-ivory-soft/90">
-              Curated luxury timepieces for discerning collectors across the United States.
-              Every acquisition undergoes individual verification prior to insured dispatch.
+              {t.chrome.footer.about}
             </p>
 
             <div className="mt-6 border-l border-gold/45 pl-3.5">
@@ -49,7 +51,7 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
             <div className="flex items-center gap-3">
               <span className="h-px w-6 bg-gold/65" aria-hidden="true" />
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
-                Official Concierge Channels
+                {t.chrome.footer.channelsTitle}
               </p>
             </div>
 
@@ -85,14 +87,14 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
               >
                 <span>
                   <span className="block font-serif text-2xl text-ivory">
-                    Speak with our concierge
+                    {t.chrome.footer.fallbackTitle}
                   </span>
                   <span className="mt-1.5 block text-sm text-ivory-soft/85">
-                    Every inquiry is answered personally, from Florida.
+                    {t.chrome.footer.fallbackBody}
                   </span>
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
-                  Send a private inquiry
+                  {t.chrome.footer.fallbackCta}
                   <ArrowUpRight
                     className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -105,24 +107,23 @@ export function SiteFooter({ settings }: { settings: StoreSettings }) {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-ivory-soft/70">
           <span>
-            © {new Date().getFullYear()} {settings.legalEntity}. All rights reserved.
+            {fmt(t.chrome.footer.rights, { year: new Date().getFullYear(), entity: settings.legalEntity })}
           </span>
           <div className="flex items-center gap-6 text-[11px] uppercase tracking-[0.16em]">
             <Link href="/#collection" className="transition-colors hover:text-gold">
-              Collection
+              {t.chrome.nav.collection}
             </Link>
             <Link href="/#process" className="transition-colors hover:text-gold">
-              Acquisition
+              {t.chrome.nav.acquisition}
             </Link>
             <Link href="/contact" className="transition-colors hover:text-gold">
-              Concierge
+              {t.chrome.nav.concierge}
             </Link>
           </div>
         </div>
 
         <p className="mt-4 text-[11px] leading-relaxed text-ivory-soft/50">
-          Independent luxury watch dealer. Northcrest Watches ({settings.legalEntity}) is not
-          affiliated with or an authorized dealer of Rolex S.A. or any other watchmaker featured.
+          {fmt(t.chrome.footer.disclaimer, { entity: settings.legalEntity })}
         </p>
       </div>
     </footer>

@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useMessages } from "@/i18n/provider";
+import { LanguagePicker } from "./language-picker";
 import { MobileMenu } from "./mobile-menu";
 
 export function BrandMark({ className = "h-5 w-5 sm:h-[22px] sm:w-[22px]" }: { className?: string }) {
@@ -32,19 +36,20 @@ export function BrandMark({ className = "h-5 w-5 sm:h-[22px] sm:w-[22px]" }: { c
 }
 
 export function SiteHeader() {
+  const t = useMessages();
   return (
     // On sm+ the header sticks at -1.75rem: the assurance strip scrolls away and only the nav stays pinned.
     <header className="sticky top-0 z-40 border-b border-white/10 sm:-top-7 bg-obsidian/95 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.9)] backdrop-blur-md">
       {/* Discreet top boutique assurance bar (Wrist Aficionado / 1916 Co. standard) */}
       <div className="hidden h-7 border-b border-white/[0.07] bg-obsidian-deep/95 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-ivory-soft/80 sm:block">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-center gap-5 px-6">
-          <span>Authenticated Full Sets</span>
+          <span>{t.chrome.assurance.fullSets}</span>
           <span className="text-gold/50" aria-hidden="true">·</span>
-          <span>Insured U.S. Delivery</span>
+          <span>{t.chrome.assurance.insuredDelivery}</span>
           <span className="text-gold/50" aria-hidden="true">·</span>
-          <span>USD Bank Wire &amp; Concierge Review</span>
+          <span>{t.chrome.assurance.wireReview}</span>
           <span className="hidden text-gold/50 md:inline" aria-hidden="true">·</span>
-          <span className="hidden md:inline text-gold/90">Florida Private Boutique</span>
+          <span className="hidden md:inline text-gold/90">{t.chrome.assurance.boutique}</span>
         </div>
       </div>
 
@@ -52,26 +57,26 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-10 xl:px-12">
         {/* Left desktop links */}
         <nav
-          aria-label="Primary sections"
+          aria-label={t.chrome.nav.primaryLabel}
           className="hidden items-center gap-5 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft lg:flex xl:gap-7 xl:tracking-[0.2em]"
         >
           <Link
             href="/#collection"
             className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
           >
-            Collection
+            {t.chrome.nav.collection}
           </Link>
           <Link
             href="/#spotlight"
             className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
           >
-            Dossier
+            {t.chrome.nav.dossier}
           </Link>
           <Link
             href="/#process"
             className="inline-flex min-h-[40px] items-center border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory"
           >
-            Acquisition
+            {t.chrome.nav.acquisition}
           </Link>
         </nav>
 
@@ -88,27 +93,30 @@ export function SiteHeader() {
 
         {/* Right links (desktop: Private Sourcing + Concierge; tablet: Collection + Concierge + Menu; mobile <640px: Menu only so 0px overflow) */}
         <nav
-          aria-label="Concierge navigation"
+          aria-label={t.chrome.nav.conciergeLabel}
           className="flex shrink-0 items-center justify-end gap-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-ivory-soft sm:gap-5 sm:text-[11px] sm:tracking-[0.2em] lg:gap-5 lg:tracking-[0.16em] xl:gap-7 xl:tracking-[0.2em]"
         >
           <Link
             href="/#collection"
             className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent px-1.5 transition-colors hover:border-gold/80 hover:text-ivory sm:inline-flex lg:hidden"
           >
-            Collection
+            {t.chrome.nav.collection}
           </Link>
           <Link
             href="/contact"
             className="hidden min-h-[40px] items-center whitespace-nowrap border-b border-transparent transition-colors hover:border-gold/80 hover:text-ivory xl:inline-flex"
           >
-            Private Sourcing
+            {t.chrome.nav.privateSourcing}
           </Link>
           <Link
             href="/contact"
             className="hidden min-h-[40px] items-center whitespace-nowrap border border-gold/45 px-4 py-2 text-[11px] text-gold transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold-bright sm:inline-flex"
           >
-            Concierge
+            {t.chrome.nav.concierge}
           </Link>
+          <div className="hidden sm:block">
+            <LanguagePicker />
+          </div>
           <MobileMenu />
         </nav>
       </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { useMessages } from "@/i18n/provider";
 
 const MAISONS = [
   "Rolex",
@@ -12,15 +13,15 @@ const MAISONS = [
   "A. Lange & Söhne",
   "Cartier",
   "Omega",
-  "Private Sourcing · Florida",
 ];
 
 export function HorologyMarquee() {
+  const t = useMessages();
   const [paused, setPaused] = useState(false);
 
   return (
     <section
-      aria-label="Sourced horology maisons"
+      aria-label={t.home.marquee.label}
       className="relative overflow-hidden border-y border-white/10 bg-obsidian-deep/95 py-4"
     >
       {/* Left/right subtle fade masks */}
@@ -44,7 +45,7 @@ export function HorologyMarquee() {
             aria-hidden={dup === 1}
             className="flex shrink-0 items-center gap-10 pr-10"
           >
-            {MAISONS.map((name) => (
+            {[...MAISONS, t.home.marquee.sourcing].map((name) => (
               <span
                 key={`${dup}-${name}`}
                 className="inline-flex items-center gap-10 whitespace-nowrap"
@@ -63,7 +64,7 @@ export function HorologyMarquee() {
       <button
         type="button"
         onClick={() => setPaused((p) => !p)}
-        aria-label={paused ? "Resume maisons marquee" : "Pause maisons marquee"}
+        aria-label={paused ? t.home.marquee.resume : t.home.marquee.pause}
         className="absolute right-3 top-1/2 z-20 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center border border-white/15 bg-obsidian/90 text-ivory-soft backdrop-blur-sm transition-colors hover:border-gold hover:text-gold sm:right-5"
       >
         {paused ? (

@@ -8,13 +8,16 @@ import { formatUsd, watchDisplayName } from "@/lib/format";
 import { SpotlightCard } from "./spotlight-card";
 import { TiltWatchCard } from "./tilt-watch-card";
 import { Reveal } from "./reveal";
+import { fmt } from "@/i18n/config";
+import { useMessages } from "@/i18n/provider";
 
 function StatusBadge({ status }: { status: WatchStatus }) {
+  const t = useMessages();
   if (status === "AVAILABLE") {
     return (
       <span className="inline-flex items-center gap-1.5 border border-emerald-400/30 bg-emerald-950/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
         <span className="status-dot-live h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-        Available
+        {t.home.status.available}
       </span>
     );
   }
@@ -22,13 +25,13 @@ function StatusBadge({ status }: { status: WatchStatus }) {
     return (
       <span className="inline-flex items-center gap-1.5 border border-amber-400/35 bg-amber-950/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-        Reserved
+        {t.home.status.reserved}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory-soft">
-      Sold
+      {t.home.status.sold}
     </span>
   );
 }
@@ -36,6 +39,7 @@ function StatusBadge({ status }: { status: WatchStatus }) {
 type StatusFilter = "ALL" | WatchStatus;
 
 export function CollectionGrid({ watches }: { watches: Watch[] }) {
+  const t = useMessages();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
 
@@ -57,17 +61,17 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
     <div>
       {showControls && (
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-4">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by availability">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t.home.collection.filterLabel}>
             {(["ALL", "AVAILABLE", "RESERVED", "SOLD"] as StatusFilter[]).map((status) => {
               const active = statusFilter === status;
               const label =
                 status === "ALL"
-                  ? "All"
+                  ? t.home.collection.filterAll
                   : status === "AVAILABLE"
-                  ? "Available"
+                  ? t.home.status.available
                   : status === "RESERVED"
-                  ? "Reserved"
-                  : "Sold";
+                  ? t.home.status.reserved
+                  : t.home.status.sold;
               return (
                 <button
                   key={status}
@@ -95,15 +99,15 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search brand, model or ref..."
-              aria-label="Search timepieces by brand, model, or reference"
+              placeholder={t.home.collection.searchPlaceholder}
+              aria-label={t.home.collection.searchLabel}
               className="w-full border border-white/15 bg-obsidian py-2 pl-9 pr-8 text-xs text-ivory placeholder:text-ivory-soft/50 focus:border-gold focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear search"
+                aria-label={t.home.collection.clearSearch}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ivory-soft hover:text-gold"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -115,9 +119,9 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
 
       {showControls && filtered.length === 0 ? (
         <div className="mt-10 border border-white/15 bg-obsidian-light/70 p-10 text-center">
-          <p className="font-serif text-2xl text-ivory">No matching references in stock</p>
+          <p className="font-serif text-2xl text-ivory">{t.home.collection.emptyTitle}</p>
           <p className="mt-2 text-sm text-ivory-soft">
-            Our Florida concierge can source specific models directly for U.S. collectors.
+            {t.home.collection.emptyBody}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
@@ -128,13 +132,13 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
               }}
               className="border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-ivory hover:border-gold hover:text-gold"
             >
-              Reset Filters
+              {t.home.collection.resetFilters}
             </button>
             <Link
               href="/contact"
               className="btn-gold-sheen bg-gold px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-obsidian hover:bg-gold-bright"
             >
-              Request Private Sourcing
+              {t.home.collection.requestSourcing}
             </Link>
           </div>
         </div>
@@ -165,7 +169,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                     />
                   ) : (
                     <div className="flex aspect-[4/5] w-full items-center justify-center text-xs uppercase tracking-[0.18em] text-ivory-soft">
-                      Photos Coming Soon
+                      {t.home.collection.photosSoon}
                     </div>
                   )}
                   {/* Second angle crossfades in on hover (pointer devices only) */}
@@ -179,7 +183,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                     />
                   )}
                   <span className="pointer-events-none absolute bottom-3 right-3 border border-white/20 bg-obsidian/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ivory opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:border-gold/60 group-hover:text-gold group-hover:opacity-100">
-                    Inspect Piece
+                    {t.home.collection.inspectPiece}
                   </span>
                 </Link>
 
@@ -206,10 +210,10 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                     </Link>
                   </h3>
                   <p className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-ivory-soft">
-                    Ref. {watch.reference} · {watch.condition}
+                    {fmt(t.home.collection.ref, { reference: watch.reference })} · {watch.condition}
                   </p>
                   <p className="mt-1 text-[11px] text-ivory-soft/75">
-                    {watch.accessories} · Card {watch.cardDate}
+                    {watch.accessories} · {fmt(t.home.collection.card, { date: watch.cardDate })}
                   </p>
                   {solo && watch.shortDescription && (
                     <p className="mt-6 hidden max-w-[38ch] text-sm leading-relaxed text-ivory-soft lg:block">
@@ -229,7 +233,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                         href={`/watches/${watch.slug}`}
                         className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold transition-colors hover:text-gold-bright"
                       >
-                        View Piece
+                        {t.home.collection.viewPiece}
                         <ArrowRight
                           className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
                           aria-hidden="true"
@@ -253,14 +257,13 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                   <Compass className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                  Private Sourcing
+                  {t.home.collection.sourcingEyebrow}
                 </p>
                 <h3 className="mt-2 font-serif text-3xl font-normal leading-tight text-ivory">
-                  Seeking a Specific Reference?
+                  {t.home.collection.sourcingTitle}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-ivory-soft">
-                  Share the model, dial, and condition you are looking for. Our Florida concierge
-                  sources authenticated full-set pieces directly for U.S. collectors.
+                  {t.home.collection.sourcingBody}
                 </p>
               </div>
 
@@ -270,7 +273,7 @@ export function CollectionGrid({ watches }: { watches: Watch[] }) {
                     href="/contact"
                     className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-bright"
                   >
-                    Request Private Sourcing
+                    {t.home.collection.requestSourcing}
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
                       aria-hidden="true"

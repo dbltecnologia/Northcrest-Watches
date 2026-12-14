@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, Camera, Eye } from "lucide-react";
 import type { WatchImage } from "@/lib/types";
+import { fmt } from "@/i18n/config";
+import { useMessages } from "@/i18n/provider";
 
 const SWIPE_THRESHOLD_PX = 40;
 const LOUPE_SIZE = 156;
@@ -15,6 +17,7 @@ export function WatchGallery({
   images: WatchImage[];
   title: string;
 }) {
+  const t = useMessages().watch.gallery;
   const [activeIdx, setActiveIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
@@ -23,9 +26,9 @@ export function WatchGallery({
     visible: boolean;
     x: number;
     y: number;
-    pctX: number;
-    pctY: number;
-  }>({ visible: false, x: 0, y: 0, pctX: 50, pctY: 50 });
+    width: number;
+    height: number;
+  }>({ visible: false, x: 0, y: 0, width: 0, height: 0 });
 
   const touchStartX = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -90,9 +93,7 @@ export function WatchGallery({
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const pctX = Math.max(0, Math.min(100, (x / rect.width) * 100));
-    const pctY = Math.max(0, Math.min(100, (y / rect.height) * 100));
-    setLoupe({ visible: true, x, y, pctX, pctY });
+    setLoupe({ visible: true, x, y, width: rect.width, height: rect.height });
   }
 
   function onStagePointerLeave() {
@@ -106,9 +107,9 @@ export function WatchGallery({
           <span className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/40 bg-obsidian/40">
             <Camera className="h-7 w-7 text-gold/85" aria-hidden="true" />
           </span>
-          <p className="font-serif text-2xl text-ivory sm:text-3xl">Photos coming soon</p>
+          <p className="font-serif text-2xl text-ivory sm:text-3xl">{t.emptyTitle}</p>
           <p className="max-w-xs text-xs uppercase tracking-[0.18em] text-ivory-soft">
-            Contact our concierge for a private viewing or studio photographs.
+            {t.emptyBody}
           </p>
         </div>
         <figcaption className="border-t border-white/10 px-4 py-3 text-xs uppercase tracking-[0.14em] text-ivory-soft">
@@ -139,7 +140,7 @@ export function WatchGallery({
             onTouchEnd={onTouchEnd}
             onPointerMove={onStagePointerMove}
             onPointerLeave={onStagePointerLeave}
-            aria-label={`Enlarge photo: ${current.caption || title}`}
+            aria-label={fmt(t.enlarge, { caption: current.caption || title })}
             className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden sm:aspect-square"
           >
             <img
@@ -154,24 +155,32 @@ export function WatchGallery({
             {loupeEnabled && loupe.visible && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute hidden rounded-full border border-gold/80 shadow-[0_14px_38px_rgba(0,0,0,0.85),inset_0_0_0_1px_rgba(255,255,255,0.2)] sm:block"
+                className="pointer-events-none absolute hidden overflow-hidden rounded-full border border-gold/80 bg-[#0e1920] shadow-[0_14px_38px_rgba(0,0,0,0.85),inset_0_0_0_1px_rgba(255,255,255,0.2)] sm:block"
                 style={{
                   width: LOUPE_SIZE,
                   height: LOUPE_SIZE,
                   left: loupe.x - LOUPE_SIZE / 2,
                   top: loupe.y - LOUPE_SIZE / 2,
-                  backgroundColor: "#0e1920",
-                  backgroundImage: `url("${current.url}")`,
-                  backgroundRepeat: "no-repeat",
-                  backgroundSize: `${LOUPE_ZOOM * 100}%`,
-                  backgroundPosition: `${loupe.pctX}% ${loupe.pctY}%`,
                 }}
-              />
+              >
+                {/* Same photo, same crop as the stage, scaled up and centred on the pointer */}
+                <img
+                  src={current.url}
+                  alt=""
+                  className="absolute max-w-none object-cover"
+                  style={{
+                    width: loupe.width * LOUPE_ZOOM,
+                    height: loupe.height * LOUPE_ZOOM,
+                    left: LOUPE_SIZE / 2 - loupe.x * LOUPE_ZOOM,
+                    top: LOUPE_SIZE / 2 - loupe.y * LOUPE_ZOOM,
+                  }}
+                />
+              </span>
             )}
 
             <span className="pointer-events-none absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 border border-white/20 bg-obsidian/85 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory-soft backdrop-blur-sm transition-colors group-hover:border-gold/70 group-hover:text-gold">
               <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-              Full Inspect
+              {t.fullInspect}
             </span>
           </button>
 
@@ -190,7 +199,7 @@ export function WatchGallery({
             }`}
           >
             <Eye className="h-3 w-3" aria-hidden="true" />
-            Loupe {loupeEnabled ? "2.2×" : "Off"}
+            {fmt(t.loupe, { state: loupeEnabled ? "2.2×" : t.loupeOff })}
           </button>
 
           {count > 1 && (
@@ -198,7 +207,7 @@ export function WatchGallery({
               <button
                 type="button"
                 onClick={showPrev}
-                aria-label="Previous photo"
+                aria-label={t.previous}
                 className="absolute left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/15 bg-obsidian/80 text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-95 sm:inline-flex"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -206,7 +215,7 @@ export function WatchGallery({
               <button
                 type="button"
                 onClick={showNext}
-                aria-label="Next photo"
+                aria-label={t.next}
                 className="absolute right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/15 bg-obsidian/80 text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-95 sm:inline-flex"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -231,7 +240,7 @@ export function WatchGallery({
       {count > 1 && (
         <div
           className="mt-3.5 grid grid-cols-4 gap-2.5 sm:max-w-md"
-          aria-label="Product gallery"
+          aria-label={t.thumbnails}
         >
           {images.map((img, idx) => {
             const selected = idx === activeIdx;
@@ -240,7 +249,7 @@ export function WatchGallery({
                 key={`${img.url}-${idx}`}
                 type="button"
                 aria-pressed={selected}
-                aria-label={`Show ${img.caption || `photo ${idx + 1}`}`}
+                aria-label={fmt(t.show, { caption: img.caption || fmt(t.photoN, { n: idx + 1 }) })}
                 onClick={() => setActiveIdx(idx)}
                 className={`group overflow-hidden border bg-obsidian-light p-1 transition-all duration-300 ${
                   selected
@@ -264,7 +273,7 @@ export function WatchGallery({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${title} — photo ${activeIdx + 1} of ${count}`}
+          aria-label={fmt(t.dialog, { title, n: activeIdx + 1, total: count })}
           className="fixed inset-0 z-50 flex flex-col bg-[#050a0c]/95 backdrop-blur-md"
           onClick={closeLightbox}
         >
@@ -283,7 +292,7 @@ export function WatchGallery({
                   setLightboxZoomed((z) => !z);
                 }}
                 aria-pressed={lightboxZoomed}
-                aria-label={lightboxZoomed ? "Reset zoom" : "Zoom in 2x"}
+                aria-label={lightboxZoomed ? t.resetZoom : t.zoomIn}
                 className="inline-flex h-11 items-center gap-1.5 border border-white/20 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:border-gold hover:text-gold"
               >
                 {lightboxZoomed ? (
@@ -302,7 +311,7 @@ export function WatchGallery({
                 ref={closeButtonRef}
                 type="button"
                 onClick={closeLightbox}
-                aria-label="Close zoom"
+                aria-label={t.closeZoom}
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/20 text-ivory transition-colors hover:border-gold hover:text-gold"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -339,7 +348,7 @@ export function WatchGallery({
                     e.stopPropagation();
                     showPrev();
                   }}
-                  aria-label="Previous photo"
+                  aria-label={t.previous}
                   className="fixed left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/20 bg-obsidian/85 text-ivory transition-colors hover:border-gold hover:text-gold sm:left-5"
                 >
                   <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -350,7 +359,7 @@ export function WatchGallery({
                     e.stopPropagation();
                     showNext();
                   }}
-                  aria-label="Next photo"
+                  aria-label={t.next}
                   className="fixed right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/20 bg-obsidian/85 text-ivory transition-colors hover:border-gold hover:text-gold sm:right-5"
                 >
                   <ChevronRight className="h-6 w-6" aria-hidden="true" />
@@ -376,7 +385,7 @@ export function WatchGallery({
                       setLightboxZoomed(false);
                       setActiveIdx(idx);
                     }}
-                    aria-label={`View photo ${idx + 1}`}
+                    aria-label={fmt(t.viewPhoto, { n: idx + 1 })}
                     className={`h-12 w-12 overflow-hidden border p-0.5 transition-all ${
                       idx === activeIdx
                         ? "border-gold opacity-100"

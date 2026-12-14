@@ -1,8 +1,13 @@
+"use client";
+
+import { useMessages } from "@/i18n/provider";
+
 export default function Loading() {
+  const t = useMessages();
   return (
     <div
       role="status"
-      aria-label="Loading Northcrest Watches"
+      aria-label={t.chrome.loading}
       className="flex min-h-screen flex-col items-center justify-center bg-obsidian px-6 text-center"
     >
       <div className="flex flex-col items-center gap-4">
