@@ -8,6 +8,10 @@ export const chrome: typeof En = {
       "Orologi di lusso selezionati negli Stati Uniti. Esemplari autenticati, consegna assicurata e acquisti di alto valore seguiti dal concierge di Northcrest Trading LLC.",
     ogLocale: "it_IT",
   },
+  construction: {
+    title: "Sito in costruzione",
+    note: "Questo negozio non accetta ancora ordini.",
+  },
   assurance: {
     fullSets: "Esemplari autenticati con corredo completo",
     insuredDelivery: "Consegna assicurata negli Stati Uniti",
