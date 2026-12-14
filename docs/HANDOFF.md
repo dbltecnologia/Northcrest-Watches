@@ -1,6 +1,6 @@
 # Northcrest Watches — Passagem (HANDOFF)
 
-*Atualizado em 13/12/2026.*
+*Atualizado em 13/12/2026 (noite), na release **Bootstrap**.*
 
 ## 1. Resumo executivo
 
@@ -42,6 +42,18 @@ Inspirado em **A Collected Man, The 1916 Company (WatchBox), Wrist Aficionado, B
 - **PDP, Checkout, Concierge & Admin Login:** breadcrumb estruturado, ações rápidas **Copy Ref.** / **Share Piece** (`watch-quick-actions.tsx`), checklist *Included in This Acquisition*, cluster de 3 Trust Badges, acordeões nativos `<details>`, botão `BackToTop`, `loading.tsx` e `/admin/login` com toggle de senha.
 - **Auditoria visual real (Playwright):** validada em `1440×900` (desktop), `390×844` (iPhone) e `360×800` (Android) com **`0px` de overflow horizontal** em todas as rotas.
 
+### Rodadas de design de 13/12/2026 (commits `60eeda7` → `309752d`, release `Bootstrap`)
+- **Admin** (`admin-dashboard.tsx`): cabeçalho fixo com a marca, 4 indicadores clicáveis, abas com sublinhado dourado e selos de status coloridos.
+- **Home:** manifesto da maison com revelação palavra a palavra no scroll (`maison-manifesto.tsx`), agora numa **página clara cor de papel**; processo de compra em **linha do tempo** com numerais romanos; seção "The Northcrest Standard" editorial ("Provenance, *on paper*."); banner final **"Arrange a private viewing"** (`private-viewing-cta.tsx`, também na página do relógio); com **um relógio só**, o card da coleção ocupa duas colunas e o carrossel do conjunto some (volta com 2+).
+- **Cabeçalho:** no desktop a faixa de garantias rola com a página (sticky com `top` negativo, só CSS); "Private Sourcing" só a partir de `xl`.
+- **Página do relógio:** barra de compra fixa no celular que só aparece depois dos botões principais (`sticky-purchase-bar.tsx`) e seção **"Provenance on File"** com a foto do cartão datado emoldurada (aparece quando a legenda de uma foto cita o cartão).
+- **Checkout:** título "Secure Checkout", campos de 48 px com foco dourado, pagamento em cartões selecionáveis (rádio nativo), resumo com foto grande e total repetido acima do botão no celular; campo de estado com seta dourada (`.select-field` em `globals.css`). Lógica intocada.
+- **Contato e rodapé:** canais (e-mail, telefone, WhatsApp, Instagram) só aparecem quando configurados no `/admin`; sem nenhum, o rodapé mostra "Speak with our concierge".
+- **Prévia do link no WhatsApp:** `src/app/opengraph-image.tsx` e `src/app/watches/[slug]/opengraph-image.tsx` desenham um cartão 1200×630 (foto, marca, nome, referência, preço, status) com `src/lib/og-card.tsx`; sai em **JPEG de ~100 KB** via `sharp` (vem com o Next; se faltar, cai para PNG sem foto). Fontes WOFF em `src/app/fonts/og/`.
+- **Fontes locais:** `next/font/local` com os WOFF2 em `src/app/fonts/` (SIL OFL), no lugar de `next/font/google`, que derrubava o build às vezes. **Algarismos alinhados** no site todo (`lining-nums` no `body`; a Cormorant usa algarismos antigos por padrão).
+- **Outros:** grão de filme e vinheta no hero, tela de carregamento com ponteiro de segundos, 404 com foto ao fundo.
+- **Lição técnica:** animações ligadas ao scroll (`animation-timeline: view()`) param de funcionar dentro de um ancestral com `overflow-hidden`; use `overflow-clip`.
+
 ---
 
 ## 3. Limitações conhecidas e pré-requisitos para produção real
@@ -68,14 +80,18 @@ Inspirado em **A Collected Man, The 1916 Company (WatchBox), Wrist Aficionado, B
 
 ## 5. Comandos úteis (respeitando limite de CPU/RAM do notebook)
 
-Sempre rode comandos de build com baixa prioridade (`nice -n 15` ou pela fila `pesado`) e **nunca** execute builds ou Playwright em paralelo com outras tarefas pesadas:
+O notebook esquenta (já bateu 96 °C). **Build e testes vão pela fila `pesado`** (roda na máquina remota "dbl", um comando por vez, e pausa se a CPU passar de 85 °C). Playwright contra `localhost` usa `pesado --local`. **Um único `next dev` aberto por sessão** (preview `northcrest-dev` do app, porta 3010), sem reiniciar a cada rodada; feche ao terminar. Para delegar, use os agentes da própria conta (ferramenta Agent), **nunca o comando `ia`**.
 
 ```bash
-# Testes + Typecheck (rápidos e leves)
-npm run test && npm run typecheck
+# Typecheck (leve, local)
+npx tsc --noEmit
 
-# Build local com baixa prioridade
-nice -n 15 ionice -c 3 npm run build
+# Testes e build pela fila
+pesado npm run test
+pesado npm run build
+
+# Fotos headless contra o preview local (Playwright do grava-tela)
+pesado --local node <script.cjs>
 
 # Deploy no Firebase App Hosting (somente com OK do Diego)
 firebase deploy --only apphosting --project dbltecnologia-de408 --non-interactive
@@ -85,6 +101,7 @@ firebase deploy --only apphosting --project dbltecnologia-de408 --non-interactiv
 
 ## 6. Próximos passos sugeridos
 
-1. **Demonstração ao cliente (segunda 14/12):** abrir a URL do Firebase no celular e desktop, demonstrar Hero Slideshow, Lookbook, Lupa 2.2×, PDP, Checkout com reserva + Pro Forma PDF e gestão no `/admin`.
-2. **Se aprovar ir para produção real:** decidir entre **Firestore + Cloud Storage no Firebase** (mantendo App Hosting) ou **VPS dedicada com Docker + HTTPS + volume persistente** (`docker-compose.yml`), configurar domínio, Resend, Turnstile, Stripe em modo live e contatos oficiais.
-3. **Melhorias opcionais de painel `/admin`:** aplicar o mesmo acabamento visual da vitrine no `src/components/admin-dashboard.tsx` (atualmente funcional, visual mais utilitário).
+1. **Demonstração ao cliente (segunda 14/12):** abrir a URL do Firebase no celular e desktop, demonstrar a vitrine, a página do relógio, o checkout com reserva + Pro Forma PDF, o `/admin` e mandar o link pelo WhatsApp para mostrar a prévia nova.
+2. **Fotos de estúdio:** o maior ganho de design que falta. As 4 fotos atuais foram tiradas sobre tapete/mesa; um fundo neutro com luz controlada muda o site e a prévia do WhatsApp.
+3. **Se aprovar ir para produção real:** decidir entre **Firestore + Cloud Storage no Firebase** (mantendo App Hosting) ou **VPS dedicada com Docker + HTTPS + volume persistente** (`docker-compose.yml`), configurar domínio, Resend, Turnstile, Stripe em modo live e contatos oficiais. Até lá, relógio ou foto cadastrados pelo `/admin` no ar **somem a cada deploy** (`/tmp` efêmero).
+4. **Transição da foto entre a coleção e a página do relógio** (View Transitions): adiada porque o recurso do React ainda é experimental no Next 15.5.
