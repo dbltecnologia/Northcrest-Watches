@@ -38,7 +38,6 @@ export async function generateMetadata({
   const availability =
     watch.status === "AVAILABLE" ? "Available" : watch.status === "RESERVED" ? "Reserved" : "Sold";
   const description = `${name}, Ref. ${watch.reference} — ${formatUsd(watch.priceUsd)} USD. ${availability}. ${watch.condition}. ${watch.accessories}. Insured U.S. delivery by Northcrest Trading LLC.`;
-  const image = watch.images[0];
 
   return {
     title,
@@ -50,13 +49,12 @@ export async function generateMetadata({
       title,
       description,
       url: `/watches/${watch.slug}`,
-      images: image ? [{ url: image.url, alt: image.caption || name }] : undefined,
+      // Preview image comes from ./opengraph-image.tsx
     },
     twitter: {
-      card: image ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: image ? [image.url] : undefined,
     },
   };
 }

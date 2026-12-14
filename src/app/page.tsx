@@ -178,7 +178,7 @@ export default async function HomePage() {
 
               {/* Subtle scroll cue (Patek / AP editorial touch) */}
               <a
-                href="#editorial-set"
+                href={watches.length > 1 ? "#editorial-set" : "#spotlight"}
                 className="mt-10 hidden w-fit items-center gap-2 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory-soft/65 transition-colors hover:text-gold lg:inline-flex"
               >
                 <ChevronDown className="h-3.5 w-3.5 text-gold/80" aria-hidden="true" />
@@ -214,8 +214,9 @@ export default async function HomePage() {
         {/* Maison manifesto + figures (scroll-driven word reveal) */}
         <MaisonManifesto />
 
-        {/* Editorial Lookbook Carousel — Provenance & Full Set Showcase (Patek / AP pattern) */}
-        {featured && featured.images.length > 0 && (
+        {/* Editorial Lookbook Carousel — Provenance & Full Set Showcase (Patek / AP pattern).
+            Hidden while the catalog holds a single piece: the hero and the dossier already show its photos. */}
+        {featured && featured.images.length > 0 && watches.length > 1 && (
           <section
             id="editorial-set"
             aria-labelledby="editorial-set-heading"

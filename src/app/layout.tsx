@@ -34,12 +34,7 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
     url: "/",
-    images: [
-      {
-        url: "/images/watches/batgirl/batgirl-1.webp",
-        alt: "Northcrest Watches — curated luxury timepieces",
-      },
-    ],
+    // Preview image comes from src/app/opengraph-image.tsx
   },
   twitter: {
     card: "summary_large_image",
