@@ -24,7 +24,8 @@ import { MaisonManifesto } from "@/components/maison-manifesto";
 import { PrivateViewingCta } from "@/components/private-viewing-cta";
 import type { WatchStatus } from "@/lib/types";
 import { fmt } from "@/i18n/config";
-import { getMessages } from "@/i18n/server";
+import { getLocale, getMessages } from "@/i18n/server";
+import { localizeWatch } from "@/i18n/watch-data";
 import type { Messages } from "@/i18n/messages";
 
 export const dynamic = "force-dynamic";
@@ -62,9 +63,10 @@ function StatusBadge({
 const STEP_NUMERALS = ["I", "II", "III"];
 
 export default async function HomePage() {
-  const t = await getMessages();
+  const [t, locale] = await Promise.all([getMessages(), getLocale()]);
   const store = await readStore();
-  const { watches, settings } = store;
+  const { settings } = store;
+  const watches = store.watches.map((w) => localizeWatch(w, locale));
   const featured = watches.find((w) => w.featured) ?? watches[0] ?? null;
 
   return (

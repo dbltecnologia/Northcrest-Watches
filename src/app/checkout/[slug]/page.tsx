@@ -7,7 +7,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CheckoutClient } from "@/components/checkout-client";
 import { isStripeCheckoutEnabled } from "@/lib/stripe";
-import { getMessages } from "@/i18n/server";
+import { getLocale, getMessages } from "@/i18n/server";
+import { localizeWatch } from "@/i18n/watch-data";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +26,9 @@ export default async function CheckoutPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [watch, settings] = await Promise.all([getWatchBySlug(slug), getSettings()]);
-  if (!watch) notFound();
+  const [rawWatch, settings, locale] = await Promise.all([getWatchBySlug(slug), getSettings(), getLocale()]);
+  if (!rawWatch) notFound();
+  const watch = localizeWatch(rawWatch, locale);
   const t = await getMessages();
   // Bracket access keeps Next from inlining the value at build time (read at runtime instead).
   const stripePublishableKey = isStripeCheckoutEnabled()

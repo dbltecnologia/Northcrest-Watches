@@ -7,7 +7,8 @@ import { ContactForm } from "@/components/contact-form";
 import { INQUIRY_TYPES } from "@/lib/types";
 import { SpotlightCard } from "@/components/spotlight-card";
 import { fmt } from "@/i18n/config";
-import { getMessages } from "@/i18n/server";
+import { getLocale, getMessages } from "@/i18n/server";
+import { localizeWatch } from "@/i18n/watch-data";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +19,13 @@ export default async function ContactPage({
 }) {
   const { watch: watchSlug, type: typeParam } = await searchParams;
   const defaultType = INQUIRY_TYPES.find((v) => v === typeParam?.toUpperCase());
-  const [settings, watch, messages] = await Promise.all([
+  const [settings, rawWatch, messages, locale] = await Promise.all([
     getSettings(),
     watchSlug ? getWatchBySlug(watchSlug) : Promise.resolve(null),
     getMessages(),
+    getLocale(),
   ]);
+  const watch = rawWatch && localizeWatch(rawWatch, locale);
   const t = messages.contact;
 
   // Same wa.me link as buildWhatsappUrl, with the prefilled message in the visitor's language.
