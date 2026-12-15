@@ -11,7 +11,7 @@ export const chrome: typeof En = {
   priceOnRequest: "السعر عند الطلب",
   construction: {
     title: "الموقع قيد الإنشاء",
-    note: "هذا المتجر لا يستقبل الطلبات بعد.",
+    note: "سيكون متاحًا قريبًا؛ شكرًا لثقتكم.",
   },
   assurance: {
     fullSets: "أطقم كاملة موثّقة الأصالة",

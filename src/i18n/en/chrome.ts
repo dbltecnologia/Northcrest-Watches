@@ -8,8 +8,8 @@ export const chrome = {
   },
   priceOnRequest: "Price on request",
   construction: {
-    title: "Website under construction",
-    note: "This store is not taking orders yet.",
+    title: "Site under construction",
+    note: "It will be there; thank you for your trust.",
   },
   assurance: {
     fullSets: "Authenticated Full Sets",

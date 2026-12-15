@@ -11,7 +11,7 @@ export const chrome: typeof En = {
   priceOnRequest: "Prix sur demande",
   construction: {
     title: "Site en construction",
-    note: "Cette boutique ne prend pas encore de commandes.",
+    note: "Il sera bientôt en ligne ; merci de votre confiance.",
   },
   assurance: {
     fullSets: "Full sets authentifiés",
