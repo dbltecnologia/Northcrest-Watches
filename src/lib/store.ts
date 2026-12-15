@@ -85,7 +85,7 @@ function stockWatch([photo, brand, model, nickname, reference, caseMaterial, bez
     cardDate,
     accessories: TBC,
     shortDescription: `${dial}. ${bracelet}.`,
-    description: `${brand} ${model}${reference === TBC ? "" : ` reference ${reference}`}. ${dial}. Price, condition and included accessories on request.`,
+    description: `${dial}. Price, condition and included accessories on request.`,
     priceUsd: 0,
     status: "AVAILABLE",
     featured: false,

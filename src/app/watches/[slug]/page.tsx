@@ -20,7 +20,8 @@ import { BackToTop } from "@/components/back-to-top";
 import { StickyPurchaseBar } from "@/components/sticky-purchase-bar";
 import { PrivateViewingCta } from "@/components/private-viewing-cta";
 import { fmt } from "@/i18n/config";
-import { getMessages } from "@/i18n/server";
+import { getLocale, getMessages } from "@/i18n/server";
+import { localizeWatch } from "@/i18n/watch-data";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const [watch, t] = await Promise.all([getWatchBySlug(slug), getMessages()]);
+  const [rawWatch, t, locale] = await Promise.all([getWatchBySlug(slug), getMessages(), getLocale()]);
+  const watch = rawWatch && localizeWatch(rawWatch, locale);
   if (!watch) {
     return { title: t.watch.meta.notFoundTitle };
   }
@@ -78,16 +80,19 @@ export default async function WatchDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [watch, settings, t] = await Promise.all([
+  const [rawWatch, settings, t, locale] = await Promise.all([
     getWatchBySlug(slug),
     getSettings(),
     getMessages(),
+    getLocale(),
   ]);
-  if (!watch) notFound();
+  if (!rawWatch) notFound();
+  const watch = localizeWatch(rawWatch, locale);
 
   const title = watchDisplayName(watch);
   // The photo whose caption mentions the card (e.g. "Watch and dated card"), shown as a provenance document.
-  const cardImage = watch.images.find((img) => /\bcard\b/i.test(img.caption ?? ""));
+  // Looked up in the stored (English) captions, because the shown ones are translated.
+  const cardImage = watch.images[rawWatch.images.findIndex((img) => /\bcard\b/i.test(img.caption ?? ""))];
   // Same wa.me link as buildWhatsappUrl, with the prefilled message in the visitor's language.
   const waBase = buildWhatsappUrl(settings.whatsapp);
   const hasPrice = watch.priceUsd > 0;
