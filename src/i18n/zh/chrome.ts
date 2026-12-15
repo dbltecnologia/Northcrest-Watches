@@ -11,7 +11,7 @@ export const chrome: typeof En = {
   priceOnRequest: "价格面议",
   construction: {
     title: "网站建设中",
-    note: "本店暂未开始接受订单。",
+    note: "即将上线，感谢您的信任。",
   },
   assurance: {
     fullSets: "全套附件 · 鉴定保真",
