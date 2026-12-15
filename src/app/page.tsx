@@ -5,30 +5,102 @@ import {
   Handshake,
   Search,
   ShieldCheck,
-  ChevronDown,
   Check,
 } from "lucide-react";
 import { readStore } from "@/lib/store";
-import { formatUsd, watchDisplayName } from "@/lib/format";
+import { formatUsd, priceText, watchDisplayName } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WatchGallery } from "@/components/watch-gallery";
 import { Reveal } from "@/components/reveal";
 import { CollectionGrid } from "@/components/collection-grid";
 import { BackToTop } from "@/components/back-to-top";
-import { HeroShowcase } from "@/components/hero-showcase";
 import { EditorialCarousel } from "@/components/editorial-carousel";
 import { HorologyMarquee } from "@/components/horology-marquee";
 import { WatchTicker } from "@/components/watch-ticker";
 import { MaisonManifesto } from "@/components/maison-manifesto";
 import { PrivateViewingCta } from "@/components/private-viewing-cta";
-import type { WatchStatus } from "@/lib/types";
+import type { Watch, WatchStatus } from "@/lib/types";
 import { fmt } from "@/i18n/config";
 import { getLocale, getMessages } from "@/i18n/server";
 import { localizeWatch } from "@/i18n/watch-data";
 import type { Messages } from "@/i18n/messages";
 
 export const dynamic = "force-dynamic";
+
+// Chosen by the client on 2026-12-15: Patek Philippe and Audemars Piguet in front.
+const TOP_PIECES = [
+  "patek-aquanaut-5167a",
+  "ap-royal-oak-green-dial",
+  "ap-royal-oak-chronograph-black",
+  "ap-offshore-chronograph-grey-blue",
+  "rolex-daytona-everose-oysterflex",
+  "rolex-daytona-126500ln-black",
+  "rolex-gmt-master-ii-pepsi",
+];
+
+function TopPieces({ watches, t }: { watches: Watch[]; t: Messages }) {
+  const picks = TOP_PIECES.map((slug) => watches.find((w) => w.slug === slug)).filter((w): w is Watch => !!w);
+  const large = picks.slice(0, 4);
+  const below = picks.slice(4);
+  return (
+    <section aria-labelledby="featured-heading" className="border-b border-black/10 bg-obsidian">
+      <h1 id="featured-heading" className={large.length ? "sr-only" : "px-5 py-20 text-center font-serif text-5xl text-ivory"}>
+        {t.home.hero.emptyTitle}
+      </h1>
+      {large.length > 0 && (
+        <div className="grid grid-cols-2 lg:grid-cols-4">
+          {large.map((watch) => (
+            <Link
+              key={watch.id}
+              href={`/watches/${watch.slug}`}
+              className="group relative block aspect-[4/5] overflow-hidden bg-obsidian-light"
+            >
+              <img
+                src={watch.images[0]?.url}
+                alt={watchDisplayName(watch)}
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-3 pt-10 text-white sm:px-5 sm:pb-4">
+                <span className="block font-serif text-[11px] uppercase tracking-[0.16em] sm:text-sm">{watch.brand}</span>
+                <span className="block text-xs sm:text-base">{watch.model}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+      {below.length > 0 && (
+        <div className="grid grid-cols-3 border-t border-black/10">
+          {below.map((watch) => (
+            <Link
+              key={watch.id}
+              href={`/watches/${watch.slug}`}
+              className="group block border-black/10 p-2 [&:not(:first-child)]:border-s sm:p-4"
+            >
+              <span className="block aspect-square overflow-hidden bg-obsidian-light">
+                <img
+                  src={watch.images[0]?.url}
+                  alt={watchDisplayName(watch)}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              </span>
+              <span className="mt-2 block font-serif text-[11px] uppercase tracking-[0.14em] text-ivory sm:text-[13px]">
+                {watch.brand}
+              </span>
+              <span className="block text-xs leading-snug text-ivory sm:text-sm">
+                {watch.model}
+                {watch.nickname ? ` “${watch.nickname}”` : ""}
+              </span>
+              <span className="mt-1 block text-xs font-bold text-ivory sm:text-base">
+                {priceText(watch.priceUsd, t.chrome.priceOnRequest)}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 function StatusBadge({
   status,
@@ -76,124 +148,8 @@ export default async function HomePage() {
 
       <main className="flex-1">
         <HorologyMarquee />
-        {/* Hero Section — Editorial Salon (A Collected Man / Audemars Piguet cadence) */}
-        {featured ? (
-          <section
-            aria-labelledby="featured-heading"
-            className="relative grid min-h-[520px] overflow-clip border-b border-black/10 lg:min-h-[540px] lg:grid-cols-12"
-            style={{
-              background:
-                "radial-gradient(ellipse at 14% 45%, #ffffff 0%, #f7f4ee 62%, #efeae0 100%)",
-            }}
-          >
-            <div aria-hidden="true" className="horology-grid pointer-events-none absolute inset-0" />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-gold/[0.06] blur-3xl"
-            />
-
-            <div className="relative z-10 flex flex-col justify-center px-5 py-8 sm:px-8 sm:py-10 lg:col-span-6 lg:px-14 lg:py-12 xl:px-20">
-              <div className="hero-reveal hero-reveal-1 flex flex-wrap items-center gap-3">
-                <span className="h-px w-8 bg-gold/80" aria-hidden="true" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-gold">
-                  {t.home.hero.eyebrow}
-                </p>
-                <StatusBadge status={featured.status} labels={t.home.status} />
-              </div>
-
-              <h1
-                id="featured-heading"
-                className="hero-reveal hero-reveal-2 mt-5 font-serif text-[2.6rem] font-normal leading-[0.96] tracking-[-0.02em] text-ivory sm:text-5xl lg:text-[3.6rem] xl:text-[4rem]"
-              >
-                {featured.brand}
-                <br />
-                {featured.model}
-                {featured.nickname && (
-                  <>
-                    <br />
-                    <em className="font-normal italic text-gold">“{featured.nickname}”</em>
-                  </>
-                )}
-              </h1>
-
-              <p className="hero-reveal hero-reveal-3 mt-6 max-w-[42ch] text-sm leading-relaxed text-ivory-soft sm:text-base">
-                {featured.shortDescription}
-              </p>
-
-              <div className="hero-reveal hero-reveal-4 mt-7 border-l-2 border-gold/70 pl-4">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-serif text-4xl font-medium tracking-tight text-ivory tabular-nums sm:text-[2.85rem]">
-                    {formatUsd(featured.priceUsd)}
-                  </span>
-                  <span className="text-xs font-medium uppercase tracking-[0.22em] text-gold/90">
-                    USD
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-ivory-soft/80">
-                  {t.home.hero.payment}
-                </p>
-              </div>
-
-              <div className="hero-reveal hero-reveal-5 mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-3.5">
-                {featured.status === "AVAILABLE" ? (
-                  <Link
-                    href={`/checkout/${featured.slug}`}
-                    className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright hover:shadow-gold-glow sm:w-auto"
-                  >
-                    {t.home.hero.acquire}
-                  </Link>
-                ) : (
-                  <Link
-                    href={`/contact?watch=${encodeURIComponent(featured.slug)}`}
-                    className="btn-gold-sheen inline-flex min-h-[50px] w-full items-center justify-center bg-gold px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-obsidian hover:bg-gold-bright sm:w-auto"
-                  >
-                    {t.home.hero.inquire}
-                  </Link>
-                )}
-
-                <Link
-                  href={`/watches/${featured.slug}`}
-                  className="group inline-flex min-h-[50px] w-full items-center justify-center gap-2 border border-black/25 bg-obsidian/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-ivory backdrop-blur-sm transition-all hover:border-gold hover:text-gold active:scale-[0.985] sm:w-auto"
-                >
-                  {t.home.hero.viewDossier}
-                  <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
-
-              {/* Subtle scroll cue (Patek / AP editorial touch) */}
-              <a
-                href="#collection"
-                className="mt-10 hidden w-fit items-center gap-2 text-[10px] font-medium uppercase tracking-[0.24em] text-ivory-soft/65 transition-colors hover:text-gold lg:inline-flex"
-              >
-                <ChevronDown className="h-3.5 w-3.5 text-gold/80" aria-hidden="true" />
-                {t.home.hero.scrollCue}
-              </a>
-            </div>
-
-            <HeroShowcase
-              images={featured.images}
-              title={watchDisplayName(featured)}
-              reference={featured.reference}
-              caseMaterial={featured.caseMaterial}
-              bracelet={featured.bracelet}
-              condition={featured.condition}
-              cardDate={featured.cardDate}
-            />
-          </section>
-        ) : (
-          <section className="mx-auto max-w-4xl px-5 py-24 text-center">
-            <p className="text-xs uppercase tracking-[0.24em] text-gold">Northcrest Watches</p>
-            <h1 className="mt-4 font-serif text-5xl text-ivory sm:text-6xl">
-              {t.home.hero.emptyTitle}
-            </h1>
-            <p className="mt-4 text-ivory-soft">
-              {t.home.hero.emptyBody}
-            </p>
-          </section>
-        )}
+        {/* Hero: the top pieces, laid out like the client's reference shop (four large, three below) */}
+        <TopPieces watches={watches} t={t} />
 
         {/* Shop-first home: the collection with prices sits right under the hero.
             The Collection Grid (4:5 Editorial Portrait Cards — A Collected Man / 1916 Co. standard) */}
