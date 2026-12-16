@@ -1,107 +1,101 @@
 # Northcrest Watches — Passagem (HANDOFF)
 
-*Atualizado em 13/12/2026 (noite), na release **Bootstrap**.*
+*Atualizado em 16/12/2026. Estado no ar = `main` em `27da9c3` (PR 9).*
 
-## 1. Resumo executivo
+## 1. Resumo
 
-Loja online de alta relojoaria em inglês e USD para **Northcrest Trading LLC** (Flórida, EUA), projeto do cliente **Dep. Cláudio Cunha**.
+Loja online de alta relojoaria em inglês e USD da **Northcrest Trading LLC** (Flórida, EUA), projeto do cliente **Dep. Cláudio Cunha**. Hoje é uma **vitrine de demonstração**: tem a faixa "Site under construction" no topo e nenhum relógio pode ser comprado (todos estão com preço sob consulta ou vendidos).
 
-- **Repositório:** `https://github.com/dbltecnologia/Northcrest-Watches` (ramo `main`)
+- **Site:** https://northcrestwatches.com (domínio próprio apontado para o App Hosting)
+- **Repositório:** https://github.com/dbltecnologia/Northcrest-Watches, ramo `main`
 - **Pasta local:** `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/Northcrest-Watches`
-- **Mapa geral do cliente (6 projetos):** `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/projetos-e-historico.md`
-- **Stack:** Next.js `15.5.29` (App Router, SSR, standalone), React 19, TypeScript, Tailwind CSS v3, `pdf-lib`, `lucide-react`, `node:test`.
-- **Demonstração no ar (Firebase App Hosting):**
-  - Projeto Firebase: `dbltecnologia-de408`
-  - Backend: `northcrest-watches` (região `us-east4`, runtime `nodejs22`)
-  - URL pública: `https://northcrest-watches--dbltecnologia-de408.us-east4.hosted.app`
-  - Painel admin: `https://northcrest-watches--dbltecnologia-de408.us-east4.hosted.app/admin/login`
-  - E-mail admin: `admin@northcrestwatches.com`
-  - Segredos no Secret Manager (`dbltecnologia-de408`): `northcrest-admin-password` e `northcrest-session-secret` (consultar via `firebase apphosting:secrets:access <nome> --project dbltecnologia-de408`; nunca versionar valores no git).
+- **Mapa geral do cliente:** `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/projetos-e-historico.md`
+- **Stack:** Next.js 15.5 (App Router, SSR), React 19, TypeScript, Tailwind CSS 3, `pdf-lib`, `lucide-react`, `node:test`.
+- **Hospedagem:** Firebase App Hosting, projeto `dbltecnologia-de408`, backend `northcrest-watches`, região `us-east4`, `maxInstances: 1`. URL técnica: `https://northcrest-watches--dbltecnologia-de408.us-east4.hosted.app`.
+- **Admin:** `/admin/login` com `admin@northcrestwatches.com`. A senha e o segredo de sessão ficam só no Secret Manager (`northcrest-admin-password`, `northcrest-session-secret`). **A senha atual foi colada em texto aberto na conversa do WhatsApp com o cliente (Chatwoot, conversa 535, 14/12): troque antes de usar o admin de verdade.**
 
 ---
 
-## 2. O que já foi entregue e validado
+## 2. O que mudou de 14 a 16/12 (PRs 1 a 9, todos mesclados e no ar)
 
-### Funcionalidades (Fase 1 + Etapas A, B e C + Revisão Independente)
-- **Catálogo & Vitrine:** Rolex GMT-Master II "Batgirl" (Ref. `126710BLNR`, US$ 19.000, 4 fotos reais em `public/images/watches/batgirl/`).
-- **Checkout & Reserva Exclusiva:** reserva atômica (fila serializada em `src/lib/store.ts`) impedindo venda dupla; expiração automática de reservas (48h Bank Wire, 24h cartão, estendida para 6 dias após autorização 3DS); seletor nativo dos 50 estados dos EUA + DC; campo de Resale Certificate.
-- **Stripe (Captura Manual + 3DS):** implementado sem SDK em `src/lib/stripe.ts` + `src/components/stripe-card-step.tsx`; exige par de chaves (`isStripeCheckoutEnabled()`) para ativar cartão real (`CARD_STRIPE`), mantendo modo preview (`CARD_PREVIEW`) sem as chaves; webhook idempotente e monotônico em `/api/stripe/webhook` (impede regressão de pedidos `PAID`/`SHIPPED`/`REFUNDED`/`EXPIRED`).
-- **Impostos (Sales Tax Flórida) & Exportação:** cálculo configurável por estado em `src/lib/tax.ts`, isenção para Resale Certificate e exportação CSV no admin (`/api/admin/reports/sales-csv`).
-- **Documentação PDF (`pdf-lib`):** Pro Forma Invoice (reserva), Sales Invoice numerada (`INV-AAAA-NNNN`, quando `PAID`), Credit Note (`CN-AAAA-NNNN`, quando `REFUNDED`), links assinados por HMAC com validade de 7 dias (`/api/orders/[id]/invoice`).
-- **E-mails (Resend):** 4 templates transacionais com anexo PDF em base64 e histórico no pedido (`src/lib/email.ts`); sem `RESEND_API_KEY` registra `skipped` sem falhar.
-- **Segurança & Infra:** fail-fast em produção se faltarem credenciais reais (`src/instrumentation.ts`), rate-limit, honeypot, Cloudflare Turnstile opcional, uploads fora de `public/` servidos por `/api/uploads/[filename]` respeitando `NORTHCREST_DATA_DIR`, SEO (`sitemap.ts`, `robots.ts`, OpenGraph).
-- **Testes automatizados (`tests/core.test.mjs`):** **9/9 passando** (concorrência, expiração de reserva, máquina de estados, limite de cartão, `saveSettings`, sales tax, assinatura de webhook, transições monotônicas e paridade de chaves Stripe).
+O cliente pediu para o site ficar parecido com a loja japonesa **Ginza Rasin** (rasin.co.jp), que ele escolheu como referência.
 
-### Design, Efeitos & Usabilidade (padrão Maison de Alta Relojoaria)
-Inspirado em **A Collected Man, The 1916 Company (WatchBox), Wrist Aficionado, Bob's Watches, European Watch Company, Patek Philippe, Rolex e Audemars Piguet**:
-- **Header Maison** (`src/components/site-header.tsx`): top assurance bar no desktop, logo centralizado com micro-rotação mecânica no `BrandMark`, barra de progresso dourada via CSS Scroll-Driven Animation, e `MobileMenu` via `createPortal` em tela cheia (`100dvh`) com `0px` de overflow.
-- **Hero Slideshow Cinematográfico** (`src/components/hero-showcase.tsx`): crossfade entre os 4 ângulos reais com Ken Burns suave, parallax no scroll (`view(block)`), barra de progresso sincronizada (`01`–`04`), placa horológica `bg-obsidian/90`, swipe mobile e Pause/Play (WCAG 2.2.2).
-- **Horology Marquee** (`src/components/horology-marquee.tsx`) + **Lookbook Carousel** (`src/components/editorial-carousel.tsx`): scroll-snap horizontal com escala de profundidade `view(inline)`.
-- **Galeria com Lupa 2.2× + Lightbox 2×** (`src/components/watch-gallery.tsx`): lupa circular no hover desktop, proporção `4:5` mobile sem faixas laterais, lightbox tela cheia com zoom `2×` e miniaturas.
-- **Coleção & 3D Tilt** (`src/components/collection-grid.tsx`, `src/components/tilt-watch-card.tsx`): cards `4:5` com micro-tilt 3D + reflexo de safira no desktop; busca e filtro por status ativados automaticamente quando há 2+ relógios.
-- **PDP, Checkout, Concierge & Admin Login:** breadcrumb estruturado, ações rápidas **Copy Ref.** / **Share Piece** (`watch-quick-actions.tsx`), checklist *Included in This Acquisition*, cluster de 3 Trust Badges, acordeões nativos `<details>`, botão `BackToTop`, `loading.tsx` e `/admin/login` com toggle de senha.
-- **Auditoria visual real (Playwright):** validada em `1440×900` (desktop), `390×844` (iPhone) e `360×800` (Android) com **`0px` de overflow horizontal** em todas as rotas.
+- **Tema claro no estilo Rasin** (PR 2): fundo branco, botões pretos, cabeçalho com faixa preta, logo centralizado e menu em linha; cards de loja (foto quadrada, etiqueta de status, marca, modelo, referência, preço); página do relógio com preço em destaque e especificações em tabela.
+- **Sete idiomas** (en, pt, es, fr, it, ar, zh) com seletor e bandeiras (PRs 1 e 4). Textos em `src/i18n/<idioma>/*.ts`; `Messages = typeof en`, então o typecheck exige as mesmas chaves nos sete. **Inglês é o padrão**: o site só muda de idioma se o visitante escolher no seletor (cookie `nc_lang`); o idioma do navegador não é lido (PR 8, pedido do cliente).
+- **Dados dos relógios no idioma do visitante** (PR 7): `src/i18n/watch-data.ts` traduz estado, caixa, luneta, pulseira, mostrador, descrição, legenda e data do cartão por uma tabela de cerca de 60 frases exatas. Texto digitado no admin que não está na tabela aparece como foi escrito.
+- **Serviços, tipo de contato e consignação** (PR 3): seção de 4 serviços na home; o formulário de contato tem tipo (comprar, vender, consignar, buscar, geral); no admin, relógio "em consignação" com dono, repasse e comissão. Os dados de consignação ficam em `StoreData.consignments`, **separados do `Watch`**, porque o `Watch` inteiro vai para as páginas públicas.
+- **Faixa de construção** (PRs 5 e 9): amarela, no topo de todas as páginas da loja. Texto pedido pelo cliente: "Site under construction" / "It will be there; thank you for your trust." É fixa no código (`chrome.construction` em cada idioma); para tirar, remova o bloco em `src/components/site-header.tsx` e publique.
+- **22 relógios das fotos do cliente** (PR 6): em `STOCK_WATCHES` (`src/lib/store.ts`), fotos em `public/images/watches/stock/`. Substituíram os 7 exemplos inventados. Todos com `priceUsd: 0`, que significa **preço sob consulta**: o valor não aparece ("Price on request"), o botão de compra some e o checkout recusa a peça (409). O Batgirl continua como `SOLD` e `featured`.
+- **Topo da home** (PR 8): `TopPieces` em `src/app/page.tsx` mostra 4 relógios grandes e 3 menores, lista fixa `TOP_PIECES` (Patek Aquanaut, Royal Oak verde, Royal Oak Chronograph, Royal Oak Offshore; embaixo Daytona ouro rosa, Daytona preto, GMT Pepsi). O destaque antigo (`hero-showcase.tsx`) foi apagado. O Batgirl segue mais abaixo na home (carrossel e dossiê).
 
-### Rodadas de design de 13/12/2026 (commits `60eeda7` → `309752d`, release `Bootstrap`)
-- **Admin** (`admin-dashboard.tsx`): cabeçalho fixo com a marca, 4 indicadores clicáveis, abas com sublinhado dourado e selos de status coloridos.
-- **Home:** manifesto da maison com revelação palavra a palavra no scroll (`maison-manifesto.tsx`), agora numa **página clara cor de papel**; processo de compra em **linha do tempo** com numerais romanos; seção "The Northcrest Standard" editorial ("Provenance, *on paper*."); banner final **"Arrange a private viewing"** (`private-viewing-cta.tsx`, também na página do relógio); com **um relógio só**, o card da coleção ocupa duas colunas e o carrossel do conjunto some (volta com 2+).
-- **Cabeçalho:** no desktop a faixa de garantias rola com a página (sticky com `top` negativo, só CSS); "Private Sourcing" só a partir de `xl`.
-- **Página do relógio:** barra de compra fixa no celular que só aparece depois dos botões principais (`sticky-purchase-bar.tsx`) e seção **"Provenance on File"** com a foto do cartão datado emoldurada (aparece quando a legenda de uma foto cita o cartão).
-- **Checkout:** título "Secure Checkout", campos de 48 px com foco dourado, pagamento em cartões selecionáveis (rádio nativo), resumo com foto grande e total repetido acima do botão no celular; campo de estado com seta dourada (`.select-field` em `globals.css`). Lógica intocada.
-- **Contato e rodapé:** canais (e-mail, telefone, WhatsApp, Instagram) só aparecem quando configurados no `/admin`; sem nenhum, o rodapé mostra "Speak with our concierge".
-- **Prévia do link no WhatsApp:** `src/app/opengraph-image.tsx` e `src/app/watches/[slug]/opengraph-image.tsx` desenham um cartão 1200×630 (foto, marca, nome, referência, preço, status) com `src/lib/og-card.tsx`; sai em **JPEG de ~100 KB** via `sharp` (vem com o Next; se faltar, cai para PNG sem foto). Fontes WOFF em `src/app/fonts/og/`.
-- **Fontes locais:** `next/font/local` com os WOFF2 em `src/app/fonts/` (SIL OFL), no lugar de `next/font/google`, que derrubava o build às vezes. **Algarismos alinhados** no site todo (`lining-nums` no `body`; a Cormorant usa algarismos antigos por padrão).
-- **Outros:** grão de filme e vinheta no hero, tela de carregamento com ponteiro de segundos, 404 com foto ao fundo.
-- **Lição técnica:** animações ligadas ao scroll (`animation-timeline: view()`) param de funcionar dentro de um ancestral com `overflow-hidden`; use `overflow-clip`.
+**Testes:** `tests/core.test.mjs`, 10/10 passando (inclui "consignment record is stored apart from the public watch data").
 
 ---
 
-## 3. Limitações conhecidas e pré-requisitos para produção real
+## 3. O que o cliente ainda precisa mandar ou decidir
 
-1. **Armazenamento efêmero no Firebase App Hosting (CRÍTICO antes de vendas reais):**
-   - `apphosting.yaml` usa `NORTHCREST_DATA_DIR=/tmp/northcrest-data` e `maxInstances: 1`.
-   - Ideal para demonstração (tudo funciona ponta a ponta enquanto o container está ativo e volta limpo ao seed quando o container escala a zero).
-   - **Para produção real em USD:** migrar persistência (`src/lib/store.ts`) para Firestore ou PostgreSQL + uploads para Cloud Storage, **OU** rodar em VPS dedicada com Docker (`docker-compose.yml`) + volume persistente e backup testado.
-2. **Estorno de cartão capturado:** marcar `REFUNDED` no `/admin` não devolve o dinheiro na Stripe automaticamente; o estorno de cobrança já capturada é feito no painel da Stripe e o webhook sincroniza o pedido + Credit Note.
-3. **Cartão não autorizado ao fechar aba:** se o comprador criar o pedido e fechar antes de autorizar o 3DS, a peça fica reservada por 24h até expirar sozinha (não há link de retomada).
+Conversa dele: Chatwoot, conta 1, caixa 5, **conversa 535**. O sócio dele em Miami, **Vitor**, está na conversa 889.
 
----
-
-## 4. Pendências que dependem do cliente (Dep. Cláudio Cunha) / Diego
-
-- **Domínio `.com`** em nome da **Northcrest Trading LLC** (ex.: `northcrestwatches.com`).
-- **Contatos oficiais da loja:** e-mail, telefone dos EUA, WhatsApp e Instagram (configuráveis direto em `/admin` → Settings).
-- **Gateway / Conta bancária da LLC:** aprovação por escrito para venda de relógios de luxo com ticket de US$ 19.000+ (Stripe/outro + dados de Bank Wire).
-- **Contador (CPA) na Flórida:** validar modelo da invoice PDF, alíquota de Florida Sales Tax, regras interestaduais e EIN.
-- **Políticas comerciais:** prazo de reserva, política de devolução/inspeção e garantia.
-- **Comercial (Diego):** orçamento de desenvolvimento, mensalidade e suporte (e confirmação dos R$ 2.000 combinados em 10/12).
+1. **Preço de cada um dos 22 relógios** e quais estão disponíveis de verdade. Até lá ficam com preço sob consulta e status "Available" (suposição nossa).
+2. **Conferir os modelos:** foram identificados pela foto. 11 referências ficaram "To be confirmed" (três Datejust, o Daytona em ouro rosa e sete dos oito Audemars Piguet), assim como estado, acessórios e várias datas de cartão.
+3. **Três fotos são prints de tela de outro site** (fundo azul com miniaturas: dois Royal Oak Offshore e um Royal Oak Chronograph). Recortamos para a foto principal; confirmar se as fotos são dele.
+4. **E-mail do domínio** (Hostinger, Vitor vai criar a conta e passar o acesso; depois MX, SPF e DKIM) e **conta na Stripe**. Diego disse ao cliente em 14/12 que só falta isso.
+5. **Fundo branco ou preto:** o cliente perguntou em 14/12 se preto não ficaria melhor. Sem resposta por escrito; a recomendação foi manter o branco (é o da Rasin, que ele escolheu).
+6. **Avaliações do Google no fim da página** (pedido de 14/12, com a loja New Look Time como exemplo). Depende de ele criar o perfil no Google. Atenção: pedir cinco estrelas a conhecidos que não compraram vai contra as regras do Google e pode derrubar o perfil.
+7. **Logos das marcas na faixa de marcas** (pedido do Vitor): não feito; usar logos registradas de Rolex, Patek etc. precisa de aval do cliente ou de advogado.
 
 ---
 
-## 5. Comandos úteis (respeitando limite de CPU/RAM do notebook)
+## 4. Riscos e limitações
 
-O notebook esquenta (já bateu 96 °C). **Build e testes vão pela fila `pesado`** (roda na máquina remota "dbl", um comando por vez, e pausa se a CPU passar de 85 °C). Playwright contra `localhost` usa `pesado --local`. **Um único `next dev` aberto por sessão** (preview `northcrest-dev` do app, porta 3010), sem reiniciar a cada rodada; feche ao terminar. Para delegar, use os agentes da própria conta (ferramenta Agent), **nunca o comando `ia`**.
+1. **Dados apagados a cada deploy (crítico antes de vender):** o app grava em `/tmp/northcrest-data` (`apphosting.yaml`), que zera a cada deploy ou quando o container dorme. Relógio, foto, pedido ou consignação cadastrados pelo admin **somem**. Tudo o que precisa ficar está no seed (`src/lib/store.ts`). Para vender de verdade: migrar `store.ts` para Firestore + Cloud Storage, ou VPS com Docker e volume persistente (`docker-compose.yml`).
+2. **Preço zero no admin:** os 22 relógios aparecem com `$0` no admin e o formulário só salva preço maior que zero.
+3. **Textos fixos no código:** a lista do topo (`TOP_PIECES`) e a faixa de construção não mudam pelo admin.
+4. **Traduções** de fr, it, ar e zh foram feitas por nós, sem revisão de nativo. Imagem de compartilhamento (OG), e-mails e fatura PDF continuam só em inglês.
+5. **Chaves sem uso:** `home.hero.*` e `home.showcase.*` ficaram quase todas órfãs depois do topo novo.
+6. **Rolagem travada no celular** (relato do Vitor, 14/12): não reproduzida. O carrossel ganhou `overflow-y-hidden` como precaução; perguntar a ele qual parte e qual aparelho.
+7. **Stripe, estorno e 3DS:** estorno de cartão capturado é feito no painel da Stripe (o webhook sincroniza); pedido abandonado antes do 3DS segura a peça 24 h.
+8. **GoDaddy:** havia um CNAME duplicado no DNS do domínio; conferir quando mexer em e-mail.
+
+---
+
+## 5. Regras de trabalho (valem para qualquer sessão)
+
+1. **Nada pesado no notebook** (a RAM tem defeito; já deu travamento de kernel). Build, typecheck, testes e servidor de preview rodam **na VPS pela fila `pesado`** (destino padrão `dbl`). **Proibido:** `next dev`/`next start` local, `pesado --local` e servidor estático local (`python3 -m http.server`). Editar arquivo, git e leitura continuam no notebook. Para ver o site, use o site no ar no navegador.
+2. **Deploy só com o "pode"/"publica" do Diego digitado na própria sessão.** Aval repassado por outra sessão não vale para produção.
+3. **Commit, push, PR e merge só quando o Diego pedir.** Repositório sem CI.
+4. **Chatwoot é só leitura.** Mensagem ao cliente só pelo skill `recado-whatsapp`, depois do "pode enviar" do Diego para aquele texto e aquele destino.
+5. **Segredos e dados pessoais:** nunca leia, imprima nem commite `.env*`, senhas, tokens, telefone ou documento. As conversas do Chatwoot têm senhas e códigos: não repita.
+6. **Delegar:** agentes da própria conta (ferramenta Agent), nunca o comando `ia`.
+7. **Tailwind 3:** opacidades só em múltiplos de 5 (`/15`, `/80`) ou arbitrárias (`/[0.82]`). Animação ligada ao scroll (`animation-timeline: view()`) não funciona dentro de `overflow-hidden`: use `overflow-clip`.
+8. **Não mexa no git pai** (`Clientes/ClaudioCunha/.git`, projeto antigo) sem autorização.
+
+---
+
+## 6. Como verificar uma mudança
+
+Script temporário na raiz (ex.: `nc-check.tmp.mjs`) que sobe `next start -p 3999` com `NORTHCREST_DATA_DIR` temporário e `ADMIN_PASSWORD`/`ADMIN_SESSION_SECRET` aleatórios, testa as páginas com `fetch` e **imprime o que achou** em cada checagem (não só PASS/FAIL). Rode tudo numa chamada só:
 
 ```bash
-# Typecheck (leve, local)
-npx tsc --noEmit
+pesado bash -c "npm run typecheck 2>&1 | tail -6; npm run test 2>&1 | grep -E '^# (pass|fail)|^not ok'; npm run build > build.tmp.log 2>&1 && echo BUILD_OK || tail -30 build.tmp.log; node nc-check.tmp.mjs"
+```
 
-# Testes e build pela fila
-pesado npm run test
-pesado npm run build
+Depois apague `nc-check.tmp.mjs` e `build.tmp.log`. Não use heredoc dentro do `bash -c`; o contêiner da VPS não tem `curl`.
 
-# Fotos headless contra o preview local (Playwright do grava-tela)
-pesado --local node <script.cjs>
+Publicar (só com o aval do Diego):
 
-# Deploy no Firebase App Hosting (somente com OK do Diego)
+```bash
 firebase deploy --only apphosting --project dbltecnologia-de408 --non-interactive
 ```
 
+Depois do deploy, confira no ar com `curl`/Python e no navegador embutido. **A primeira leitura logo após o deploy às vezes ainda vem da versão antiga: repita antes de concluir que falhou.** O texto "$0.00" que aparece no HTML é das mensagens do checkout de demonstração, não preço zerado.
+
 ---
 
-## 6. Próximos passos sugeridos
+## 7. Próximos passos sugeridos
 
-1. **Demonstração ao cliente (segunda 14/12):** abrir a URL do Firebase no celular e desktop, demonstrar a vitrine, a página do relógio, o checkout com reserva + Pro Forma PDF, o `/admin` e mandar o link pelo WhatsApp para mostrar a prévia nova.
-2. **Fotos de estúdio:** o maior ganho de design que falta. As 4 fotos atuais foram tiradas sobre tapete/mesa; um fundo neutro com luz controlada muda o site e a prévia do WhatsApp.
-3. **Se aprovar ir para produção real:** decidir entre **Firestore + Cloud Storage no Firebase** (mantendo App Hosting) ou **VPS dedicada com Docker + HTTPS + volume persistente** (`docker-compose.yml`), configurar domínio, Resend, Turnstile, Stripe em modo live e contatos oficiais. Até lá, relógio ou foto cadastrados pelo `/admin` no ar **somem a cada deploy** (`/tmp` efêmero).
-4. **Transição da foto entre a coleção e a página do relógio** (View Transitions): adiada porque o recurso do React ainda é experimental no Next 15.5.
+1. Trocar a senha do admin (foi exposta no WhatsApp).
+2. Cadastrar preços e disponibilidade quando o cliente mandar (no seed, porque o admin perde os dados a cada deploy).
+3. Decidir a persistência (Firestore + Storage ou VPS) antes de abrir vendas, junto com e-mail do domínio, Stripe em modo live, Resend e Turnstile.
+4. Tirar a faixa de construção quando a loja abrir.
+5. Apagar os branches já mesclados que ficaram: `feat/topo-rasin-e-ingles-padrao`, `fix/dados-dos-relogios-no-idioma` e `fix/texto-da-faixa` (local e GitHub).

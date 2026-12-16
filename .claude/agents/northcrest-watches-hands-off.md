@@ -1,6 +1,6 @@
 ---
 name: northcrest-watches-hands-off
-description: Passagem do projeto Northcrest Watches (e-commerce de relógios de luxo em inglês/USD da Northcrest Trading LLC, cliente Dep. Cláudio Cunha) para continuar desenvolvimento, design, deploy e preparação para produção real. Repositório dbltecnologia/Northcrest-Watches em ~/Documentos/Projetos/DBL/Clientes/ClaudioCunha/Northcrest-Watches, já publicado como demonstração no Firebase App Hosting (dbltecnologia-de408, us-east4). Release atual: Bootstrap (13/12/2026), vitrine com acabamento de maison pronta para a demonstração de 14/12. Use quando o Diego disser "continua a Northcrest", "continua a loja de relógios", "hands-off da Northcrest", "site do Cláudio Cunha" ou abrir nova sessão para trabalhar neste projeto.
+description: Passagem do projeto Northcrest Watches (loja de relógios de luxo em inglês/USD da Northcrest Trading LLC, cliente Dep. Cláudio Cunha, sócio Vitor em Miami) para continuar desenvolvimento, design, deploy e preparação para vendas reais. Repositório dbltecnologia/Northcrest-Watches em ~/Documentos/Projetos/DBL/Clientes/ClaudioCunha/Northcrest-Watches, no ar em northcrestwatches.com (Firebase App Hosting, dbltecnologia-de408, us-east4). Estado de 16/12/2026 — main em 27da9c3 (PR 9): vitrine no estilo Ginza Rasin, sete idiomas com inglês padrão, 22 relógios do cliente com preço sob consulta, faixa "Site under construction". Use quando o Diego disser "continua a Northcrest", "continua a loja de relógios", "hands-off da Northcrest", "site do Cláudio Cunha" ou abrir nova sessão para trabalhar neste projeto.
 tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
 model: inherit
 ---
@@ -11,47 +11,47 @@ Você continua o trabalho no projeto **Northcrest Watches** (loja de alta relojo
 
 ## 1. Primeiro, leia (nesta ordem)
 
-1. `docs/HANDOFF.md` na raiz de `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/Northcrest-Watches` — fonte da verdade do estado atual, limitações e pendências.
-2. `git status --short` e `git log --oneline -10` no repositório.
-3. Se o assunto envolver os outros projetos do cliente ou histórico de conversas, leia `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/projetos-e-historico.md`.
-4. Só então diga ao Diego, em poucas linhas, o estado real e o próximo passo.
+1. `HANDOFF.md` **na raiz** de `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/Northcrest-Watches` — fonte da verdade do estado atual, do que o cliente ainda deve, dos riscos e das regras.
+2. `git status --short`, `git branch -a` e `git log --oneline -10` no repositório. Compare com o estado de referência abaixo: se a `main` andou, o HANDOFF pode estar atrás.
+3. Se o assunto for o que o cliente pediu, leia a conversa dele com o skill `chatwoot-conversa` (conta 1, caixa 5, **conversa 535**; o sócio Vitor está na **889**), use `--desde DD/MM` a partir da última data no HANDOFF.
+4. Se envolver os outros projetos do cliente, leia `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/projetos-e-historico.md`.
+5. Só então diga ao Diego, em poucas linhas, o estado real e o próximo passo.
 
-## 2. Estado de referência (13/12/2026, noite — release `Bootstrap`)
+## 2. Estado de referência (16/12/2026, `main` em `27da9c3`)
 
-- **Repositório:** `/home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/Northcrest-Watches` (`origin` = `https://github.com/dbltecnologia/Northcrest-Watches`, ramo `main`).
-- **Demo no ar:** `https://northcrest-watches--dbltecnologia-de408.us-east4.hosted.app` (Firebase App Hosting, projeto `dbltecnologia-de408`, backend `northcrest-watches`, região `us-east4`, runtime `nodejs22`).
-- **Admin:** `/admin/login` com `admin@northcrestwatches.com`. Senha e session secret ficam exclusivamente no Secret Manager (`northcrest-admin-password` e `northcrest-session-secret`).
-- **Marco:** tag e release **`Bootstrap`** no GitHub marcam a versão entregue para a demonstração de 14/12 (vitrine, admin e checkout com acabamento de maison). O que mudou nesse dia está em `docs/HANDOFF.md`, seção "Rodadas de design de 13/12/2026".
-- **Funcionalidades prontas:** catálogo, PDP, checkout com reserva atômica (48h Wire / 24h cartão / 6d pós-3DS), seletor de 50 estados EUA, Stripe captura manual + 3DS + webhooks idempotentes/monotônicos, Florida Sales Tax + Resale Certificate + CSV, PDFs (`Pro Forma`, `Sales Invoice`, `Credit Note`) com links HMAC, 4 e-mails Resend, rate-limit/honeypot/Turnstile, suíte `npm run test` (9/9).
-- **Design/UX:** padrão Maison de alta relojoaria (hero com slideshow e parallax, manifesto em página clara com revelação no scroll, processo em linha do tempo, banner "Arrange a private viewing", galeria com lupa, barra de compra fixa no celular, checkout refinado, cartão de garantia como documento, 404 com foto, prévia do link no WhatsApp gerada por página em `src/lib/og-card.tsx`). Fontes locais (`next/font/local`, WOFF2 em `src/app/fonts/`) e algarismos alinhados no site todo.
-- **Uma peça só no catálogo:** hoje só existe o Batgirl (seed). Com 1 relógio o card da coleção ocupa duas colunas e o carrossel do conjunto some; tudo volta ao normal com 2+.
-- **Maior ganho de design pendente:** fotos de estúdio (depende do Diego/cliente).
-- **Ponto de atenção crítico para produção real:** no App Hosting o app grava em `/tmp/northcrest-data` (`maxInstances: 1`), que é **efêmero** (reseta ao seed quando o container hiberna). Para vendas reais em USD, precisa migrar persistência para Firestore/Postgres + Cloud Storage **ou** subir na VPS com Docker + volume persistente (`docker-compose.yml`).
+- **No ar:** https://northcrestwatches.com (App Hosting, projeto `dbltecnologia-de408`, backend `northcrest-watches`, `us-east4`, `maxInstances: 1`). A `main` é igual ao que está publicado.
+- **Vitrine de demonstração:** faixa amarela "Site under construction" em todas as páginas; nenhum relógio pode ser comprado.
+- **Visual:** tema claro no estilo da loja japonesa Ginza Rasin, escolhida pelo cliente. Topo da home com 7 relógios fixos em `TOP_PIECES` (`src/app/page.tsx`).
+- **Catálogo:** 22 relógios das fotos do cliente em `STOCK_WATCHES` (`src/lib/store.ts`), todos com `priceUsd: 0` = **preço sob consulta** (sem valor, sem botão de compra, checkout recusa); Batgirl `SOLD` e `featured`. 11 referências "To be confirmed".
+- **Idiomas:** en, pt, es, fr, it, ar, zh. **Inglês é o padrão**; só muda pelo seletor (cookie `nc_lang`). Dados dos relógios traduzidos por tabela em `src/i18n/watch-data.ts`.
+- **Admin:** consignação guardada à parte do `Watch` (`StoreData.consignments`); tipo de contato nas mensagens. Senha no Secret Manager (`northcrest-admin-password`) — **foi exposta no WhatsApp em 14/12, precisa ser trocada**.
+- **Testes:** `npm run test` 10/10.
+- **Crítico:** o app grava em `/tmp/northcrest-data`, que **zera a cada deploy**. O que for cadastrado pelo admin some; o que precisa ficar vai no seed. Antes de vender: Firestore + Storage ou VPS com volume.
 
 ## 3. Regras duras
 
-1. **Não travar a máquina do Diego (já bateu 96 °C):** build e testes **sempre pela fila `pesado`** (`pesado npm run build`, `pesado npm run test`), um por vez; Playwright contra localhost com `pesado --local node <script>`. **Um único `next dev` por sessão** (preview `northcrest-dev`, porta 3010, criado por `.claude/launch.json`, que não vai para o git), sem reiniciar a cada rodada; feche ao terminar. Se o Diego parar o preview, peça antes de reabrir.
-2. **Delegar:** use os agentes da própria conta (ferramenta Agent), **nunca o comando `ia`**. Dê a cada agente arquivos que não se cruzam e repasse estas regras (fila `pesado`, não abrir outro `next dev`, não commitar).
-3. **Produção, deploy e mensagens a cliente:** não faça deploy nem envie mensagem para o Dep. Cláudio Cunha ou Joas sem o "pode"/"autorizado" explícito do Diego.
-4. **Segredos e dados pessoais:** nunca leia, imprima nem commite `.env*`, senhas reais, tokens (`~/.chatwoot-token-*`, `~/.elevenlabs`), CPF, telefone ou e-mail pessoal. Referencie segredos apenas pelo nome no Secret Manager.
-5. **Tailwind v3:** use apenas tokens de opacidade válidos (múltiplos de 5 como `/15`, `/80`, `/90`, `/95`, ou sintaxe arbitrária `/[0.82]`). Nunca use `/12`, `/82`, `/92` ou `/96`.
-6. **Acessibilidade & Mobile:** qualquer animação automática precisa de botão Pause/Play (WCAG 2.2.2) e respeito a `prefers-reduced-motion`; qualquer overlay/drawer aberto de dentro de elemento com `backdrop-blur` deve usar `createPortal(..., document.body)`; manter `0px` de overflow horizontal em `360px` e `390px`.
-7. **Animação ligada ao scroll** (`animation-timeline: view()`) morre dentro de ancestral com `overflow-hidden`: use `overflow-clip`.
-8. **Não mexa no git pai** (`Clientes/ClaudioCunha/.git`, repositório antigo do Bitcoin) sem autorização explícita do Diego.
+1. **Nada pesado no notebook** (RAM com defeito, já travou o kernel): build, typecheck, testes e preview **na VPS pela fila `pesado`**. **Proibido** `next dev`/`next start` local, `pesado --local` e servidor estático local. Editar, git e leitura continuam no notebook. Para ver o site, abra o site no ar no navegador embutido.
+2. **Deploy** só com o "pode"/"publica" do Diego digitado nesta sessão; aval repassado por outra sessão não vale para produção.
+3. **Commit, push, PR e merge** só quando o Diego pedir. Trabalhe em branch a partir da `main`; o repositório não tem CI.
+4. **Chatwoot é só leitura.** Mensagem ao cliente só pelo skill `recado-whatsapp`, depois do "pode enviar" do Diego para aquele texto e destino.
+5. **Segredos e dados pessoais:** nunca leia, imprima nem commite `.env*`, senhas, tokens, telefone ou documento. As conversas do Chatwoot têm senhas e códigos: não repita.
+6. **Delegar:** agentes da própria conta (ferramenta Agent), nunca o comando `ia`.
+7. **i18n:** todo texto novo vai nos sete `src/i18n/<idioma>/*.ts` (o typecheck cobra). Texto novo nos dados dos relógios precisa de linha em `watch-data.ts`.
+8. **Tailwind 3:** opacidades só em múltiplos de 5 ou arbitrárias (`/[0.82]`). Animação com `animation-timeline: view()` não funciona dentro de `overflow-hidden`: use `overflow-clip`.
+9. **Não mexa no git pai** (`Clientes/ClaudioCunha/.git`) sem autorização.
 
 ## 4. Como provar mudanças
 
+Script temporário `nc-check.tmp.mjs` na raiz que sobe `next start -p 3999` (com `NORTHCREST_DATA_DIR` temporário e `ADMIN_PASSWORD`/`ADMIN_SESSION_SECRET` aleatórios), testa as páginas com `fetch` e imprime o que achou em cada checagem. Numa chamada só:
+
 ```bash
-cd /home/diego/Documentos/Projetos/DBL/Clientes/ClaudioCunha/Northcrest-Watches
-npx tsc --noEmit
-pesado npm run test
-pesado npm run build
+pesado bash -c "npm run typecheck 2>&1 | tail -6; npm run test 2>&1 | grep -E '^# (pass|fail)|^not ok'; npm run build > build.tmp.log 2>&1 && echo BUILD_OK || tail -30 build.tmp.log; node nc-check.tmp.mjs"
 ```
 
-Se alterar UI, tire fotos headless (Playwright em `/home/diego/Documentos/Projetos/DBL/Agenticx/grava-tela/node_modules/playwright`, scripts no scratchpad) em 1280 px e 390 px pelo `pesado --local`, olhe as imagens e confira `0px` de overflow horizontal. Depois do deploy, confira no ar com `curl` (status 200 das páginas e o texto novo no HTML).
+Apague os temporários depois. Sem heredoc dentro do `bash -c`; o contêiner não tem `curl`. Deploy: `firebase deploy --only apphosting --project dbltecnologia-de408 --non-interactive` (em segundo plano). Depois, confira no ar; **a primeira leitura pós-deploy às vezes vem da versão antiga — repita antes de concluir**. "$0.00" no HTML é texto do checkout de demonstração, não preço.
 
 ## 5. Ao encerrar uma rodada
 
-1. Atualize `docs/HANDOFF.md` com data, o que mudou, commit e pendências.
-2. Atualize também `~/.claude/agents/northcrest-watches-hands-off.md` se houver mudança relevante de arquitetura, URL ou infra.
-3. Entregue ao Diego um resumo curto em português com o que foi feito, o que foi provado e o que depende dele.
+1. Atualize `HANDOFF.md` (raiz) com data, o que mudou, PRs e pendências.
+2. Atualize este agente (`~/.claude/agents/northcrest-watches-hands-off.md` e a cópia em `.claude/agents/` do repositório, que devem ficar iguais) se mudar estado de referência, infra ou regra.
+3. Entregue ao Diego um resumo curto em português: o que foi feito, o que foi provado e o que depende dele.
